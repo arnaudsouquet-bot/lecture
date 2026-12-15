@@ -3,7 +3,7 @@ import { charger } from "./store.js";
 import { chargerArticlesLivres, tousLesArticles, estValide } from "./articles.js";
 import { chargerEnregistrements, mettreHorsLigne } from "./enregistrements.js";
 import { offrirBonusMiseAJour } from "./progres.js";
-import { passerApprendreA10 } from "./jeux.js";
+import { passerApprendreA10, initialiserNiveauxPayes } from "./jeux.js";
 import { brancherPanneauAa, session, aller } from "./session.js";
 import { taire } from "./voix.js";
 import { $ } from "./outils.js";
@@ -21,12 +21,13 @@ import { apprendre, infinitifs, partages, alphabet, tables, mesures } from "./ec
 import { dojo, duel } from "./ecrans/dojo.js";
 import bravo from "./ecrans/bravo.js";
 import { entrainement, salle } from "./ecrans/salles.js";
+import echoppe from "./ecrans/echoppe.js";
 
 const ECRANS = {
   accueil, envies, articles: articlesDuTheme, questionnaire, lecture, mots, nombres, questions, recompense, parent,
   memoire, reviser: reviserMots, paires, definitions, retiens, ecoute, change, simon,
   maths, calcul, problemes, "lire-nombres": lireNombres, ranger, formes, logique,
-  apprendre, infinitifs, partages, alphabet, tables, mesures, dojo, duel, bravo, entrainement, salle
+  apprendre, infinitifs, partages, alphabet, tables, mesures, dojo, duel, bravo, entrainement, salle, echoppe
 };
 // écrans qui demandent une lecture en cours
 const AVEC_SESSION = ["lecture", "mots", "nombres", "questions", "recompense"];
@@ -56,6 +57,7 @@ async function demarrer() {
   }
   await offrirBonusMiseAJour();
   await passerApprendreA10();
+  await initialiserNiveauxPayes();
   await chargerArticlesLivres();
   await chargerEnregistrements(tousLesArticles().map(a => a.id));
   brancherPanneauAa();

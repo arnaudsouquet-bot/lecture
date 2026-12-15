@@ -1,6 +1,6 @@
 // Points, argent de poche, journal de lecture et répétition espacée des mots.
 import { lire, ecrire } from "./store.js";
-import { PLAFOND_EUROS, EUROS_PAR_POINT, BONUS_MISE_A_JOUR, UN_SEUL_ARTICLE_PAYE_PAR_JOUR, INTERVALLES_JOURS, REVISIONS_PAR_JOUR } from "./config.js";
+import { PLAFOND_EUROS, EUROS_PAR_POINT, EUROS_PAR_NIVEAU, BONUS_MISE_A_JOUR, UN_SEUL_ARTICLE_PAYE_PAR_JOUR, INTERVALLES_JOURS, REVISIONS_PAR_JOUR } from "./config.js";
 import { jour, lundi, plusJours } from "./outils.js";
 
 /* ---------- argent de poche ---------- */
@@ -9,11 +9,25 @@ import { jour, lundi, plusJours } from "./outils.js";
 export function cagnotteSemaine(debut = lundi()) {
   const fin = plusJours(debut, 7);
   const points = lire("journal", []).filter(j => j.paye && j.date >= debut && j.date < fin).reduce((n, j) => n + j.points, 0);
-  return Math.round((Math.min(PLAFOND_EUROS, points * EUROS_PAR_POINT) + bonusSemaine(debut)) * 100) / 100;
+  // [Arnaud 2026-12-15] un seul plafond pour la lecture et les niveaux gagnés
+  return Math.round((Math.min(PLAFOND_EUROS, points * EUROS_PAR_POINT + gainsNiveauxSemaine(debut)) + bonusSemaine(debut)) * 100) / 100;
+}
+// euros des niveaux gagnés pendant la semaine (avant plafond)
+export const gainsNiveauxSemaine = (debut = lundi()) => lire("gains", []).filter(g => g.semaine === debut).reduce((n, g) => n + g.montant, 0);
+// part de la lecture dans la semaine (avant plafond), pour l'espace parent
+export const lectureSemaine = (debut = lundi()) => {
+  const fin = plusJours(debut, 7);
+  return lire("journal", []).filter(j => j.paye && j.date >= debut && j.date < fin).reduce((n, j) => n + j.points, 0) * EUROS_PAR_POINT;
+};
+// un jeu atteint un niveau jamais atteint : on note le gain ; renvoie ce qui entre vraiment dans la cagnotte (0 si plafond)
+export async function gagnerNiveau(jeu, niveau) {
+  const avant = cagnotteSemaine();
+  await ecrire("gains", [...lire("gains", []), { date: jour(), semaine: lundi(), jeu, niveau, montant: EUROS_PAR_NIVEAU }]);
+  return Math.round((cagnotteSemaine() - avant) * 100) / 100;
 }
 // [Arnaud 2026-11-03] « la cagnotte reste avec le même montant » : elle garde tout ce qui n'a pas encore été versé,
 // d'une semaine à l'autre ; le plafond de 5 € reste par semaine
-const semainesGagnees = () => [...new Set([...lire("journal", []).filter(j => j.paye).map(j => lundi(j.date)), ...lire("bonus", []).map(b => b.semaine)])];
+const semainesGagnees = () => [...new Set([...lire("journal", []).filter(j => j.paye).map(j => lundi(j.date)), ...lire("bonus", []).map(b => b.semaine), ...lire("gains", []).map(g => g.semaine)])];
 export function cagnotte() {
   const gagne = semainesGagnees().reduce((n, s) => n + cagnotteSemaine(s), 0), verse = lire("versements", []).reduce((n, v) => n + v.montant, 0);
   return Math.max(0, Math.round((gagne - verse) * 100) / 100);

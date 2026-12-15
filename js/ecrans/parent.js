@@ -1,9 +1,9 @@
 // Espace parent : argent de poche, validation des articles, envies de l'enfant, prompt pour Claude, réglages, sauvegarde.
-import { PLAFOND_EUROS, EUROS_PAR_POINT, POINTS_PREMIER_ESSAI, POINTS_DEUXIEME_ESSAI, THEMES, BADGES, NIVEAUX_CALCUL, JEUX } from "../config.js";
+import { PLAFOND_EUROS, EUROS_PAR_POINT, POINTS_PREMIER_ESSAI, POINTS_DEUXIEME_ESSAI, THEMES, BADGES, NIVEAUX_CALCUL, JEUX, EUROS_PAR_NIVEAU } from "../config.js";
 import { etat as etatJeux, niveauDe, changerNiveau, estDebloque, toutDebloquer } from "../jeux.js";
 import { lire, ecrire } from "../store.js";
 import { tousLesArticles, estValide, valider, verifier, nombreDeMots, dejaLu, texteBrut } from "../articles.js";
-import { cagnotte, cagnotteSemaine, bonusSemaine, marquerPaye, motsAppris } from "../progres.js";
+import { cagnotte, cagnotteSemaine, bonusSemaine, marquerPaye, motsAppris, lectureSemaine, gainsNiveauxSemaine } from "../progres.js";
 import { aller, message, ouvrirAa, reglages, changerReglage, prenom, nommer } from "../session.js";
 import { exporter, importerSauvegarde } from "../export.js";
 import { promptClaude } from "../prompt.js";
@@ -55,6 +55,7 @@ function afficherParent(ecran) {
       <div class="carte">
         <h2>🐷 Argent de poche</h2>
         <div class="ligne"><span>Gagné cette semaine</span><b>${euros(cagnotteSemaine(semaine))} / ${PLAFOND_EUROS} €</b></div>
+        <div class="ligne petit-gris"><span>lecture · niveaux gagnés (avant plafond)</span><span>${euros(lectureSemaine(semaine))} · ${euros(gainsNiveauxSemaine(semaine))}</span></div>
         ${bonusSemaine(semaine) ? `<div class="ligne petit-gris"><span>dont cadeau (hors plafond)</span><span>${euros(bonusSemaine(semaine))}</span></div>` : ""}
         <div class="ligne"><span>Dans la cagnotte (pas encore versé, toutes semaines)</span><b>${euros(cagnotte())}</b></div>
         ${versements.map(v => `<div class="ligne petit-gris"><span>Versé le ${dateCourte(v.date)}</span><span>${euros(v.montant)}</span></div>`).join("")}
@@ -114,13 +115,13 @@ function afficherParent(ecran) {
 
       <div class="carte">
         <h2>⭐ Mémoire et maths</h2>
-        <div class="ligne"><span>Étoiles</span><b>${jeux.etoiles}</b></div>
+        <div class="ligne"><span>Étoiles gagnées · dépensées à l'échoppe</span><b>${jeux.etoiles} · ${jeux.depensees || 0}</b></div>
         <div class="ligne"><span>Badges</span><span>${BADGES.map(b => `<span title="${esc(b.titre)} : ${esc(b.desc)}" style="${jeux.badges.includes(b.id) ? "" : "filter:grayscale(1);opacity:.3"}">${b.emoji}</span>`).join(" ")}</span></div>
         ${JEUX.map(j => `<div class="ligne"><span>${j.emoji} ${esc(j.titre)}${estDebloque(j.id) ? "" : ` <span class="statut att">🔒 ${j.etoiles} ⭐</span>`}</span>
           ${j.niveaux ? `<select data-niveau="${j.id}">${Array.from({ length: j.niveaux }, (_, k) => `<option value="${k + 1}" ${k + 1 === niveauDe(j.id) ? "selected" : ""}>Niveau ${k + 1}${j.id === "calcul" ? " : " + esc(NIVEAUX_CALCUL[k].titre) : ""}</option>`).join("")}</select>` : `<span class="petit-gris">sans niveau</span>`}</div>`).join("")}
         <div class="ligne"><span>Débloquer tous les jeux (sans attendre les étoiles)</span><input type="checkbox" id="tout-debloquer" ${jeux.toutDebloque ? "checked" : ""}></div>
         <div class="ligne petit-gris"><span>Séries de calcul · paires gagnées · mots révisés</span><span>${jeux.compteurs.seriesCalcul || 0} · ${jeux.compteurs.pairesGagnees || 0} · ${jeux.compteurs.motsRevises || 0}</span></div>
-        <p class="petit-gris">Les étoiles ne donnent pas d'argent de poche ; elles débloquent les jeux. Le niveau de chaque jeu monte après une série réussie à 80 % et redescend après deux séries sous 50 % ; vous pouvez le changer ici.</p>
+        <p class="petit-gris">Les étoiles gagnées débloquent les jeux ; celles à dépenser achètent vies et pouvoirs à l'échoppe (une dépense ne referme aucun jeu). Chaque niveau atteint pour la première fois rapporte ${euros(EUROS_PAR_NIVEAU)}, dans le plafond de la semaine. Le niveau de chaque jeu monte après une série réussie à 80 % et redescend après deux séries sous 50 % ; vous pouvez le changer ici.</p>
       </div>
 
       <div class="carte">

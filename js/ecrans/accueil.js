@@ -2,7 +2,7 @@
 // et les raccourcis du jour. Les anciennes entrées Mémoire, Mathématique, Apprendre sont rangées dans les salles.
 import { PLAFOND_EUROS } from "../config.js";
 import { cagnotte as maCagnotte, cagnotteSemaine, serie, luAujourdhui, motsAReviser } from "../progres.js";
-import { etat, badgesGagnes } from "../jeux.js";
+import { etat, badgesGagnes, soldeEtoiles } from "../jeux.js";
 import { choisirSalle } from "../salles.js";
 import { dire } from "../voix.js";
 import { PHRASES } from "../phrases.js";
@@ -37,7 +37,7 @@ export default function accueil(ecran) {
       </div>
       <div class="carte bandeau-etoiles">
         <span style="font-size:44px">⭐</span>
-        <div><div class="leg">Mes étoiles</div><div class="nb-etoiles">${etat().etoiles}</div></div>
+        <div><div class="leg">Mes étoiles à dépenser</div><div class="nb-etoiles">${soldeEtoiles()}</div></div>
         <div class="badges-mini" title="Mes badges">${badges}</div>
       </div>
     </div>
@@ -60,7 +60,7 @@ export default function accueil(ecran) {
       <button class="raccourci" id="r-lecture">📚 ${etatLecture}</button>
       ${aRevoir ? `<button class="raccourci" id="r-mots">🔁 ${pluriel(aRevoir, "mot")} à revoir</button>` : ""}
       <button class="raccourci" id="r-duel">⚔️ Duel contre ${esc(objectif().adversaire[0])}</button>
-      <button class="raccourci sombre" id="r-echoppe">🏮 L'échoppe · bientôt</button>
+      <button class="raccourci sombre" id="r-echoppe">🏮 L'échoppe</button>
     </div>
     <button class="engrenage" id="engrenage" aria-label="Espace parent (3 appuis rapides)">⚙️</button>`;
 
@@ -69,7 +69,7 @@ export default function accueil(ecran) {
   $("#r-lecture", ecran).onclick = () => { choisirSalle("lecture"); aller("envies"); };
   if (aRevoir) $("#r-mots", ecran).onclick = () => { choisirSalle("memoire"); aller("reviser"); };
   $("#r-duel", ecran).onclick = () => aller("dojo");
-  $("#r-echoppe", ecran).onclick = ev => dire(PHRASES.echoppeBientot, { bouton: ev.currentTarget });
+  $("#r-echoppe", ecran).onclick = () => aller("echoppe");
   compter($("#montant", ecran), 0, cagnotte, 1400, euros);
   requestAnimationFrame(() => requestAnimationFrame(() => { $("#jauge", ecran).style.width = Math.min(100, semaine / PLAFOND_EUROS * 100) + "%"; }));
 

@@ -1,10 +1,13 @@
 // Mémoire et Mathématique : étoiles, badges, niveau de chaque jeu et jeux débloqués (gardés sur l'iPad, clé « jeux »).
 // [Arnaud 2026-10-26] le niveau suit la réussite ; les étoiles débloquent de nouveaux jeux.
 import { lire, ecrire } from "./store.js";
-import { BADGES, JEUX, REGLES_NIVEAU } from "./config.js";
-import { serie } from "./progres.js";
+import { BADGES, JEUX, REGLES_NIVEAU, ECHOPPE } from "./config.js";
+import { serie, gagnerNiveau } from "./progres.js";
+import { jour } from "./outils.js";
 
-const DEFAUT = { etoiles: 0, badges: [], compteurs: {}, niveaux: {}, echecs: {}, toutDebloque: false };
+// etoiles : gagnées en tout (débloquent les jeux) ; depensees : dépensées à l'échoppe (le solde = etoiles − depensees)
+// niveauxPayes : plus haut niveau déjà payé par jeu (v25 : part des niveaux atteints, sans rappel du passé)
+const DEFAUT = { etoiles: 0, depensees: 0, badges: [], compteurs: {}, niveaux: {}, echecs: {}, toutDebloque: false };
 
 export function etat() {
   const e = { ...DEFAUT, ...lire("jeux", {}) };
@@ -45,8 +48,41 @@ export async function finDeSerie(id, reussite) {
     echecs++;
     if (echecs >= r.echecsPourDescendre) { apres = Math.max(1, avant - 1); echecs = 0; }
   } else echecs = 0;
-  await enregistrer({ niveaux: { ...e.niveaux, [id]: apres }, echecs: { ...e.echecs, [id]: echecs } });
-  return { jeu: id, avant, apres, max: j.niveaux };
+  const paye = (e.niveauxPayes || {})[id] || 1;
+  await enregistrer({ niveaux: { ...e.niveaux, [id]: apres }, echecs: { ...e.echecs, [id]: echecs },
+                      niveauxPayes: { ...(e.niveauxPayes || {}), [id]: Math.max(paye, apres) } });
+  // [Arnaud 2026-12-15] un niveau jamais atteint rapporte de l'argent (une seule fois)
+  const gain = apres > paye ? { euros: await gagnerNiveau(id, apres) } : null;
+  return { jeu: id, avant, apres, max: j.niveaux, gain };
+}
+
+// v25 : les niveaux déjà atteints ne sont pas payés après coup (une seule fois, au premier lancement)
+export async function initialiserNiveauxPayes() {
+  const e = etat();
+  if (e.niveauxPayes) return;
+  await enregistrer({ niveauxPayes: Object.fromEntries(JEUX.filter(j => j.niveaux).map(j => [j.id, niveauDe(j.id)])) });
+}
+
+/* ---------- étoiles à dépenser et échoppe ---------- */
+
+export const soldeEtoiles = () => { const e = etat(); return Math.max(0, e.etoiles - (e.depensees || 0)); };
+
+// vies et sac de pouvoirs (clé « echoppe ») ; les vies remontent à viesParJour chaque matin
+export function etatEchoppe() {
+  const e = { vies: ECHOPPE.viesParJour, jour: jour(), sac: {}, ...lire("echoppe", {}) };
+  if (e.jour !== jour()) { e.vies = Math.max(e.vies, ECHOPPE.viesParJour); e.jour = jour(); }
+  return e;
+}
+// achat : « vie » ou la clé d'un pouvoir ; renvoie "ok", "pasAssez", "plein"
+export async function acheter(cle) {
+  const ech = etatEchoppe(), pouvoir = ECHOPPE.pouvoirs.find(p => p.cle === cle);
+  const prix = cle === "vie" ? ECHOPPE.prixVie : pouvoir.prix;
+  if (cle === "vie" ? ech.vies >= ECHOPPE.viesMax : (ech.sac[cle] || 0) >= ECHOPPE.stockMax) return "plein";
+  if (soldeEtoiles() < prix) return "pasAssez";
+  if (cle === "vie") ech.vies++; else ech.sac = { ...ech.sac, [cle]: (ech.sac[cle] || 0) + 1 };
+  await ecrire("echoppe", ech);
+  await enregistrer({ depensees: (etat().depensees || 0) + prix });
+  return "ok";
 }
 
 // [Arnaud 2026-11-11] Apprendre passe de 5 à 10 niveaux : le niveau n devient 2n − 1 (une seule fois)

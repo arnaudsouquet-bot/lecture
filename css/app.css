@@ -597,3 +597,22 @@ button { font-family: inherit; color: inherit; -webkit-user-select: none; user-s
 .niveau-salle .jauge span { display: block; height: 100%; background: var(--vert); border-radius: 999px; }
 .salle-jeux .activite { min-height: 260px; }
 @media (max-width: 900px) { .salles { grid-template-columns: repeat(3, 1fr); } .portes { grid-template-columns: 1fr; } }
+
+/* ---------- L'échoppe (v25) ---------- */
+.vies { display: flex; align-items: center; gap: 22px; padding: 18px 24px; margin-bottom: 18px; }
+.vies .coeurs { font-size: 38px; display: flex; gap: 4px; }
+.texte-vies { flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 22px; }
+.texte-vies .petit-gris { font-size: 18px; }
+.pouvoirs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.pouvoir { position: relative; background: #2b2b3a; color: #fff; border-radius: 22px; padding: 18px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.pouvoir .emo { font-size: 56px; line-height: 1.1; }
+.pouvoir .nom { font-size: 21px; font-weight: bold; letter-spacing: .03em; }
+.pouvoir .effet { font-size: 18px; line-height: 1.45; color: #e8dccb; flex: 1; }
+.pouvoir .stock { font-size: 17px; font-weight: bold; color: #ffd48a; }
+.pouvoir .petit-hp { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; font-size: 22px; }
+.bouton.jaune { background: var(--jaune); color: #2b2b33; box-shadow: 0 6px 0 #b58500; }
+.bouton.rouge { background: var(--brique); box-shadow: 0 6px 0 #7e2f1e; }
+.bouton.terne { opacity: .45; }
+.note-echoppe { font-size: 18px; color: var(--doux); margin-top: 18px; }
+.gain-niveau { border-color: #f0c08f; }
+@media (max-width: 900px) { .pouvoirs { grid-template-columns: repeat(2, 1fr); } }

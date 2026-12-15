@@ -5,7 +5,7 @@ import { aller, nommer } from "../session.js";
 import { nomRetour } from "../salles.js";
 import { direSuite } from "../voix.js";
 import { PHRASES } from "../phrases.js";
-import { $, esc, compter, confettis } from "../outils.js";
+import { $, esc, compter, confettis, euros } from "../outils.js";
 
 const SECTIONS = { memoire: "🧠 Mémoire", maths: "🔢 Mathématique", apprendre: "🎓 Apprendre" };
 
@@ -18,11 +18,16 @@ export default function bravo(ecran) {
     : n.apres < n.avant
       ? `<div class="carte annonce"><span class="emo">💪</span><div><b>On s'entraîne encore un peu</b><br><span class="petit-gris">Retour au niveau ${n.apres}</span></div></div>`
       : `<div class="petit-gris" style="font-size:20px">${esc(jeu(n.jeu).titre)} : niveau ${n.apres} sur ${n.max}</div>`;
+  const gain = n && n.gain;
+  const gainHTML = !gain ? "" : gain.euros > 0
+    ? `<div class="carte annonce gain-niveau"><span class="emo anim-rebond">🐷</span><div><b>+${euros(gain.euros)} dans ta cagnotte !</b><br><span class="petit-gris">Pour ce nouveau niveau</span></div></div>`
+    : `<div class="carte annonce"><span class="emo">🐷</span><div><b>Ta cagnotte est pleine cette semaine</b><br><span class="petit-gris">Le niveau est gagné quand même !</span></div></div>`;
   ecran.innerHTML = `
     <div class="bravo">
       <h1>${esc(nommer("Bravo"))} ! 🎉</h1>
       <div class="gros">⭐ +<span id="n">0</span> étoile${r.etoiles > 1 ? "s" : ""}</div>
       ${niveauHTML}
+      ${gainHTML}
       ${r.debloques.map(j => `<div class="carte annonce debloque"><span class="emo anim-rebond">🔓</span>
         <div><b>Nouveau jeu : ${j.emoji} ${esc(j.titre)}</b><br><span class="petit-gris">${esc(j.desc)}</span></div></div>`).join("")}
       ${r.nouveaux.map(b => `<div class="carte annonce"><span class="emo anim-rebond">${b.emoji}</span>
@@ -40,6 +45,7 @@ export default function bravo(ecran) {
   confettis(ecran, r.debloques.length || (n && n.apres > n.avant) ? 120 : 60);
   const parole = [PHRASES.gagneEtoiles];
   if (n && n.apres > n.avant) parole.push(PHRASES.niveauSuivant);
+  if (gain) parole.push(gain.euros > 0 ? PHRASES.gainNiveau : PHRASES.plafondAtteint);
   else if (n && n.apres < n.avant) parole.push(PHRASES.niveauDescend);
   r.debloques.forEach(j => parole.push(PHRASES.nouveauJeu, j.titre));
   if (r.nouveaux.length) parole.push(PHRASES.nouveauBadge, ...r.nouveaux.map(b => b.titre));

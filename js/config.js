@@ -18,6 +18,21 @@ export const BONUS_MISE_A_JOUR = [
   { id: "cadeau-2026-11-15", montant: 6.3, motif: "Cadeau des parents" }
 ];
 
+// [Arnaud 2026-12-15] « à chaque niveau il puisse gagner de l'argent » ; « le max 5 euros par semaine » (pour tout).
+// Un jeu qui atteint pour la première fois un niveau plus haut rapporte EUROS_PAR_NIVEAU, dans le plafond de la semaine.
+export const EUROS_PAR_NIVEAU = 0.10;      // HYPOTHÈSE
+
+// L'échoppe du Dojo : vies et pouvoirs payés en étoiles (jamais avec la cagnotte). Ils servent dans le parcours du combattant.
+export const ECHOPPE = {                   // HYPOTHÈSE : nombres et prix
+  viesParJour: 3, viesMax: 5, prixVie: 20, stockMax: 5,
+  pouvoirs: [
+    { cle: "verite", nom: "Le parchemin de vérité", emoji: "📜", prix: 30, effet: "effetVerite" },
+    { cle: "hibou", nom: "L'œil du hibou", emoji: "🦉", prix: 25, effet: "effetHibou" },
+    { cle: "bouclier", nom: "Le bouclier de bambou", emoji: "🛡️", prix: 20, effet: "effetBouclier" },
+    { cle: "sabre", nom: "Le sabre de feu", emoji: "🔥", prix: 40, effet: "effetSabre" }
+  ]
+};
+
 // Répétition espacée (boîtes de Leitner) : jours avant la prochaine révision, par boîte
 export const INTERVALLES_JOURS = [1, 2, 4, 7, 14]; // HYPOTHÈSE
 export const REVISIONS_PAR_JOUR = 2;               // HYPOTHÈSE
