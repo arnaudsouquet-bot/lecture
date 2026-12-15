@@ -118,7 +118,7 @@
     },
     {
       "type": "calcul",
-      "question": "Il existe 118 sortes d'atomes. Sacha en connaît déjà 9. Combien lui en reste-t-il à découvrir ?",
+      "question": "Il existe 118 sortes d'atomes. Tu en connais déjà 9. Combien t'en reste-t-il à découvrir ?",
       "aide": "118 − 9 = ?",
       "choix": [
         "107",

@@ -33,7 +33,7 @@ export const FONDS = ["#f7f1e3", "#fbf3c8", "#e3eef8", "#e6f2e3"];
 // Thèmes des articles, et questionnaire « J'ai envie d'autre chose » (étape 1 puis étape 2)
 // Thèmes décidés par Arnaud le 2026-10-25 ; HYPOTHÈSE : les 6 sujets de chaque thème, à ajuster avec l'enfant.
 export const THEMES = [
-  // [Arnaud 2026-11-03] les grandes questions de Sacha, un article de 7 pages par question (6 pour les empires)
+  // [Arnaud 2026-11-03] les grandes questions de l'enfant, un article de 7 pages par question (6 pour les empires)
   { cle: "questions", nom: "Grandes questions", emoji: "🤔", sujets: [
     ["La naissance de la Terre", "🌍"], ["La naissance des volcans", "🌋"], ["La naissance de l'Univers", "💥"],
     ["La naissance du Soleil", "☀️"], ["Les galaxies", "🌌"], ["Les atomes", "⚛️"],
