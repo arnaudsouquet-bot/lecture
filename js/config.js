@@ -84,6 +84,28 @@ export const ETOILES_PAR_REPONSE = 1;  // HYPOTHÈSE : bonne réponse, mot révi
 // HYPOTHÈSE : après une série, réussite ≥ 80 % → niveau suivant ; < 50 % deux séries de suite → niveau précédent
 export const REGLES_NIVEAU = { monte: 0.8, descend: 0.5, echecsPourDescendre: 2 };
 
+// [Arnaud 2026-12-15, plan PLAN-DOJO.md validé] L'accueil devient le Dojo : la salle d'entraînement regroupe les jeux
+// en 16 salles. « jeux » : ids de JEUX ; « route » : écran ouvert directement (Lecture) ; « duel » : le duel des tables
+// y figure ; une salle sans jeu affiche « Bientôt ». HYPOTHÈSE : le classement des jeux dans les salles.
+export const SALLES = [
+  { cle: "calcul", nom: "Calcul et algèbre", emoji: "✖️", desc: "Tables, partages, problèmes", jeux: ["calcul", "tables", "partages", "problemes", "lire-nombres", "ranger"], duel: true },
+  { cle: "fractions", nom: "Les fractions", emoji: "🍕", desc: "Demi, quart, trois quarts", jeux: [] },
+  { cle: "monnaie", nom: "La monnaie", emoji: "🪙", desc: "Payer, rendre la monnaie", jeux: [] },
+  { cle: "geometrie", nom: "Géométrie", emoji: "🔷", desc: "Formes, symétrie, angles", jeux: ["formes"] },
+  { cle: "mesures", nom: "Unités et mesures", emoji: "📏", desc: "Longueurs, masses, durées", jeux: ["mesures"] },
+  { cle: "logique", nom: "Logique", emoji: "🧠", desc: "Suites, énigmes", jeux: ["logique"] },
+  { cle: "codage", nom: "Le codage", emoji: "🧭", desc: "Guide le ninja avec des flèches", jeux: [] },
+  { cle: "memoire", nom: "Mémoire", emoji: "🃏", desc: "Paires, Simon, retiens", jeux: ["reviser", "paires", "retiens", "ecoute", "change", "simon"] },
+  { cle: "mots", nom: "Lecture des mots", emoji: "🔤", desc: "Lettres, sons, mots piégés", jeux: ["alphabet"] },
+  { cle: "consignes", nom: "Lis et fais", emoji: "✍️", desc: "Lis la consigne et fais-la", jeux: [] },
+  { cle: "vocabulaire", nom: "Le vocabulaire", emoji: "📖", desc: "Mots et définitions", jeux: ["definitions"] },
+  { cle: "orthographe", nom: "Orthographe", emoji: "✏️", desc: "Accords, homophones", jeux: [] },
+  { cle: "conjugaison", nom: "Conjugaison", emoji: "🗣️", desc: "Infinitifs, présent, passé", jeux: ["infinitifs"] },
+  { cle: "lecture", nom: "Lecture", emoji: "📚", desc: "Articles, échecs, feuilleton", jeux: [], route: "envies" },
+  { cle: "savoir", nom: "Savoir", emoji: "🌍", desc: "Pays, histoire, animaux", jeux: [] },
+  { cle: "sciences", nom: "Sciences", emoji: "🔬", desc: "Le corps, les planètes, l'eau", jeux: [] }
+];
+
 // Les jeux. « etoiles » : étoiles qu'il faut avoir gagnées (en tout) pour débloquer le jeu — HYPOTHÈSE.
 // « niveaux » : nombre de niveaux (0 = pas de niveau). « regles » : seuils propres au jeu, si besoin.
 export const JEUX = [

@@ -124,6 +124,12 @@ export const PHRASES = {
   victoire: "Victoire ! Ton adversaire disparaît dans un nuage de fumée.",
   tuGagnes: "Tu gagnes",
   revenir: "Reviens demain : un calcul est maîtrisé quand tu le réussis trois jours différents.",
+  dojoAccueil: "Bienvenue au Dojo. Où vas-tu t'entraîner ?",
+  entrainementTitre: "La salle d'entraînement. Choisis une salle.",
+  salleTitre: "Choisis un jeu.",
+  bientot: "Bientôt ! Cette salle se prépare.",
+  parcoursBientot: "Le parcours du combattant arrive bientôt. Entraîne-toi pour être prêt !",
+  echoppeBientot: "L'échoppe ouvre bientôt.",
   pauseLecture: "Bravo, trois pages ! Tu continues, ou tu fais une pause ? Je garde ta page.",
   jeContinue: "Je continue",
   jeFaisPause: "Je fais une pause"

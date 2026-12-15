@@ -1,7 +1,11 @@
-// Accueil : bonjour, cagnotte, étoiles, les quatre entrées Lecture · Mémoire · Mathématique · Apprendre, et le Dojo.
+// Accueil = le Dojo [Arnaud 2026-12-15] : cagnotte, étoiles, deux portes (salle d'entraînement, parcours du combattant)
+// et les raccourcis du jour. Les anciennes entrées Mémoire, Mathématique, Apprendre sont rangées dans les salles.
 import { PLAFOND_EUROS } from "../config.js";
 import { cagnotte as maCagnotte, cagnotteSemaine, serie, luAujourdhui, motsAReviser } from "../progres.js";
-import { etat, badgesGagnes, prochainJeu } from "../jeux.js";
+import { etat, badgesGagnes } from "../jeux.js";
+import { choisirSalle } from "../salles.js";
+import { dire } from "../voix.js";
+import { PHRASES } from "../phrases.js";
 import { objectif } from "../dojo.js";
 import { session, aller, nommer } from "../session.js";
 import { $, esc, euros, compter, dateLongue, pluriel } from "../outils.js";
@@ -14,13 +18,12 @@ export default function accueil(ecran) {
   const etatLecture = enCours ? "Continue ta lecture" : luAujourdhui() ? "✅ Lu aujourd'hui" : "Ton article t'attend";
   const aRevoir = motsAReviser([], Infinity).length;
   const badges = badgesGagnes().slice(-3).map(b => b.emoji).join(" ");
-  // prochain jeu à débloquer dans la section, ou un texte si tout est ouvert
-  const prochain = (section, sinon) => { const j = prochainJeu(section); return j ? `🔓 ${j.emoji} dans ${j.manque} ⭐` : sinon; };
 
   ecran.innerHTML = `
     <div class="entete">
-      <h1>${esc(nommer("Bonjour"))} ! <span class="anim-balance" style="display:inline-block">👋</span></h1>
+      <h1><span class="anim-balance" style="display:inline-block">🥷</span> Le Dojo</h1>
       <div class="droite">
+        <span class="puce">${esc(nommer("Bonjour"))} !</span>
         ${jours ? `<span class="puce">🔥 ${pluriel(jours, "jour")} de suite</span>` : ""}
         <span class="puce">${dateLongue()}</span>
       </div>
@@ -38,36 +41,35 @@ export default function accueil(ecran) {
         <div class="badges-mini" title="Mes badges">${badges}</div>
       </div>
     </div>
-    <div class="trois quatre">
-      <button class="grande lecture" id="lecture">
-        <span class="emo anim-rebond">📖</span><span class="nom">Lecture</span>
-        <span class="etat">${etatLecture}</span><span class="gain">🐷 argent de poche</span>
+    <div class="portes">
+      <button class="porte entrainement" id="entrainement">
+        <span class="emo anim-rebond">🏯</span>
+        <span class="nom">La salle d'entraînement</span>
+        <span class="etat">16 salles, à ton rythme</span>
+        <span class="gain">🔊 voix · ⭐ étoiles</span>
       </button>
-      <button class="grande memoire" id="memoire">
-        <span class="emo">🧠</span><span class="nom">Mémoire</span>
-        <span class="etat">${aRevoir ? pluriel(aRevoir, "mot") + " à revoir" : prochain("memoire", "Joue avec tes mots")}</span><span class="gain">⭐ étoiles</span>
-      </button>
-      <button class="grande maths" id="maths">
-        <span class="emo">🔢</span><span class="nom">Mathématique</span>
-        <span class="etat">${prochain("maths", "Tous les jeux sont ouverts")}</span><span class="gain">⭐ étoiles</span>
-      </button>
-      <button class="grande apprendre" id="apprendre">
-        <span class="emo">🎓</span><span class="nom">Apprendre</span>
-        <span class="etat">Tables · mesures · ABC</span><span class="gain">⭐ étoiles</span>
+      <button class="porte parcours" id="parcours">
+        <span class="emo">🗺️</span>
+        <span class="nom">Le parcours du combattant</span>
+        <span class="etat">Bientôt</span>
+        <span class="gain">8 maîtres ninjas à battre</span>
       </button>
     </div>
-    <button class="dojo-tuile" id="dojo">
-      <span class="emo anim-balance">🥷</span>
-      <span><span class="nom">Le Dojo</span><span class="etat">⚔️ Duel contre ${esc(objectif().adversaire[0])}</span></span>
-      <span class="gain">⭐ étoiles · ceintures</span>
-    </button>
+    <div class="raccourcis">
+      <span class="leg">Du jour :</span>
+      <button class="raccourci" id="r-lecture">📚 ${etatLecture}</button>
+      ${aRevoir ? `<button class="raccourci" id="r-mots">🔁 ${pluriel(aRevoir, "mot")} à revoir</button>` : ""}
+      <button class="raccourci" id="r-duel">⚔️ Duel contre ${esc(objectif().adversaire[0])}</button>
+      <button class="raccourci sombre" id="r-echoppe">🏮 L'échoppe · bientôt</button>
+    </div>
     <button class="engrenage" id="engrenage" aria-label="Espace parent (3 appuis rapides)">⚙️</button>`;
 
-  $("#lecture", ecran).onclick = () => aller("envies");
-  $("#memoire", ecran).onclick = () => aller("memoire");
-  $("#maths", ecran).onclick = () => aller("maths");
-  $("#apprendre", ecran).onclick = () => aller("apprendre");
-  $("#dojo", ecran).onclick = () => aller("dojo");
+  $("#entrainement", ecran).onclick = () => aller("entrainement");
+  $("#parcours", ecran).onclick = ev => dire(PHRASES.parcoursBientot, { bouton: ev.currentTarget });
+  $("#r-lecture", ecran).onclick = () => { choisirSalle("lecture"); aller("envies"); };
+  if (aRevoir) $("#r-mots", ecran).onclick = () => { choisirSalle("memoire"); aller("reviser"); };
+  $("#r-duel", ecran).onclick = () => aller("dojo");
+  $("#r-echoppe", ecran).onclick = ev => dire(PHRASES.echoppeBientot, { bouton: ev.currentTarget });
   compter($("#montant", ecran), 0, cagnotte, 1400, euros);
   requestAnimationFrame(() => requestAnimationFrame(() => { $("#jauge", ecran).style.width = Math.min(100, semaine / PLAFOND_EUROS * 100) + "%"; }));
 

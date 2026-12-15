@@ -2,6 +2,7 @@
 import { JEUX, ETOILES_PAR_REPONSE } from "../config.js";
 import { etat, terminer, estDebloque, niveauDe, prochainJeu, jeu } from "../jeux.js";
 import { aller } from "../session.js";
+import { retourJeu, nomRetour } from "../salles.js";
 import { decorer } from "../dyslexie.js";
 import { dire, direSuite } from "../voix.js";
 import { PHRASES } from "../phrases.js";
@@ -18,11 +19,11 @@ export function entete(id, droite = "") {
     <div class="entete">
       <h1>${j.emoji} ${esc(j.titre)}</h1>
       <div class="droite">${n ? `<span class="niveau">Niveau ${n}</span>` : ""}${droite}<span class="points-coin" id="etoiles">⭐ ${etat().etoiles}</span>
-        <button class="bouton clair petit" id="retour">${SECTIONS[j.section].retour}</button></div>
+        <button class="bouton clair petit" id="retour">${retourJeu(id) === "salle" ? nomRetour() : SECTIONS[j.section].retour}</button></div>
     </div>`;
 }
 export function brancherRetour(ecran, id, avant = () => {}) {
-  $("#retour", ecran).onclick = () => { avant(); aller(jeu(id).section); };
+  $("#retour", ecran).onclick = () => { avant(); aller(retourJeu(id)); };
 }
 
 // le compteur d'étoiles de l'en-tête suit les étoiles gagnées pendant la partie
@@ -34,7 +35,7 @@ export function etoile(ecran, gagnees) {
 }
 
 export async function finir(id, etoiles, niveau = null) {
-  await terminer(etoiles, jeu(id).section, niveau);
+  await terminer(etoiles, retourJeu(id), niveau);
   aller("bravo");
 }
 

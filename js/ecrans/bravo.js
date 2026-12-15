@@ -2,6 +2,7 @@
 import { BADGES } from "../config.js";
 import { etat, dernierResultat, jeu } from "../jeux.js";
 import { aller, nommer } from "../session.js";
+import { nomRetour } from "../salles.js";
 import { direSuite } from "../voix.js";
 import { PHRASES } from "../phrases.js";
 import { $, esc, compter, confettis } from "../outils.js";
@@ -31,7 +32,7 @@ export default function bravo(ecran) {
       <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center">
         <button class="bouton clair" id="accueil">🏠 Accueil</button>
         ${r.debloques[0] ? `<button class="bouton" id="nouveau">${r.debloques[0].emoji} Essayer le nouveau jeu</button>` : ""}
-        <button class="bouton clair" id="encore">${SECTIONS[r.retour] || "◀ Retour"}</button>
+        <button class="bouton clair" id="encore">${r.retour === "salle" ? nomRetour() : SECTIONS[r.retour] || "◀ Retour"}</button>
         ${n ? `<button class="bouton vert" id="rejouer">▶ ${n.apres > n.avant ? "Niveau suivant" : "Rejouer"}</button>` : ""}
       </div>
     </div>`;

@@ -566,3 +566,34 @@ button { font-family: inherit; color: inherit; -webkit-user-select: none; user-s
 .pave button:disabled { opacity: .5; }
 @media (max-width: 900px) { .emo-combat { font-size: 80px; } .calcul-duel { font-size: 48px; } .pave { grid-template-columns: repeat(6, minmax(0, 96px)); } }
 @media (prefers-reduced-motion: reduce) { .emo-combat, .coup, .nuage { animation: none !important; } }
+
+/* ---------- Accueil = le Dojo (v24) : deux portes et raccourcis ---------- */
+.portes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; flex: 1; }
+.porte { border: 3px solid var(--bord); border-radius: 28px; background: var(--carte); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px 16px; text-align: center; transition: transform .15s; box-shadow: 0 8px 0 var(--bord); }
+.porte:active { transform: scale(.97); }
+.porte .emo { font-size: 100px; line-height: 1.1; }
+.porte .nom { font-size: 32px; font-weight: bold; letter-spacing: .04em; }
+.porte .etat { font-size: 19px; padding: 6px 16px; border-radius: 999px; font-weight: bold; background: var(--vert-clair); color: var(--vert); }
+.porte .gain { font-size: 17px; color: var(--doux); }
+.porte.parcours { background: #2b2b3a; border-color: #2b2b3a; color: #fff; box-shadow: 0 8px 0 #15151d; }
+.porte.parcours .etat { background: #5a2d3c; color: #ffd48a; }
+.porte.parcours .gain { color: #e8dccb; }
+.raccourcis { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 26px; }
+.raccourcis .leg { font-size: 19px; color: var(--doux); }
+.raccourci { border: 2px solid var(--bord); background: var(--carte); border-radius: 999px; padding: 10px 20px; font-size: 19px; font-weight: bold; cursor: pointer; }
+.raccourci.sombre { background: #2b2b3a; border-color: #2b2b3a; color: #fff; }
+
+/* ---------- La salle d'entraînement : 16 salles ---------- */
+.salles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-content: start; }
+.salle-tuile { border: 3px solid var(--bord); border-radius: 22px; background: var(--carte); cursor: pointer; padding: 8px 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; box-shadow: 0 5px 0 var(--bord); transition: transform .15s; }
+.salle-tuile:active { transform: scale(.97); }
+.salle-tuile .emo { font-size: 36px; line-height: 1.1; }
+.salle-tuile .nom { font-size: 21px; font-weight: bold; letter-spacing: .03em; }
+.salle-tuile .desc { font-size: 16px; color: var(--doux); line-height: 1.35; }
+.salle-tuile .etiquette { font-size: 15px; font-weight: bold; padding: 3px 12px; border-radius: 999px; background: #e3eef8; color: var(--bleu); }
+.salle-tuile.bientot { opacity: .6; box-shadow: none; border-style: dashed; }
+.niveau-salle { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: bold; color: var(--doux); width: 100%; }
+.niveau-salle .jauge { flex: 1; height: 10px; }
+.niveau-salle .jauge span { display: block; height: 100%; background: var(--vert); border-radius: 999px; }
+.salle-jeux .activite { min-height: 260px; }
+@media (max-width: 900px) { .salles { grid-template-columns: repeat(3, 1fr); } .portes { grid-template-columns: 1fr; } }
