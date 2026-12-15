@@ -7,6 +7,10 @@ export const POINTS_PREMIER_ESSAI = 2;     // bonne réponse du 1er coup
 export const POINTS_DEUXIEME_ESSAI = 1;    // bonne réponse au 2e essai
 export const ESSAIS_PAR_QUESTION = 2;      // ensuite la réponse est montrée et expliquée
 export const UN_SEUL_ARTICLE_PAYE_PAR_JOUR = true; // les articles suivants se lisent pour le plaisir
+// [Arnaud 2026-12-15] lectures courtes : 5 pages de 25 mots au plus (contrôlé par outils/verifier_fiches.py).
+// Dans les fiches plus longues (anciennes), une pause est proposée toutes les PAUSE_TOUTES_LES pages ; la page est gardée.
+export const PAUSE_TOUTES_LES = 3;
+export const PAGES_FORMAT_COURT = 5;
 // cadeaux uniques : chacun est ajouté une seule fois à la cagnotte de la semaine, en plus du plafond
 // [Arnaud 2026-11-03] 1 € de la mise à jour ; [Arnaud 2026-11-15] « ajoute aussi 6,3 euros dans la cagnotte »
 export const BONUS_MISE_A_JOUR = [

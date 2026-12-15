@@ -123,7 +123,10 @@ export const PHRASES = {
   pare: "Paré !",
   victoire: "Victoire ! Ton adversaire disparaît dans un nuage de fumée.",
   tuGagnes: "Tu gagnes",
-  revenir: "Reviens demain : un calcul est maîtrisé quand tu le réussis trois jours différents."
+  revenir: "Reviens demain : un calcul est maîtrisé quand tu le réussis trois jours différents.",
+  pauseLecture: "Bravo, trois pages ! Tu continues, ou tu fais une pause ? Je garde ta page.",
+  jeContinue: "Je continue",
+  jeFaisPause: "Je fais une pause"
 };
 
 export const remplir = (phrase, nom) => phrase.replace("{nom}", nom);

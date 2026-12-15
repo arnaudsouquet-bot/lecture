@@ -5,6 +5,8 @@ import { session, majSession, aller, ouvrirAa, reglages, quandReglagesChangent }
 import { decorer, decouperMots } from "../dyslexie.js";
 import { dire, direSuite, taire } from "../voix.js";
 import { $, esc, etapes, syllabesHTML } from "../outils.js";
+import { PAUSE_TOUTES_LES, PAGES_FORMAT_COURT } from "../config.js";
+import { PHRASES } from "../phrases.js";
 
 export default function lecture(ecran) {
   const s = session(), a = article(s.article);
@@ -31,6 +33,16 @@ export default function lecture(ecran) {
       <button class="bouton clair petit" id="phrase-suiv">Phrase suivante ▼</button>
       <button class="bouton clair petit" id="prec" aria-label="Page précédente">◀</button>
       <button class="bouton fin" id="suiv"></button>
+    </div>
+    <div class="voile" id="voile-pause">
+      <div class="carte" style="width:640px;max-width:100%;text-align:center;display:flex;flex-direction:column;gap:22px;align-items:center">
+        <span style="font-size:64px">🔖</span>
+        <div class="lisible" style="font-size:30px;line-height:1.5">${esc(PHRASES.pauseLecture)}</div>
+        <div style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center">
+          <button class="bouton clair" id="pause-oui">⏸ ${esc(PHRASES.jeFaisPause)}</button>
+          <button class="bouton vert" id="pause-non">${esc(PHRASES.jeContinue)} ▶</button>
+        </div>
+      </div>
     </div>`;
 
   const texte = $("#texte", ecran), bulle = $("#bulle");
@@ -69,8 +81,18 @@ export default function lecture(ecran) {
   $("#aa", ecran).onclick = ouvrirAa;
   quandReglagesChangent(() => { if (ecran.isConnected) majPhrase(); });
   $("#prec", ecran).onclick = () => { if (page) { page--; afficherPage(); } };
+  // fiche longue (ancien format) : une pause est proposée toutes les 3 pages, la page en cours est gardée
+  const voilePause = $("#voile-pause", ecran);
+  $("#pause-non", ecran).onclick = () => { taire(); voilePause.classList.remove("visible"); };
+  $("#pause-oui", ecran).onclick = async () => { taire(); await majSession({ page }); aller("accueil"); };
   $("#suiv", ecran).onclick = async () => {
-    if (page < a.pages.length - 1) { page++; afficherPage(); }
+    if (page < a.pages.length - 1) {
+      page++; afficherPage();
+      if (a.pages.length > PAGES_FORMAT_COURT && page % PAUSE_TOUTES_LES === 0) {
+        voilePause.classList.add("visible");
+        dire(PHRASES.pauseLecture);
+      }
+    }
     else { await majSession({ etape: "mots", motIndex: 0 }); aller("mots"); }
   };
   $("#phrase-suiv", ecran).onclick = () => { if (phrase < nbPhrases - 1) { phrase++; majPhrase(); } };
