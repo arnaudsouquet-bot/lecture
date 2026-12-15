@@ -133,7 +133,7 @@ export const SALLES = [
   { cle: "codage", nom: "Le codage", emoji: "🧭", desc: "Guide le ninja avec des flèches", jeux: [] },
   { cle: "memoire", nom: "Mémoire", emoji: "🃏", desc: "Paires, Simon, retiens", jeux: ["reviser", "paires", "retiens", "ecoute", "change", "simon"] },
   { cle: "mots", nom: "Lecture des mots", emoji: "🔤", desc: "Lettres, sons, mots piégés", jeux: ["alphabet"] },
-  { cle: "consignes", nom: "Lis et fais", emoji: "✍️", desc: "Lis la consigne et fais-la", jeux: [] },
+  { cle: "consignes", nom: "Lis et fais", emoji: "✍️", desc: "Lis la consigne et fais-la", jeux: ["consignes"] },
   { cle: "vocabulaire", nom: "Le vocabulaire", emoji: "📖", desc: "Mots et définitions", jeux: ["definitions"] },
   { cle: "orthographe", nom: "Orthographe", emoji: "✏️", desc: "Accords, homophones", jeux: [] },
   { cle: "conjugaison", nom: "Conjugaison", emoji: "🗣️", desc: "Infinitifs, présent, passé", jeux: ["infinitifs"] },
@@ -184,7 +184,10 @@ export const JEUX = [
     desc: "Les tables de 2 à 9 : les paquets, les sauts, puis le calcul." },
   // [Arnaud 2026-11-15] « ajoute un module complémentaire : les grandeurs de mesure et les unités »
   { id: "mesures", section: "apprendre", titre: "L'atelier des mesures", emoji: "📏", etoiles: 0, niveaux: 10, regles: { monte: 0.75 },
-    desc: "Longueurs, masses, contenances et durées : les unités et les outils." }
+    desc: "Longueurs, masses, contenances et durées : les unités et les outils." },
+  // [Arnaud 2026-12-15, PLAN-DOJO.md étape 4] salle « Lis et fais » : consignes écrites seulement, 10 niveaux
+  { id: "consignes", section: "apprendre", titre: "Lis et fais", emoji: "✍️", etoiles: 0, niveaux: 10, regles: { monte: 0.75 },
+    desc: "Lis la consigne toute seule et fais exactement ce qu'elle dit." }
 ];
 
 // Calcul mental : série de 10 calculs ; niveaux (HYPOTHÈSE)

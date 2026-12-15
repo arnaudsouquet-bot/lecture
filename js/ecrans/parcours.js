@@ -5,7 +5,7 @@ import { MAITRES, PARCOURS, ECHOPPE } from "../config.js";
 import { terminer, etatEchoppe } from "../jeux.js";
 import { etatParcours, maitre, fini, etapePrete, niveauEtape, ninjaBattu, maitreBattu, perdreVie, utiliserPouvoir } from "../parcours.js";
 import { questionDe } from "../parcours-questions.js";
-import { syllabesDe } from "../dyslexie.js";
+import { enonceHTML, brancherSyllabes } from "../ecrit.js";
 import { aller } from "../session.js";
 import { dire } from "../voix.js";
 import { PHRASES } from "../phrases.js";
@@ -70,25 +70,6 @@ export function parcours(ecran) {
     }
     aller("combat");
   };
-}
-
-// énoncé en mots touchables (un mot touché montre ses syllabes) ; « cle » surlignée par l'œil du hibou
-function enonceHTML(texte, cle) {
-  const morceaux = texte.split(/(\s+)/), propre = m => m.toLowerCase().replace(/[^\p{L}\d'’-]/gu, "").replace(/^(l|d|n|j|qu)['’]/, "");
-  const mots = morceaux.map((m, i) => ({ m, i })).filter(x => !/^\s*$/.test(x.m));
-  const voulu = cle ? cle.toLowerCase().split(/\s+/) : [];
-  const marques = new Set();
-  for (let d = 0; voulu.length && d + voulu.length <= mots.length && !marques.size; d++)
-    if (voulu.every((v, j) => { const t = propre(mots[d + j].m), w = propre(v); return t === w || t.startsWith(w + "-"); })) voulu.forEach((_, j) => marques.add(mots[d + j].i));
-  return morceaux.map((m, i) => /^\s*$/.test(m) ? m : `<span class="mot-p${marques.has(i) ? " hibou" : ""}">${esc(m)}</span>`).join("");
-}
-function syllabes(mot) {
-  const propre = mot.replace(/[^\p{L}'’-]/gu, "");
-  if (propre.length < 4) return "";
-  const longueurs = syllabesDe(propre.toLowerCase());
-  if (longueurs.length < 2) return "";
-  let k = 0;
-  return longueurs.map(n => { const s = propre.slice(k, k + n); k += n; return s; }).join(" · ");
 }
 
 export function combat(ecran) {
@@ -227,18 +208,7 @@ export function combat(ecran) {
     if ($("#echoppe", ecran)) $("#echoppe", ecran).onclick = () => aller("echoppe");
   }
 
-  // un mot touché : ses syllabes dans une bulle (aide écrite, sans voix)
-  $("#enonce", ecran).addEventListener("click", e => {
-    const mot = e.target.closest(".mot-p");
-    if (!mot) { bulle.classList.remove("visible"); return; }
-    const s = syllabes(mot.textContent);
-    if (!s) { bulle.classList.remove("visible"); return; }
-    bulle.textContent = s;
-    const r = mot.getBoundingClientRect();
-    bulle.style.left = Math.max(10, Math.min(r.left, innerWidth - 320)) + "px";
-    bulle.style.top = Math.max(10, r.top - 64) + "px";
-    bulle.classList.add("visible");
-  });
+  brancherSyllabes($("#enonce", ecran), bulle);
 
   majPv(); majVies(); majEtats();
   dire(PHRASES.enGarde);

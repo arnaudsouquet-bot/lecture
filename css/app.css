@@ -657,3 +657,15 @@ button { font-family: inherit; color: inherit; -webkit-user-select: none; user-s
 .bulle-syl { position: fixed; display: none; background: #2b2b3a; color: #fff; border-radius: 12px; padding: 6px 16px; font-size: 28px; z-index: 12; pointer-events: none; letter-spacing: .05em; }
 .bulle-syl.visible { display: block; }
 @media (max-width: 900px) { .parcours { flex-direction: column; } .panneau-maitre { width: auto; } .choix-p { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---------- Lis et fais (v27) ---------- */
+.scene-lf { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 16px; }
+.scene-lf.ligne { grid-template-columns: repeat(7, 1fr); }
+.forme-lf { font-family: inherit; position: relative; background: var(--carte); border: 3px solid var(--bord); border-radius: 18px; padding: 6px; cursor: pointer; aspect-ratio: 1.25; display: flex; align-items: center; justify-content: center; }
+.forme-lf svg { height: 100%; max-height: 104px; width: auto; }
+.forme-lf.choisie { border-color: #2b2b33; box-shadow: 0 0 0 4px #f4c430; }
+.forme-lf.juste { box-shadow: 0 0 0 4px var(--vert); }
+.forme-lf.solution { border-color: var(--vert); box-shadow: 0 0 0 4px var(--vert); background: var(--vert-clair); }
+.rang-lf { position: absolute; top: 4px; right: 8px; font-size: 22px; font-weight: bold; color: #2b2b33; }
+.bas-lf { display: flex; gap: 16px; justify-content: center; margin-top: 12px; }
+.scene-lf ~ #msg { margin-top: 10px; min-height: 1em; }
