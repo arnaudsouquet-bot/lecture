@@ -33,6 +33,27 @@ export const ECHOPPE = {                   // HYPOTHÈSE : nombres et prix
   ]
 };
 
+// Le parcours du combattant [Arnaud 2026-12-15, PLAN-DOJO.md] : 8 maîtres, chacun avec sa spécialité.
+// Ordre validé avec le plan : les 4 premiers utilisent des spécialités prêtes ; les autres arrivent avec leurs salles.
+// « bandeau » : récompense du maître (les ceintures restent au duel des tables). HYPOTHÈSE : noms, couleurs, emojis.
+export const MAITRES = [
+  { nom: "Maître Kazé", emoji: "🥋", specialite: "calcul", spe: "les problèmes de calcul", bandeau: ["le bandeau blanc", "#f4f1e8"] },
+  { nom: "Le Singe farceur", emoji: "🐒", specialite: "logique", spe: "les énigmes et les suites", bandeau: ["le bandeau jaune", "#f4c430"] },
+  { nom: "Le Gardien de pierre", emoji: "🗿", specialite: "mesures", spe: "les mesures et les heures", bandeau: ["le bandeau orange", "#f08a24"] },
+  { nom: "Le Serpent de jade", emoji: "🐍", specialite: "conjugaison", spe: "la conjugaison", bandeau: ["le bandeau vert", "#3f9a6b"] },
+  { nom: "Le Renard des bambous", emoji: "🦊", specialite: "mots", spe: "les mots piégés", bandeau: ["le bandeau bleu", "#2f6db5"] },
+  { nom: "Le Ninja de l'Ombre", emoji: "🥷", specialite: "orthographe", spe: "l'orthographe", bandeau: ["le bandeau violet", "#6a4fb3"] },
+  { nom: "La Chouette du temple", emoji: "🦉", specialite: "sciences", spe: "les sciences", bandeau: ["le bandeau rouge", "#c8402a"] },
+  { nom: "Le Dragon de la montagne", emoji: "🐉", specialite: "tout", spe: "tout mélangé", bandeau: ["le bandeau noir", "#222222"] }
+];
+export const PARCOURS = {                  // HYPOTHÈSE : tous ces nombres
+  niveauDepart: 4,          // étape 1 = niveau 4 sur 10 (« le premier niveau ne doit pas être trop facile »)
+  ninjasParEtape: 3, pvNinja: 4, questionsMaxNinja: 6,
+  pvMaitre: 6, pouvoirsParCombat: 2,
+  etoilesNinja: 2, etoilesMaitre: 5,
+  eurosMaitre: etape => (etape === 8 ? 2 : 0.40 + 0.10 * etape)
+};
+
 // Répétition espacée (boîtes de Leitner) : jours avant la prochaine révision, par boîte
 export const INTERVALLES_JOURS = [1, 2, 4, 7, 14]; // HYPOTHÈSE
 export const REVISIONS_PAR_JOUR = 2;               // HYPOTHÈSE

@@ -616,3 +616,44 @@ button { font-family: inherit; color: inherit; -webkit-user-select: none; user-s
 .note-echoppe { font-size: 18px; color: var(--doux); margin-top: 18px; }
 .gain-niveau { border-color: #f0c08f; }
 @media (max-width: 900px) { .pouvoirs { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---------- Le parcours du combattant (v26) ---------- */
+.parcours { display: flex; gap: 20px; flex: 1; min-height: 0; }
+.carte-monde { position: relative; flex: 1; background: #26402f; border-radius: 26px; overflow: hidden; min-height: 520px; }
+.carte-monde svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.noeud { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px; width: 150px; }
+.noeud .rond { width: 66px; height: 66px; border-radius: 50%; background: #2b2b3a; border: 5px solid #4a5566; display: flex; align-items: center; justify-content: center; font-size: 36px; }
+.noeud .etiquette-noeud { background: #2b2b3a; color: #fff; border-radius: 10px; padding: 2px 8px; font-size: 14px; font-weight: bold; text-align: center; line-height: 1.25; }
+.noeud.battu .rond { border-color: #f4c430; } .noeud.battu .etiquette-noeud { background: #f4c430; color: #2b2b33; }
+.noeud.ici .rond { border-color: #fff; box-shadow: 0 0 0 6px rgba(255,255,255,.25); animation: pulse 1.6s infinite; } .noeud.ici .etiquette-noeud { background: var(--brique); }
+.noeud.ferme, .noeud.bientot { opacity: .6; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 12px rgba(255,255,255,.08); } }
+.panneau-maitre { width: 360px; flex: none; display: flex; flex-direction: column; gap: 12px; padding: 22px; }
+.etape-puce { align-self: flex-start; background: var(--brique); color: #fff; border-radius: 999px; padding: 4px 14px; font-size: 16px; font-weight: bold; }
+.tete-maitre { display: flex; align-items: center; gap: 14px; } .tete-maitre h2 { margin: 0; font-size: 26px; line-height: 1.2; }
+.emo-maitre { font-size: 64px; line-height: 1; }
+.spe, .ligne-p { font-size: 19px; line-height: 1.5; }
+.segments { display: flex; gap: 8px; } .segments span { flex: 1; height: 12px; border-radius: 999px; background: var(--bord); } .segments span.fait { background: #f4c430; }
+.coeurs-p { font-size: 24px; letter-spacing: 2px; }
+.panneau-maitre .bouton { margin-top: auto; font-size: 22px; }
+.bandeaux { display: flex; gap: 6px; flex-wrap: wrap; } .bandeaux span, .bandeau-gagne { width: 46px; height: 14px; border-radius: 4px; border: 1px solid #999; display: inline-block; }
+.bandeau-gagne { width: 80px; height: 22px; }
+.arene-p { margin: 0 0 10px; } .arene-p .emo-combat { font-size: 84px; }
+.etats-p { display: flex; flex-direction: column; gap: 6px; font-size: 18px; font-weight: bold; text-align: center; }
+.enonce-p { font-size: 30px; line-height: 1.7; letter-spacing: .05em; word-spacing: .15em; padding: 22px 30px; }
+.mot-p { cursor: pointer; border-radius: 6px; }
+.mot-p.hibou { background: #fff1c7; box-shadow: 0 0 0 3px #f4c430; }
+.choix-p { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 16px; }
+.choix-p button { min-height: 84px; border-radius: 18px; border: 3px solid var(--bord); background: var(--carte); font-size: 26px; font-weight: bold; cursor: pointer; box-shadow: 0 5px 0 var(--bord); padding: 8px; }
+.choix-p button.juste { background: var(--vert-clair); border-color: var(--vert); }
+.choix-p button.faux { background: #fbe3dd; border-color: var(--brique); }
+.choix-p button.cache { opacity: .15; }
+.pouvoirs-p { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+.pouvoirs-p .leg { font-size: 17px; color: var(--doux); }
+.pouvoir-p { border: 2px solid #f4c430; background: #fff1c7; border-radius: 14px; padding: 8px 14px; font-size: 17px; font-weight: bold; cursor: pointer; }
+.pouvoir-p:disabled { opacity: .4; }
+.retour-p { margin-top: 12px; }
+.explication-p { font-size: 22px; line-height: 1.6; margin-top: 8px; text-align: center; }
+.bulle-syl { position: fixed; display: none; background: #2b2b3a; color: #fff; border-radius: 12px; padding: 6px 16px; font-size: 28px; z-index: 12; pointer-events: none; letter-spacing: .05em; }
+.bulle-syl.visible { display: block; }
+@media (max-width: 900px) { .parcours { flex-direction: column; } .panneau-maitre { width: auto; } .choix-p { grid-template-columns: repeat(2, 1fr); } }

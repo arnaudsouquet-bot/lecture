@@ -20,9 +20,11 @@ export const lectureSemaine = (debut = lundi()) => {
   return lire("journal", []).filter(j => j.paye && j.date >= debut && j.date < fin).reduce((n, j) => n + j.points, 0) * EUROS_PAR_POINT;
 };
 // un jeu atteint un niveau jamais atteint : on note le gain ; renvoie ce qui entre vraiment dans la cagnotte (0 si plafond)
-export async function gagnerNiveau(jeu, niveau) {
+export const gagnerNiveau = (jeu, niveau) => gagnerArgent({ jeu, niveau }, EUROS_PAR_NIVEAU);
+// [Arnaud 2026-12-15] un maître du parcours battu rapporte aussi de l'argent, dans le même plafond
+export async function gagnerArgent(detail, montant) {
   const avant = cagnotteSemaine();
-  await ecrire("gains", [...lire("gains", []), { date: jour(), semaine: lundi(), jeu, niveau, montant: EUROS_PAR_NIVEAU }]);
+  await ecrire("gains", [...lire("gains", []), { date: jour(), semaine: lundi(), ...detail, montant }]);
   return Math.round((cagnotteSemaine() - avant) * 100) / 100;
 }
 // [Arnaud 2026-11-03] « la cagnotte reste avec le même montant » : elle garde tout ce qui n'a pas encore été versé,

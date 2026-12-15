@@ -141,6 +141,13 @@ export const PHRASES = {
   viesPleines: "Tu as déjà toutes tes vies.",
   gainNiveau: "Dix centimes de plus dans ta cagnotte !",
   plafondAtteint: "Ta cagnotte est pleine pour cette semaine. Bravo quand même !",
+  parcoursTitre: "Le parcours du combattant.",
+  ninjaBattu: "Le ninja d'entraînement est battu !",
+  ninjaFuit: "Le ninja s'échappe. Recommence, tu vas y arriver !",
+  maitreBattu: "Tu as battu le maître !",
+  plusDeVies: "Plus de vies. Reviens demain, ou achète une vie à l'échoppe.",
+  vieEnMoins: "Aïe, une vie en moins.",
+  bouclierProtege: "Le bouclier te protège !",
   pauseLecture: "Bravo, trois pages ! Tu continues, ou tu fais une pause ? Je garde ta page.",
   jeContinue: "Je continue",
   jeFaisPause: "Je fais une pause"

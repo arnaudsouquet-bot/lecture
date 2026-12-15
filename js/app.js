@@ -22,12 +22,13 @@ import { dojo, duel } from "./ecrans/dojo.js";
 import bravo from "./ecrans/bravo.js";
 import { entrainement, salle } from "./ecrans/salles.js";
 import echoppe from "./ecrans/echoppe.js";
+import { parcours, combat } from "./ecrans/parcours.js";
 
 const ECRANS = {
   accueil, envies, articles: articlesDuTheme, questionnaire, lecture, mots, nombres, questions, recompense, parent,
   memoire, reviser: reviserMots, paires, definitions, retiens, ecoute, change, simon,
   maths, calcul, problemes, "lire-nombres": lireNombres, ranger, formes, logique,
-  apprendre, infinitifs, partages, alphabet, tables, mesures, dojo, duel, bravo, entrainement, salle, echoppe
+  apprendre, infinitifs, partages, alphabet, tables, mesures, dojo, duel, bravo, entrainement, salle, echoppe, parcours, combat
 };
 // écrans qui demandent une lecture en cours
 const AVEC_SESSION = ["lecture", "mots", "nombres", "questions", "recompense"];

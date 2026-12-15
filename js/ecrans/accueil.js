@@ -4,6 +4,7 @@ import { PLAFOND_EUROS } from "../config.js";
 import { cagnotte as maCagnotte, cagnotteSemaine, serie, luAujourdhui, motsAReviser } from "../progres.js";
 import { etat, badgesGagnes, soldeEtoiles } from "../jeux.js";
 import { choisirSalle } from "../salles.js";
+import { etatParcours, maitre, fini } from "../parcours.js";
 import { dire } from "../voix.js";
 import { PHRASES } from "../phrases.js";
 import { objectif } from "../dojo.js";
@@ -17,6 +18,7 @@ export default function accueil(ecran) {
   const enCours = s && ETAPES_LECTURE.includes(s.etape);
   const etatLecture = enCours ? "Continue ta lecture" : luAujourdhui() ? "✅ Lu aujourd'hui" : "Ton article t'attend";
   const aRevoir = motsAReviser([], Infinity).length;
+  const p = etatParcours(), m = fini() ? null : maitre(p.etape);
   const badges = badgesGagnes().slice(-3).map(b => b.emoji).join(" ");
 
   ecran.innerHTML = `
@@ -51,8 +53,8 @@ export default function accueil(ecran) {
       <button class="porte parcours" id="parcours">
         <span class="emo">🗺️</span>
         <span class="nom">Le parcours du combattant</span>
-        <span class="etat">Bientôt</span>
-        <span class="gain">8 maîtres ninjas à battre</span>
+        <span class="etat">${m ? `Étape ${p.etape} : ${esc(m.nom)}` : "Tous les maîtres sont battus !"}</span>
+        <span class="gain">✍️ énoncés à lire seul · 🐷 argent</span>
       </button>
     </div>
     <div class="raccourcis">
@@ -65,7 +67,7 @@ export default function accueil(ecran) {
     <button class="engrenage" id="engrenage" aria-label="Espace parent (3 appuis rapides)">⚙️</button>`;
 
   $("#entrainement", ecran).onclick = () => aller("entrainement");
-  $("#parcours", ecran).onclick = ev => dire(PHRASES.parcoursBientot, { bouton: ev.currentTarget });
+  $("#parcours", ecran).onclick = () => aller("parcours");
   $("#r-lecture", ecran).onclick = () => { choisirSalle("lecture"); aller("envies"); };
   if (aRevoir) $("#r-mots", ecran).onclick = () => { choisirSalle("memoire"); aller("reviser"); };
   $("#r-duel", ecran).onclick = () => aller("dojo");
