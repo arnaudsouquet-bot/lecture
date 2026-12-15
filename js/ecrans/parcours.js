@@ -93,6 +93,7 @@ export function combat(ecran) {
       <div class="combattant adversaire"><div class="emo-combat" id="adv">${estMaitre ? m.emoji : "🥷"}</div><div class="nom-combat">${esc(nom)}</div><div class="pv" id="pv"></div></div>
     </div>
     <div class="carte enonce-p lisible" id="enonce"></div>
+    <div class="figure-q" id="figure"></div>
     <div class="choix-p" id="choix"></div>
     <div class="pouvoirs-p" id="pouvoirs"></div>
     <div class="retour-p" id="retour-q"></div>
@@ -106,7 +107,9 @@ export function combat(ecran) {
 
   function majPouvoirs() {
     const sac = etatEchoppe().sac, reste = PARCOURS.pouvoirsParCombat - pouvoirsUtilises;
-    const utiles = ECHOPPE.pouvoirs.filter(x => (sac[x.cle] || 0) > 0 && (estMaitre || x.cle !== "bouclier"));
+    // le parchemin a besoin d'au moins 3 réponses, le hibou d'un mot à surligner
+    const utiles = ECHOPPE.pouvoirs.filter(x => (sac[x.cle] || 0) > 0 && (estMaitre || x.cle !== "bouclier")
+      && (x.cle !== "verite" || q.choix.length >= 3) && (x.cle !== "hibou" || q.cle));
     $("#pouvoirs", ecran).innerHTML = !utiles.length ? "" : `<span class="leg">Pouvoirs (encore ${reste}) :</span>` +
       utiles.map(x => `<button class="pouvoir-p" data-pouvoir="${x.cle}" ${reste <= 0 || repondu ? "disabled" : ""}>${x.emoji} ${esc(x.nom)} · ${sac[x.cle]}</button>`).join("");
     $$("[data-pouvoir]", ecran).forEach(b => b.onclick = () => activer(b.dataset.pouvoir));
@@ -120,7 +123,7 @@ export function combat(ecran) {
     pouvoirsUtilises++;
     if (cle === "verite") {
       const faux = $$(".choix-p button", ecran).filter(b => +b.dataset.k !== q.reponse);
-      faux.sort(() => Math.random() - 0.5).slice(0, 2).forEach(b => { b.classList.add("cache"); b.disabled = true; });
+      faux.sort(() => Math.random() - 0.5).slice(0, Math.min(2, q.choix.length - 2)).forEach(b => { b.classList.add("cache"); b.disabled = true; });
     } else if (cle === "hibou") $("#enonce", ecran).innerHTML = enonceHTML(q.enonce, q.cle);
     else if (cle === "bouclier") bouclier = true;
     else if (cle === "sabre") sabre = true;
@@ -131,6 +134,8 @@ export function combat(ecran) {
     q = questionDe(m.specialite, niveau); repondu = false; nbQuestions++;
     bulle.classList.remove("visible");
     $("#enonce", ecran).innerHTML = enonceHTML(q.enonce);
+    $("#figure", ecran).innerHTML = q.figure || "";
+    $("#choix", ecran).style.gridTemplateColumns = `repeat(${q.choix.length}, 1fr)`;
     $("#choix", ecran).innerHTML = q.choix.map((c, k) => `<button data-k="${k}">${esc(c)}</button>`).join("");
     $("#retour-q", ecran).innerHTML = "";
     $$("#choix button", ecran).forEach(b => b.onclick = () => repondre(+b.dataset.k, b));
@@ -180,7 +185,8 @@ export function combat(ecran) {
           <h1>${estMaitre ? `Tu as battu ${esc(m.nom)} ! ${m.emoji}` : "Ninja d'entraînement battu ! 🥷"}</h1>
           <div class="gros">⭐ +${etoiles + gain} étoiles</div>
           ${resultat ? `<div class="carte annonce"><span class="bandeau-gagne" style="background:${resultat.bandeau[1]}"></span><div><b>Tu gagnes ${esc(resultat.bandeau[0])} !</b></div></div>
-            <div class="carte annonce gain-niveau"><span class="emo">🐷</span><div><b>${resultat.euros > 0 ? `+${euros(resultat.euros)} dans ta cagnotte !` : "Ta cagnotte est pleine cette semaine"}</b></div></div>` : ""}
+            <div class="carte annonce gain-niveau"><span class="emo">🐷</span><div><b>${resultat.euros > 0 ? `+${euros(resultat.euros)} dans ta cagnotte !` : "Ta cagnotte est pleine cette semaine"}</b></div></div>
+            ${etatParcours().bandeaux.length <= 6 ? `<div class="carte annonce"><span class="emo">📖</span><div><b>Un nouveau chapitre de « La Voie du Ninja » t'attend dans Lecture !</b></div></div>` : ""}` : ""}
           <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center">
             <button class="bouton vert" id="carte">🗺️ Retour à la carte</button>
           </div>

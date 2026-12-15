@@ -1,0 +1,134 @@
+{
+  "format": 1,
+  "id": "2026-12-15_ninja-7",
+  "theme": "ninja",
+  "titre": "Chapitre 7 : Le Ninja de l'Ombre",
+  "emoji": "🥷",
+  "auteur": "Claude (à relire)",
+  "verbes_ent": [],
+  "mots": [
+    {
+      "mot": "silence",
+      "syllabes": [
+        "si",
+        "len",
+        "ce"
+      ],
+      "emoji": "🤫",
+      "definition": "Quand il n'y a aucun bruit.",
+      "exemple": "En classe, le silence revient quand la maîtresse parle."
+    },
+    {
+      "mot": "ombre",
+      "syllabes": [
+        "om",
+        "bre"
+      ],
+      "emoji": "🌑",
+      "definition": "La forme sombre que fait un objet quand il cache la lumière.",
+      "exemple": "Sous l'arbre, il fait frais à l'ombre."
+    },
+    {
+      "mot": "lanterne",
+      "syllabes": [
+        "lan",
+        "ter",
+        "ne"
+      ],
+      "emoji": "🏮",
+      "definition": "Une lampe avec une bougie à l'intérieur, protégée du vent.",
+      "exemple": "Nous marchons dans le noir avec une lanterne."
+    }
+  ],
+  "pages": [
+    {
+      "titre": "La porte",
+      "emoji": "🚪",
+      "anim": "balance",
+      "texte": "Tu pousses la porte. Une salle sombre t'attend. Pas un bruit : c'est le [[silence]] complet. Ton cœur bat très fort."
+    },
+    {
+      "titre": "L'Ombre",
+      "emoji": "🥷",
+      "anim": "zoom",
+      "texte": "Une [[ombre]] glisse le long du mur. Le ninja de l'Ombre apparaît ! Il porte un masque noir et {{2|deux}} sabres."
+    },
+    {
+      "titre": "Le combat",
+      "emoji": "⚔️",
+      "anim": "rebond",
+      "texte": "Il saute, tu esquives. Il frappe {{3|trois}} fois, tu pares ! Ses coups sont rapides, mais tu restes calme. Maître Kazé t'a bien appris."
+    },
+    {
+      "titre": "La lanterne",
+      "emoji": "🏮",
+      "anim": "flotte",
+      "texte": "D'un coup de pied, tu allumes une [[lanterne]]. La lumière chasse l'ombre ! Le ninja recule et tombe."
+    },
+    {
+      "titre": "La fuite",
+      "emoji": "💨",
+      "anim": "aucune",
+      "texte": "Il jette une boule de fumée. Pouf ! Il fuit vers le temple. Sur la carte, bats la Chouette du temple !"
+    }
+  ],
+  "questions": [
+    {
+      "type": "calcul",
+      "question": "Le ninja a 2 sabres et toi 1. Combien de sabres en tout ?",
+      "choix": [
+        "3",
+        "2",
+        "4"
+      ],
+      "reponse": 0,
+      "explication": "2 + 1 = 3 sabres.",
+      "aide": "2 + 1 = ?"
+    },
+    {
+      "type": "calcul",
+      "question": "Le ninja attaque 4 fois. À chaque attaque, il frappe 3 coups. Combien de coups en tout ?",
+      "choix": [
+        "7",
+        "12",
+        "43"
+      ],
+      "reponse": 1,
+      "explication": "4 × 3 = 12 coups.",
+      "aide": "4 × 3 = ?"
+    },
+    {
+      "type": "comprehension",
+      "question": "Qu'est-ce qui fait reculer le ninja ?",
+      "choix": [
+        "Un chien",
+        "La pluie",
+        "La lumière de la lanterne"
+      ],
+      "reponse": 2,
+      "explication": "La lumière de la lanterne chasse l'ombre : le ninja recule."
+    },
+    {
+      "type": "comprehension",
+      "question": "Comment le ninja s'enfuit-il ?",
+      "choix": [
+        "En volant",
+        "Avec une boule de fumée",
+        "Par une fenêtre"
+      ],
+      "reponse": 1,
+      "explication": "Il jette une boule de fumée et il fuit."
+    },
+    {
+      "type": "mot",
+      "question": "Que veut dire le mot « silence » ?",
+      "choix": [
+        "Quand il n'y a aucun bruit",
+        "Une musique douce",
+        "Un cri très fort"
+      ],
+      "reponse": 0,
+      "explication": "Le silence, c'est quand il n'y a aucun bruit."
+    }
+  ]
+}

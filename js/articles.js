@@ -39,9 +39,15 @@ export function valider(id, oui) {
 
 export const dejaLu = id => lire("journal", []).some(j => j.article === id);
 
+// [PLAN-DOJO.md] le feuilleton : les chapitres 1 à 3 sont libres ; ensuite, chaque maître battu
+// sur le parcours du combattant ouvre le chapitre suivant (chapitre 3 + nombre de bandeaux)
+export const NB_CHAPITRES_LIBRES = 3;
+const chapitre = id => +((id.match(/_ninja-(\d+)$/) || [])[1] || 0);
+export const chapitreOuvert = id => chapitre(id) <= NB_CHAPITRES_LIBRES + (lire("parcours", {}).bandeaux || []).length;
+
 // articles que l'enfant peut lire : validés, et pas encore lus d'abord
 export function articlesDisponibles(theme) {
-  return tousLesArticles().filter(a => estValide(a.id) && (!theme || a.theme === theme))
+  return tousLesArticles().filter(a => estValide(a.id) && chapitreOuvert(a.id) && (!theme || a.theme === theme))
     .sort((a, b) => dejaLu(a.id) - dejaLu(b.id));
 }
 

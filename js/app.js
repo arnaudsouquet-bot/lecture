@@ -24,12 +24,16 @@ import { entrainement, salle } from "./ecrans/salles.js";
 import echoppe from "./ecrans/echoppe.js";
 import { parcours, combat } from "./ecrans/parcours.js";
 import { consignes } from "./ecrans/consignes.js";
+import { quizEcrit } from "./ecrans/quiz-ecrit.js";
+import { BANQUES } from "./banques/index.js";
 
 const ECRANS = {
   accueil, envies, articles: articlesDuTheme, questionnaire, lecture, mots, nombres, questions, recompense, parent,
   memoire, reviser: reviserMots, paires, definitions, retiens, ecoute, change, simon,
   maths, calcul, problemes, "lire-nombres": lireNombres, ranger, formes, logique,
-  apprendre, infinitifs, partages, alphabet, tables, mesures, dojo, duel, bravo, entrainement, salle, echoppe, parcours, combat, consignes
+  apprendre, infinitifs, partages, alphabet, tables, mesures, dojo, duel, bravo, entrainement, salle, echoppe, parcours, combat, consignes,
+  // v28+ : un jeu par banque de questions écrites (même identifiant)
+  ...Object.fromEntries(Object.keys(BANQUES).map(cle => [cle, quizEcrit(cle)]))
 };
 // écrans qui demandent une lecture en cours
 const AVEC_SESSION = ["lecture", "mots", "nombres", "questions", "recompense"];

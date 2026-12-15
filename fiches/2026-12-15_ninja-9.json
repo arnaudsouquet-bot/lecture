@@ -1,0 +1,135 @@
+{
+  "format": 1,
+  "id": "2026-12-15_ninja-9",
+  "theme": "ninja",
+  "titre": "Chapitre 9 : Le Dragon de la montagne",
+  "emoji": "🐉",
+  "auteur": "Claude (à relire)",
+  "verbes_ent": [
+    "tremblent"
+  ],
+  "mots": [
+    {
+      "mot": "sommet",
+      "syllabes": [
+        "som",
+        "met"
+      ],
+      "emoji": "🏔️",
+      "definition": "Le point le plus haut d'une montagne.",
+      "exemple": "Les alpinistes posent un drapeau au sommet."
+    },
+    {
+      "mot": "dragon",
+      "syllabes": [
+        "dra",
+        "gon"
+      ],
+      "emoji": "🐉",
+      "definition": "Un animal des légendes, comme un grand serpent avec des ailes, qui crache du feu.",
+      "exemple": "Dans le conte, le chevalier rencontre un dragon."
+    },
+    {
+      "mot": "courage",
+      "syllabes": [
+        "cou",
+        "ra",
+        "ge"
+      ],
+      "emoji": "💪",
+      "definition": "La force qui aide à faire une chose qui fait peur.",
+      "exemple": "Il a eu le courage de sauter du grand plongeoir."
+    }
+  ],
+  "pages": [
+    {
+      "titre": "Le sommet",
+      "emoji": "🏔️",
+      "anim": "flotte",
+      "texte": "Tu arrives enfin au [[sommet]]. Le vent souffle très fort. Il fait {{10|dix}} degrés sous zéro. La neige brille sous la lune."
+    },
+    {
+      "titre": "Le dragon",
+      "emoji": "🐉",
+      "anim": "zoom",
+      "texte": "Un énorme [[dragon]] dort, enroulé autour d'un coffre. Il ronfle si fort que les pierres tremblent !"
+    },
+    {
+      "titre": "Le réveil",
+      "emoji": "🔥",
+      "anim": "rebond",
+      "texte": "Le dragon ouvre un œil. Une flamme sort de son nez ! — Qui ose venir ici ? gronde-t-il."
+    },
+    {
+      "titre": "Le défi",
+      "emoji": "⚔️",
+      "anim": "balance",
+      "texte": "Tu rassembles tout ton [[courage]]. — Je viens chercher le Parchemin des Nombres ! Le dragon rit. — Alors, montre ce que tu sais !"
+    },
+    {
+      "titre": "Le retour",
+      "emoji": "🏆",
+      "anim": "aucune",
+      "texte": "Après {{8|huit}} combats, le parchemin est à toi. Le dragon devient ton ami. Maître Kazé t'attend au dojo, très fier de toi."
+    }
+  ],
+  "questions": [
+    {
+      "type": "calcul",
+      "question": "Le dragon garde 3 coffres de 20 pièces. Combien de pièces en tout ?",
+      "choix": [
+        "23",
+        "60",
+        "50"
+      ],
+      "reponse": 1,
+      "explication": "3 × 20 = 60 pièces.",
+      "aide": "3 × 20 = ?"
+    },
+    {
+      "type": "calcul",
+      "question": "Tu as battu 8 maîtres. Chacun t'a donné 5 étoiles. Combien d'étoiles en tout ?",
+      "choix": [
+        "40",
+        "13",
+        "35"
+      ],
+      "reponse": 0,
+      "explication": "8 × 5 = 40 étoiles.",
+      "aide": "8 × 5 = ?"
+    },
+    {
+      "type": "comprehension",
+      "question": "Autour de quoi le dragon est-il enroulé ?",
+      "choix": [
+        "Un œuf",
+        "Une épée",
+        "Un coffre"
+      ],
+      "reponse": 2,
+      "explication": "Le dragon dort enroulé autour d'un coffre."
+    },
+    {
+      "type": "comprehension",
+      "question": "Que devient le dragon à la fin ?",
+      "choix": [
+        "Une statue",
+        "Ton ami",
+        "Un oiseau"
+      ],
+      "reponse": 1,
+      "explication": "Le dragon devient ton ami."
+    },
+    {
+      "type": "mot",
+      "question": "Que veut dire le mot « courage » ?",
+      "choix": [
+        "La force qui aide à faire ce qui fait peur",
+        "Une grosse fatigue",
+        "Un repas"
+      ],
+      "reponse": 0,
+      "explication": "Le courage aide à faire une chose qui fait peur."
+    }
+  ]
+}

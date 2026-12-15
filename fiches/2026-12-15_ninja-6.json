@@ -1,0 +1,135 @@
+{
+  "format": 1,
+  "id": "2026-12-15_ninja-6",
+  "theme": "ninja",
+  "titre": "Chapitre 6 : Le Renard des bambous",
+  "emoji": "🦊",
+  "auteur": "Claude (à relire)",
+  "verbes_ent": [
+    "brillent",
+    "éclairent"
+  ],
+  "mots": [
+    {
+      "mot": "ruse",
+      "syllabes": [
+        "ru",
+        "se"
+      ],
+      "emoji": "🦊",
+      "definition": "Un moyen malin de tromper quelqu'un.",
+      "exemple": "Le chat a trouvé une ruse pour attraper la balle."
+    },
+    {
+      "mot": "piège",
+      "syllabes": [
+        "piè",
+        "ge"
+      ],
+      "emoji": "🪤",
+      "definition": "Une chose préparée pour attraper ou tromper quelqu'un.",
+      "exemple": "La souris évite le piège à fromage."
+    },
+    {
+      "mot": "terrier",
+      "syllabes": [
+        "ter",
+        "rier"
+      ],
+      "emoji": "🕳️",
+      "definition": "Le trou creusé dans la terre où vit un animal, comme le lapin ou le renard.",
+      "exemple": "Le lapin rentre vite dans son terrier."
+    }
+  ],
+  "pages": [
+    {
+      "titre": "Le renard",
+      "emoji": "🦊",
+      "anim": "rebond",
+      "texte": "Le renard sort des bambous. Ses yeux brillent de malice. — Tu cherches l'Ombre ? Déjoue d'abord ma [[ruse]] !"
+    },
+    {
+      "titre": "Les mots jumeaux",
+      "emoji": "🪤",
+      "anim": "balance",
+      "texte": "Le renard écrit : « Il va … l'école. » — a ou à ? demande-t-il. Tu réponds : à, avec un accent !"
+    },
+    {
+      "titre": "Le piège",
+      "emoji": "🕳️",
+      "anim": "zoom",
+      "texte": "Mais c'était un [[piège]] ! Pendant que tu réfléchis, le renard file. Il disparaît dans son [[terrier]]."
+    },
+    {
+      "titre": "Dans le terrier",
+      "emoji": "🏮",
+      "anim": "flotte",
+      "texte": "Tu rampes dans le terrier. Il fait noir. Au fond, {{4|quatre}} lanternes éclairent une porte. Elle porte le signe de l'Ombre."
+    },
+    {
+      "titre": "Le renard s'excuse",
+      "emoji": "🙏",
+      "anim": "aucune",
+      "texte": "— Pardon, dit le renard. L'Ombre m'a donné {{10|dix}} pièces pour te tromper. Va, et bats le Ninja de l'Ombre sur la carte !"
+    }
+  ],
+  "questions": [
+    {
+      "type": "calcul",
+      "question": "Le renard a reçu 10 pièces. Il en dépense 3. Combien lui en reste-t-il ?",
+      "choix": [
+        "7",
+        "13",
+        "6"
+      ],
+      "reponse": 0,
+      "explication": "10 − 3 = 7 pièces.",
+      "aide": "10 − 3 = ?"
+    },
+    {
+      "type": "calcul",
+      "question": "Il y a 4 lanternes avec 2 bougies chacune. Combien de bougies en tout ?",
+      "choix": [
+        "6",
+        "8",
+        "42"
+      ],
+      "reponse": 1,
+      "explication": "4 × 2 = 8 bougies.",
+      "aide": "4 × 2 = ?"
+    },
+    {
+      "type": "comprehension",
+      "question": "Où le renard disparaît-il ?",
+      "choix": [
+        "Dans un arbre",
+        "Dans la rivière",
+        "Dans son terrier"
+      ],
+      "reponse": 2,
+      "explication": "Le renard disparaît dans son terrier."
+    },
+    {
+      "type": "comprehension",
+      "question": "Pourquoi le renard t'a-t-il trompé ?",
+      "choix": [
+        "L'Ombre lui a donné des pièces",
+        "Il avait faim",
+        "Il voulait dormir"
+      ],
+      "reponse": 0,
+      "explication": "L'Ombre lui a donné dix pièces pour te tromper."
+    },
+    {
+      "type": "mot",
+      "question": "Que veut dire le mot « piège » ?",
+      "choix": [
+        "Un bonbon",
+        "Une chose pour tromper ou attraper",
+        "Un chemin"
+      ],
+      "reponse": 1,
+      "explication": "Un piège sert à attraper ou à tromper."
+    }
+  ]
+}

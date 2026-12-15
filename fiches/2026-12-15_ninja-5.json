@@ -1,0 +1,135 @@
+{
+  "format": 1,
+  "id": "2026-12-15_ninja-5",
+  "theme": "ninja",
+  "titre": "Chapitre 5 : Le Gardien de pierre",
+  "emoji": "🗿",
+  "auteur": "Claude (à relire)",
+  "verbes_ent": [
+    "roulent",
+    "allument"
+  ],
+  "mots": [
+    {
+      "mot": "sentier",
+      "syllabes": [
+        "sen",
+        "tier"
+      ],
+      "emoji": "🥾",
+      "definition": "Un petit chemin étroit, souvent dans la nature.",
+      "exemple": "Nous suivons le sentier jusqu'à la cascade."
+    },
+    {
+      "mot": "statue",
+      "syllabes": [
+        "sta",
+        "tue"
+      ],
+      "emoji": "🗿",
+      "definition": "Une forme d'homme ou d'animal faite en pierre ou en métal.",
+      "exemple": "Une statue de lion garde l'entrée du parc."
+    },
+    {
+      "mot": "rocher",
+      "syllabes": [
+        "ro",
+        "cher"
+      ],
+      "emoji": "🪨",
+      "definition": "Un très gros caillou.",
+      "exemple": "Le crabe se cache sous un rocher."
+    }
+  ],
+  "pages": [
+    {
+      "titre": "La montagne",
+      "emoji": "⛰️",
+      "anim": "flotte",
+      "texte": "Tu grimpes un [[sentier]] étroit. Les cailloux roulent sous tes pieds. Après {{2|deux}} heures, tu arrives devant une immense porte."
+    },
+    {
+      "titre": "Le géant",
+      "emoji": "🗿",
+      "anim": "zoom",
+      "texte": "Devant la porte, il y a une [[statue]] géante. Soudain, ses yeux s'allument. Le Gardien de pierre se réveille !"
+    },
+    {
+      "titre": "La question",
+      "emoji": "📏",
+      "anim": "balance",
+      "texte": "— Je mesure {{5|cinq}} mètres, gronde-t-il. Combien de centimètres ? Tu calcules : {{500|cinq cents}} centimètres ! Le géant sourit."
+    },
+    {
+      "titre": "Le passage",
+      "emoji": "🪨",
+      "anim": "rebond",
+      "texte": "Il pousse un énorme [[rocher]]. Derrière, un passage s'ouvre dans la montagne. Sur le sol, il y a une plume noire."
+    },
+    {
+      "titre": "Un rire",
+      "emoji": "🦊",
+      "anim": "aucune",
+      "texte": "Une plume ? Un rire résonne dans les bambous. C'est un renard rusé ! Sur la carte, bats le Renard des bambous."
+    }
+  ],
+  "questions": [
+    {
+      "type": "calcul",
+      "question": "Le géant mesure 5 mètres. Combien de centimètres ?",
+      "choix": [
+        "50",
+        "500",
+        "5 000"
+      ],
+      "reponse": 1,
+      "explication": "1 mètre = 100 centimètres, donc 5 mètres = 500 centimètres.",
+      "aide": "5 × 100 = ?"
+    },
+    {
+      "type": "calcul",
+      "question": "Tu grimpes pendant 2 heures. Combien de minutes ?",
+      "choix": [
+        "120",
+        "200",
+        "60"
+      ],
+      "reponse": 0,
+      "explication": "1 heure = 60 minutes, donc 2 heures = 120 minutes.",
+      "aide": "2 × 60 = ?"
+    },
+    {
+      "type": "comprehension",
+      "question": "Que se passe-t-il quand les yeux de la statue s'allument ?",
+      "choix": [
+        "Elle tombe en morceaux",
+        "Il se met à pleuvoir",
+        "Le Gardien se réveille"
+      ],
+      "reponse": 2,
+      "explication": "Les yeux s'allument : le Gardien de pierre se réveille."
+    },
+    {
+      "type": "comprehension",
+      "question": "Que trouves-tu sur le sol du passage ?",
+      "choix": [
+        "Une plume noire",
+        "Un sabre",
+        "Une pièce d'or"
+      ],
+      "reponse": 0,
+      "explication": "Sur le sol, il y a une plume noire."
+    },
+    {
+      "type": "mot",
+      "question": "Que veut dire le mot « sentier » ?",
+      "choix": [
+        "Un gros caillou",
+        "Un petit chemin étroit",
+        "Une statue"
+      ],
+      "reponse": 1,
+      "explication": "Un sentier est un petit chemin étroit."
+    }
+  ]
+}

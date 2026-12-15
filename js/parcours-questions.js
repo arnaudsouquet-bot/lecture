@@ -3,6 +3,7 @@
 // Chaque générateur reçoit un niveau de 1 à 10 (étape 1 = niveau 4) et rend
 // { enonce, choix: [4 textes], reponse: index, explication, cle: mot à surligner par l'œil du hibou }.
 import { hasard, melanger } from "./outils.js";
+import { BANQUES } from "./banques/index.js";
 
 const tirer = liste => liste[Math.floor(Math.random() * liste.length)];
 
@@ -206,6 +207,10 @@ function conjugaison(niveau) {
 }
 
 export const SPECIALITES = { calcul, logique, mesures, conjugaison };
+// v28+ : les spécialités des maîtres suivants viennent des banques des nouvelles salles, dès qu'elles existent
+const DE_BANQUE = { mots: "pieges", orthographe: "orthographe", sciences: "sciences", vocabulaire: "vocabulaire",
+  fractions: "fractions", monnaie: "monnaie", codage: "codage", savoir: "savoir" };
+for (const [spe, banque] of Object.entries(DE_BANQUE)) if (BANQUES[banque]) SPECIALITES[spe] = BANQUES[banque];
 export const specialitePrete = cle => cle === "tout" || cle in SPECIALITES;
 
 // une question de la spécialité (le Dragon mélange toutes les spécialités prêtes)

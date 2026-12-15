@@ -107,7 +107,10 @@ export const THEMES = [
     ["Battre un joueur de 600", "🍴"], ["Battre un joueur de 650", "📌"], ["Battre un joueur de 700", "👑"]] },
   // [Arnaud 2026-11-22] feuilleton du monde des ninjas, chapitres de 7 pages au plus ; chaque chapitre annonce un duel du Dojo
   { cle: "ninja", nom: "La Voie du Ninja", emoji: "🥷", sujets: [
-    ["Le dojo de Maître Kazé", "🏯"], ["Le singe farceur", "🐒"], ["La forêt de bambous", "🎋"]] }
+    ["Le dojo de Maître Kazé", "🏯"], ["Le singe farceur", "🐒"], ["La forêt de bambous", "🎋"],
+    // v33 : un chapitre de plus à chaque maître battu sur le parcours (format court)
+    ["Le Serpent de jade", "🐍"], ["Le Gardien de pierre", "🗿"], ["Le Renard des bambous", "🦊"],
+    ["Le Ninja de l'Ombre", "🥷"], ["La Chouette du temple", "🦉"], ["Le Dragon de la montagne", "🐉"]] }
 ];
 // anciens noms de thèmes, pour les articles déjà importés
 export const ANCIENS_THEMES = { univers: "espace", machines: "inventions" };
@@ -125,21 +128,21 @@ export const REGLES_NIVEAU = { monte: 0.8, descend: 0.5, echecsPourDescendre: 2 
 // y figure ; une salle sans jeu affiche « Bientôt ». HYPOTHÈSE : le classement des jeux dans les salles.
 export const SALLES = [
   { cle: "calcul", nom: "Calcul et algèbre", emoji: "✖️", desc: "Tables, partages, problèmes", jeux: ["calcul", "tables", "partages", "problemes", "lire-nombres", "ranger"], duel: true },
-  { cle: "fractions", nom: "Les fractions", emoji: "🍕", desc: "Demi, quart, trois quarts", jeux: [] },
-  { cle: "monnaie", nom: "La monnaie", emoji: "🪙", desc: "Payer, rendre la monnaie", jeux: [] },
+  { cle: "fractions", nom: "Les fractions", emoji: "🍕", desc: "Demi, quart, trois quarts", jeux: ["fractions"] },
+  { cle: "monnaie", nom: "La monnaie", emoji: "🪙", desc: "Payer, rendre la monnaie", jeux: ["monnaie"] },
   { cle: "geometrie", nom: "Géométrie", emoji: "🔷", desc: "Formes, symétrie, angles", jeux: ["formes"] },
   { cle: "mesures", nom: "Unités et mesures", emoji: "📏", desc: "Longueurs, masses, durées", jeux: ["mesures"] },
   { cle: "logique", nom: "Logique", emoji: "🧠", desc: "Suites, énigmes", jeux: ["logique"] },
-  { cle: "codage", nom: "Le codage", emoji: "🧭", desc: "Guide le ninja avec des flèches", jeux: [] },
+  { cle: "codage", nom: "Le codage", emoji: "🧭", desc: "Guide le ninja avec des flèches", jeux: ["codage"] },
   { cle: "memoire", nom: "Mémoire", emoji: "🃏", desc: "Paires, Simon, retiens", jeux: ["reviser", "paires", "retiens", "ecoute", "change", "simon"] },
-  { cle: "mots", nom: "Lecture des mots", emoji: "🔤", desc: "Lettres, sons, mots piégés", jeux: ["alphabet"] },
+  { cle: "mots", nom: "Lecture des mots", emoji: "🔤", desc: "Lettres, sons, mots piégés", jeux: ["alphabet", "pieges"] },
   { cle: "consignes", nom: "Lis et fais", emoji: "✍️", desc: "Lis la consigne et fais-la", jeux: ["consignes"] },
-  { cle: "vocabulaire", nom: "Le vocabulaire", emoji: "📖", desc: "Mots et définitions", jeux: ["definitions"] },
-  { cle: "orthographe", nom: "Orthographe", emoji: "✏️", desc: "Accords, homophones", jeux: [] },
+  { cle: "vocabulaire", nom: "Le vocabulaire", emoji: "📖", desc: "Mots et définitions", jeux: ["definitions", "vocabulaire"] },
+  { cle: "orthographe", nom: "Orthographe", emoji: "✏️", desc: "Accords, homophones", jeux: ["orthographe"] },
   { cle: "conjugaison", nom: "Conjugaison", emoji: "🗣️", desc: "Infinitifs, présent, passé", jeux: ["infinitifs"] },
   { cle: "lecture", nom: "Lecture", emoji: "📚", desc: "Articles, échecs, feuilleton", jeux: [], route: "envies" },
-  { cle: "savoir", nom: "Savoir", emoji: "🌍", desc: "Pays, histoire, animaux", jeux: [] },
-  { cle: "sciences", nom: "Sciences", emoji: "🔬", desc: "Le corps, les planètes, l'eau", jeux: [] }
+  { cle: "savoir", nom: "Savoir", emoji: "🌍", desc: "Pays, histoire, animaux", jeux: ["savoir"] },
+  { cle: "sciences", nom: "Sciences", emoji: "🔬", desc: "Le corps, les planètes, l'eau", jeux: ["sciences"] }
 ];
 
 // Les jeux. « etoiles » : étoiles qu'il faut avoir gagnées (en tout) pour débloquer le jeu — HYPOTHÈSE.
@@ -187,7 +190,24 @@ export const JEUX = [
     desc: "Longueurs, masses, contenances et durées : les unités et les outils." },
   // [Arnaud 2026-12-15, PLAN-DOJO.md étape 4] salle « Lis et fais » : consignes écrites seulement, 10 niveaux
   { id: "consignes", section: "apprendre", titre: "Lis et fais", emoji: "✍️", etoiles: 0, niveaux: 10, regles: { monte: 0.75 },
-    desc: "Lis la consigne toute seule et fais exactement ce qu'elle dit." }
+    desc: "Lis la consigne toute seule et fais exactement ce qu'elle dit." },
+  // v28+ : les jeux à questions écrites des nouvelles salles (js/banques), 10 niveaux chacun
+  { id: "pieges", section: "apprendre", titre: "Les mots piégés", emoji: "🪤", etoiles: 0, niveaux: 10, regles: { monte: 0.75 },
+    desc: "a ou à, et ou est, son ou sont : choisis le bon mot." },
+  { id: "vocabulaire", section: "apprendre", titre: "Le sens des mots", emoji: "🗝️", etoiles: 0, niveaux: 10, regles: { monte: 0.75 },
+    desc: "Contraires, synonymes, familles de mots et expressions." },
+  { id: "orthographe", section: "apprendre", titre: "L'atelier d'orthographe", emoji: "✏️", etoiles: 0, niveaux: 10, regles: { monte: 0.75 },
+    desc: "Pluriels, accords et é ou er." },
+  { id: "fractions", section: "apprendre", titre: "L'atelier des fractions", emoji: "🍕", etoiles: 0, niveaux: 10, regles: { monte: 0.75 },
+    desc: "Gâteaux, barres de chocolat et parts : les fractions." },
+  { id: "monnaie", section: "apprendre", titre: "La boutique", emoji: "🪙", etoiles: 0, niveaux: 10, regles: { monte: 0.75 },
+    desc: "Compter les pièces, payer et rendre la monnaie." },
+  { id: "codage", section: "apprendre", titre: "Le chemin du ninja", emoji: "🧭", etoiles: 0, niveaux: 10, regles: { monte: 0.75 },
+    desc: "Suis les flèches, trouve le bon chemin, évite les rochers." },
+  { id: "savoir", section: "apprendre", titre: "Le grand quiz du monde", emoji: "🌍", etoiles: 0, niveaux: 10, regles: { monte: 0.75 },
+    desc: "Pays, capitales, animaux et histoire." },
+  { id: "sciences", section: "apprendre", titre: "Le laboratoire", emoji: "🔬", etoiles: 0, niveaux: 10, regles: { monte: 0.75 },
+    desc: "Le corps, les planètes, l'eau, les plantes et les animaux." }
 ];
 
 // Calcul mental : série de 10 calculs ; niveaux (HYPOTHÈSE)

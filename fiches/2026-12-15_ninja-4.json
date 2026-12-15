@@ -1,0 +1,135 @@
+{
+  "format": 1,
+  "id": "2026-12-15_ninja-4",
+  "theme": "ninja",
+  "titre": "Chapitre 4 : Le Serpent de jade",
+  "emoji": "🐍",
+  "auteur": "Claude (à relire)",
+  "verbes_ent": [
+    "brillent"
+  ],
+  "mots": [
+    {
+      "mot": "écaille",
+      "syllabes": [
+        "é",
+        "cail",
+        "le"
+      ],
+      "emoji": "🐟",
+      "definition": "Une petite plaque dure qui couvre la peau des serpents et des poissons.",
+      "exemple": "Le poisson a des écailles argentées."
+    },
+    {
+      "mot": "jade",
+      "syllabes": [
+        "jade"
+      ],
+      "emoji": "💚",
+      "definition": "Une belle pierre verte, très dure.",
+      "exemple": "Grand-mère porte un collier de jade."
+    },
+    {
+      "mot": "indice",
+      "syllabes": [
+        "in",
+        "di",
+        "ce"
+      ],
+      "emoji": "🔎",
+      "definition": "Une trace ou une chose qui aide à trouver la solution.",
+      "exemple": "Le détective trouve un indice sous la table."
+    }
+  ],
+  "pages": [
+    {
+      "titre": "Le serpent",
+      "emoji": "🐍",
+      "anim": "balance",
+      "texte": "Le serpent ouvre la bouche. — N'aie pas peur, petit ninja. Je garde ce bassin depuis {{300|trois cents}} ans."
+    },
+    {
+      "titre": "Les écailles",
+      "emoji": "💚",
+      "anim": "flotte",
+      "texte": "Ses [[écaille|écailles]] brillent comme du [[jade]], une pierre verte. Elles sont dures et froides. Le serpent parle doucement."
+    },
+    {
+      "titre": "L'épreuve",
+      "emoji": "❓",
+      "anim": "zoom",
+      "texte": "— Conjugue bien et tu passeras, dit-il. Hier, je chantais. Demain, je… ? Tu réponds : « je chanterai » !"
+    },
+    {
+      "titre": "L'indice",
+      "emoji": "🔎",
+      "anim": "rebond",
+      "texte": "Le serpent baisse la tête. Il te montre un [[indice]] : une petite empreinte de pied. Elle mesure {{12|douze}} centimètres."
+    },
+    {
+      "titre": "Vers la montagne",
+      "emoji": "⛰️",
+      "anim": "aucune",
+      "texte": "— L'Ombre est partie vers la montagne, dit le serpent. Un géant garde le chemin. Sur la carte, bats le Gardien de pierre !"
+    }
+  ],
+  "questions": [
+    {
+      "type": "calcul",
+      "question": "Le serpent garde le bassin depuis 300 ans. Depuis combien d'années le gardera-t-il dans 100 ans ?",
+      "choix": [
+        "400 ans",
+        "200 ans",
+        "310 ans"
+      ],
+      "reponse": 0,
+      "explication": "300 + 100 = 400 ans.",
+      "aide": "300 + 100 = ?"
+    },
+    {
+      "type": "calcul",
+      "question": "L'empreinte mesure 12 cm. Ton pied mesure 20 cm. De combien de centimètres ton pied est-il plus long ?",
+      "choix": [
+        "32",
+        "8",
+        "10"
+      ],
+      "reponse": 1,
+      "explication": "20 − 12 = 8 centimètres.",
+      "aide": "20 − 12 = ?"
+    },
+    {
+      "type": "comprehension",
+      "question": "Que garde le serpent ?",
+      "choix": [
+        "Une grotte",
+        "Un trésor",
+        "Un bassin"
+      ],
+      "reponse": 2,
+      "explication": "Le serpent garde le bassin depuis trois cents ans."
+    },
+    {
+      "type": "comprehension",
+      "question": "Où est partie l'Ombre ?",
+      "choix": [
+        "Vers la mer",
+        "Vers la montagne",
+        "Dans la forêt"
+      ],
+      "reponse": 1,
+      "explication": "Le serpent dit que l'Ombre est partie vers la montagne."
+    },
+    {
+      "type": "mot",
+      "question": "Que veut dire le mot « indice » ?",
+      "choix": [
+        "Une chose qui aide à trouver la solution",
+        "Un serpent",
+        "Un nombre très grand"
+      ],
+      "reponse": 0,
+      "explication": "Un indice aide à trouver la solution, comme une trace."
+    }
+  ]
+}

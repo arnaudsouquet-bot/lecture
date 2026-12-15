@@ -1,0 +1,135 @@
+{
+  "format": 1,
+  "id": "2026-12-15_ninja-8",
+  "theme": "ninja",
+  "titre": "Chapitre 8 : La Chouette du temple",
+  "emoji": "🦉",
+  "auteur": "Claude (à relire)",
+  "verbes_ent": [
+    "clignent"
+  ],
+  "mots": [
+    {
+      "mot": "temple",
+      "syllabes": [
+        "tem",
+        "ple"
+      ],
+      "emoji": "🏯",
+      "definition": "Un bâtiment où l'on vient prier, souvent très ancien.",
+      "exemple": "Nous avons visité un très vieux temple."
+    },
+    {
+      "mot": "sagesse",
+      "syllabes": [
+        "sa",
+        "ges",
+        "se"
+      ],
+      "emoji": "🦉",
+      "definition": "La qualité d'une personne qui réfléchit bien et sait beaucoup de choses.",
+      "exemple": "Grand-père donne des conseils pleins de sagesse."
+    },
+    {
+      "mot": "plume",
+      "syllabes": [
+        "plu",
+        "me"
+      ],
+      "emoji": "🪶",
+      "definition": "Ce qui couvre le corps des oiseaux. Autrefois, on écrivait avec.",
+      "exemple": "Le paon a de très belles plumes."
+    }
+  ],
+  "pages": [
+    {
+      "titre": "Le temple",
+      "emoji": "🏯",
+      "anim": "flotte",
+      "texte": "Le [[temple]] est perché sur une colline. Il a {{8|huit}} toits rouges, les uns sur les autres. Une cloche sonne doucement."
+    },
+    {
+      "titre": "La chouette",
+      "emoji": "🦉",
+      "anim": "zoom",
+      "texte": "Sur une poutre, une chouette blanche te regarde. Ses grands yeux ronds ne clignent pas. — Bienvenue, jeune ninja, dit-elle."
+    },
+    {
+      "titre": "La question",
+      "emoji": "🌙",
+      "anim": "balance",
+      "texte": "— Prouve ta [[sagesse]], dit la chouette. Autour de quoi tourne la Lune ? Tu réponds : autour de la Terre !"
+    },
+    {
+      "titre": "Le cadeau",
+      "emoji": "🪶",
+      "anim": "rebond",
+      "texte": "La chouette a {{100|cent}} ans. Elle te donne une [[plume]] magique. Avec elle, tu peux écrire dans le noir."
+    },
+    {
+      "titre": "Le dragon",
+      "emoji": "🐉",
+      "anim": "aucune",
+      "texte": "— L'Ombre a donné le parchemin au dragon, dit-elle. Il dort au sommet de la montagne. Sur la carte, bats le Dragon !"
+    }
+  ],
+  "questions": [
+    {
+      "type": "calcul",
+      "question": "Le temple a 8 toits. Chaque toit a 4 coins. Combien de coins en tout ?",
+      "choix": [
+        "12",
+        "32",
+        "84"
+      ],
+      "reponse": 1,
+      "explication": "8 × 4 = 32 coins.",
+      "aide": "8 × 4 = ?"
+    },
+    {
+      "type": "calcul",
+      "question": "La chouette a 100 ans. Quel âge aura-t-elle dans 10 ans ?",
+      "choix": [
+        "110 ans",
+        "101 ans",
+        "200 ans"
+      ],
+      "reponse": 0,
+      "explication": "100 + 10 = 110 ans.",
+      "aide": "100 + 10 = ?"
+    },
+    {
+      "type": "comprehension",
+      "question": "De quelle couleur est la chouette ?",
+      "choix": [
+        "Noire",
+        "Rousse",
+        "Blanche"
+      ],
+      "reponse": 2,
+      "explication": "C'est une chouette blanche."
+    },
+    {
+      "type": "comprehension",
+      "question": "Où dort le dragon ?",
+      "choix": [
+        "Au fond d'un lac",
+        "Au sommet de la montagne",
+        "Dans le temple"
+      ],
+      "reponse": 1,
+      "explication": "La chouette dit qu'il dort au sommet de la montagne."
+    },
+    {
+      "type": "mot",
+      "question": "Que veut dire le mot « sagesse » ?",
+      "choix": [
+        "Bien réfléchir et savoir beaucoup de choses",
+        "Être très fort",
+        "Courir très vite"
+      ],
+      "reponse": 0,
+      "explication": "La sagesse, c'est bien réfléchir et savoir beaucoup de choses."
+    }
+  ]
+}

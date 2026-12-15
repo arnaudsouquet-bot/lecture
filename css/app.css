@@ -669,3 +669,16 @@ button { font-family: inherit; color: inherit; -webkit-user-select: none; user-s
 .rang-lf { position: absolute; top: 4px; right: 8px; font-size: 22px; font-weight: bold; color: #2b2b33; }
 .bas-lf { display: flex; gap: 16px; justify-content: center; margin-top: 12px; }
 .scene-lf ~ #msg { margin-top: 10px; min-height: 1em; }
+
+/* ---------- Salles à questions écrites (v28+) ---------- */
+.figure-q { display: flex; justify-content: center; margin-top: 12px; }
+.figure-q:empty { display: none; }
+.porte-monnaie { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; max-width: 900px; }
+.sou { width: 76px; height: 76px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 20px;
+  border: 4px solid #9a7a2a; background: radial-gradient(circle at 35% 35%, #f6dc7a, #d7a83a); color: #2b2b33; }
+.sou.p10, .sou.p20, .sou.p50 { width: 62px; height: 62px; font-size: 18px; }
+.sou.p100, .sou.p200 { background: radial-gradient(circle at 35% 35%, #f3e3a4 38%, #c7c9cc 40%); border-color: #8a8d92; }
+.billet-m { width: 130px; height: 70px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 24px; border: 3px solid #555; color: #2b2b33; }
+.billet-m.b500 { background: #c9d2dc; } .billet-m.b1000 { background: #e7b6a7; } .billet-m.b2000 { background: #b9cde8; }
+.grille-code { display: grid; gap: 4px; background: #2c4a36; padding: 6px; border-radius: 14px; }
+.grille-code span { width: 58px; height: 58px; background: #e9efe3; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 36px; }
