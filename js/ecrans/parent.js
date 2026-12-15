@@ -1,5 +1,5 @@
 // Espace parent : argent de poche, validation des articles, envies de l'enfant, prompt pour Claude, réglages, sauvegarde.
-import { PLAFOND_EUROS, EUROS_PAR_POINT, POINTS_PREMIER_ESSAI, POINTS_DEUXIEME_ESSAI, THEMES, BADGES, NIVEAUX_CALCUL, JEUX, EUROS_PAR_NIVEAU } from "../config.js";
+import { PLAFOND_EUROS, EUROS_PAR_POINT, POINTS_PREMIER_ESSAI, POINTS_DEUXIEME_ESSAI, BONUS_FIN_LECTURE_COURTE, THEMES, BADGES, NIVEAUX_CALCUL, JEUX, EUROS_PAR_NIVEAU } from "../config.js";
 import { etat as etatJeux, niveauDe, changerNiveau, estDebloque, toutDebloquer } from "../jeux.js";
 import { lire, ecrire } from "../store.js";
 import { tousLesArticles, estValide, valider, verifier, nombreDeMots, dejaLu, texteBrut } from "../articles.js";
@@ -60,7 +60,7 @@ function afficherParent(ecran) {
         <div class="ligne"><span>Dans la cagnotte (pas encore versé, toutes semaines)</span><b>${euros(cagnotte())}</b></div>
         ${versements.map(v => `<div class="ligne petit-gris"><span>Versé le ${dateCourte(v.date)}</span><span>${euros(v.montant)}</span></div>`).join("")}
         <div class="actions"><button class="mini plein" id="payer" ${cagnotte() ? "" : "disabled"}>Marquer ${euros(cagnotte())} comme payé</button></div>
-        <p class="petit-gris">Règle : ${POINTS_PREMIER_ESSAI} points par bonne réponse du 1er coup, ${POINTS_DEUXIEME_ESSAI} au 2ᵉ ;
+        <p class="petit-gris">Règle : ${POINTS_PREMIER_ESSAI} points par bonne réponse du 1er coup, ${POINTS_DEUXIEME_ESSAI} au 2ᵉ ; +${BONUS_FIN_LECTURE_COURTE} points pour une lecture courte finie ;
           1 point = ${euros(EUROS_PAR_POINT)} ; maximum ${PLAFOND_EUROS} € gagnés par semaine (ce qui n'est pas versé reste dans la cagnotte) ; seul le 1er article du jour rapporte. Modifiable dans <code>js/config.js</code>.</p>
       </div>
 

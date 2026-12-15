@@ -1,5 +1,5 @@
 // 7 · Récompense : points gagnés, conversion en argent de poche, cagnotte de la semaine.
-import { PLAFOND_EUROS } from "../config.js";
+import { PLAFOND_EUROS, BONUS_FIN_LECTURE_COURTE, PAGES_FORMAT_COURT } from "../config.js";
 import { article } from "../articles.js";
 import { cagnotte, cagnotteSemaine, noterLecture } from "../progres.js";
 import { session, finirSession, aller, nommer } from "../session.js";
@@ -8,7 +8,9 @@ import { PHRASES } from "../phrases.js";
 import { $, esc, euros, compter, confettis, jour, pluriel } from "../outils.js";
 
 export default function recompense(ecran) {
-  const s = session(), a = article(s.article);
+  const s0 = session(), a = article(s0.article);
+  // lecture courte finie : bonus de points (compté dans les points de la lecture)
+  const bonus = a && a.pages.length <= PAGES_FORMAT_COURT ? BONUS_FIN_LECTURE_COURTE : 0, s = { ...s0, points: s0.points + bonus };
   const avant = cagnotte();
   const minutes = Math.max(1, Math.round((Date.now() - s.debut) / 60000));
   const entree = { date: jour(), article: s.article, titre: s.titre, points: s.points, bonnes: s.bonnes, total: s.total, minutes, paye: s.paye };
@@ -17,6 +19,7 @@ export default function recompense(ecran) {
     <div class="recompense">
       <h1>${esc(nommer("Bravo"))} ! 🎉</h1>
       <div class="etoiles">⭐ <span id="pts">0</span> ${s.points > 1 ? "points" : "point"}</div>
+      ${bonus ? `<div class="puce">📖 dont +${bonus} pour avoir lu jusqu'au bout</div>` : ""}
       <div class="euros" id="euros"></div>
       <div class="carte cagnotte" style="width:620px;max-width:100%">
         <div style="display:flex;align-items:center;gap:20px;width:100%">
