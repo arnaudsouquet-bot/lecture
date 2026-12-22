@@ -84,6 +84,7 @@ export function consignes(ecran) {
       if (fini) { $("#fini", ecran).style.display = "none"; $("#effacer", ecran).style.display = "none"; $("#suiv", ecran).style.display = ""; }
     };
     $("#suiv", ecran).onclick = async () => {
+      if (i >= n) return; // [v35] double tap
       i++;
       if (i < n) return manche();
       finir(id, etoiles, await finDeSerie(id, points / n));

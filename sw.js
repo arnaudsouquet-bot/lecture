@@ -1,6 +1,6 @@
 // Service worker : garde l'app et les articles sur l'iPad pour qu'elle marche sans Internet.
 // Changer VERSION à chaque mise à jour de l'app : l'iPad la télécharge au lancement suivant (avec Internet).
-const VERSION = "lecture-v34";
+const VERSION = "lecture-v35";
 // les enregistrements audio ont des noms uniques (calculés d'après leur contenu) : leur cache survit aux mises à jour
 const AUDIO = "lecture-audio";
 
@@ -30,6 +30,9 @@ self.addEventListener("install", e => {
     // les articles listés dans fiches/index.json
     const index = await (await cache.match("fiches/index.json")).json();
     await recharger(index.fiches.map(f => "fiches/" + f));
+    // [v35] listes des enregistrements : sans elles, le premier lancement hors ligne après une mise à jour perd la voix naturelle
+    const dossiers = ["commun", "mots", ...index.fiches.map(f => f.replace(/\.json$/, ""))];
+    await Promise.all(dossiers.map(d => recharger([`fiches/audio/${d}/index.json`]).catch(() => {})));
     await self.skipWaiting();
   })());
 });
@@ -64,7 +67,9 @@ self.addEventListener("fetch", e => {
   // le reste : d'abord le cache (hors ligne), sinon le réseau ; les nouveaux fichiers sont gardés au passage
   e.respondWith((async () => {
     const cache = await caches.open(audio ? AUDIO : VERSION);
-    const trouve = await cache.match(e.request, { ignoreSearch: true });
+    let trouve = await cache.match(e.request, { ignoreSearch: true });
+    // [v35] des enregistrements muets (moins de 2 Ko) ont été refaits sous le même nom : la copie gardée est oubliée
+    if (trouve && audio && (await trouve.clone().blob()).size < 2000) { await cache.delete(e.request, { ignoreSearch: true }); trouve = null; }
     if (trouve) return trouve;
     try {
       const reponse = await fetch(e.request);

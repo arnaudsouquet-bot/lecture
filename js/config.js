@@ -8,6 +8,9 @@ export const POINTS_DEUXIEME_ESSAI = 1;    // bonne réponse au 2e essai
 // [Arnaud 2026-12-15] lecture courte (5 pages, 5 questions) : +6 points quand elle est finie,
 // pour garder le maximum d'avant (5 × 2 + 6 = 16 points = 0,80 € par jour)
 export const BONUS_FIN_LECTURE_COURTE = 6;
+
+// [v35] deux appuis sur le même bouton à moins de ce délai (ms) = un seul appui (double tap involontaire)
+export const DELAI_DOUBLE_TAP = 600; // HYPOTHÈSE
 export const ESSAIS_PAR_QUESTION = 2;      // ensuite la réponse est montrée et expliquée
 export const UN_SEUL_ARTICLE_PAYE_PAR_JOUR = true; // les articles suivants se lisent pour le plaisir
 // [Arnaud 2026-12-15] lectures courtes : 5 pages de 25 mots au plus (contrôlé par outils/verifier_fiches.py).

@@ -1,6 +1,6 @@
 // Export et import de toutes les données de lecture (points, cagnotte, journal, carnet de mots, articles importés, réglages).
 import { tout, remplacerTout } from "./store.js";
-import { jour } from "./outils.js";
+import { jour, plusTardDurable } from "./outils.js";
 
 const FORMAT = 1;
 
@@ -16,7 +16,7 @@ export async function exporter() {
   const lien = document.createElement("a");
   lien.href = URL.createObjectURL(fichier); lien.download = nom;
   document.body.append(lien); lien.click(); lien.remove();
-  setTimeout(() => URL.revokeObjectURL(lien.href), 10000);
+  plusTardDurable(() => URL.revokeObjectURL(lien.href), 10000);
 }
 
 export async function importerSauvegarde(texte) {

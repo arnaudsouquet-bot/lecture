@@ -66,7 +66,10 @@ export function reviserMots(ecran) {
       c.innerHTML = esc(m.definition) + (ctx ? `<span class="ctx">📖 « ${ctx.html} »</span>` : "");
       dire(m.definition);
     };
+    let repondu = false; // [v35] « Pas encore » puis « Je savais » très vite : une seule réponse
     $$("[data-rep]", ecran).forEach(b => b.onclick = async () => {
+      if (repondu) return;
+      repondu = true;
       const ok = b.dataset.rep === "1";
       if (m.du) await reviser(m.mot, ok);
       await compter("motsRevises");
@@ -83,7 +86,9 @@ export function reviserMots(ecran) {
 /* ---------- jeux de paires : mot ↔ image, mot ↔ définition ---------- */
 
 function jeuDePaires(ecran, id, nombre, faceB) {
-  const mots = melanger(motsDisponibles()).slice(0, nombre);
+  // [v35] deux mots qui ont la même image donneraient deux paires impossibles à distinguer
+  const vues = new Set();
+  const mots = melanger(motsDisponibles()).filter(m => { const f = faceB.html(m); if (vues.has(f)) return false; vues.add(f); return true; }).slice(0, nombre);
   if (mots.length < 3) return rienAJouer(ecran, id);
   const cartes = melanger(mots.flatMap((m, k) => [{ k, mot: true }, { k, mot: false }]));
   let ouvertes = [], trouvees = 0, tentatives = 0, etoiles = 0;

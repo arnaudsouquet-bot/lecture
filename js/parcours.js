@@ -24,6 +24,7 @@ export async function ninjaBattu() {
 // le maître est battu : bandeau, étape suivante, argent (dans le plafond de la semaine)
 export async function maitreBattu() {
   const p = etatParcours(), m = maitre(p.etape);
+  if (!m) return { euros: 0, bandeau: maitre(MAITRES.length).bandeau }; // [v35] déjà tous battus
   const euros = await gagnerArgent({ jeu: "maitre", niveau: p.etape }, PARCOURS.eurosMaitre(p.etape));
   await enregistrer({ etape: p.etape + 1, ninjas: 0, bandeaux: [...p.bandeaux, p.etape] });
   return { euros, bandeau: m.bandeau };

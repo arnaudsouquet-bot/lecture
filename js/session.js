@@ -1,9 +1,18 @@
 // Navigation entre écrans et lecture en cours (gardée pour reprendre après une fermeture de l'app).
 import { lire, ecrire, effacer } from "./store.js";
-import { $, $$ } from "./outils.js";
+import { $, $$, plusTardDurable } from "./outils.js";
 import { FONDS, REGLAGES_DEFAUT } from "./config.js";
 
-export const aller = route => { location.hash = route; };
+// [v35] pendant un changement d'écran, les appuis sont ignorés (voir app.js) : un double tap ne rejoue pas une fin de partie
+let enRoute = false;
+export const estEnRoute = () => enRoute;
+export const arrive = () => { enRoute = false; };
+export const aller = route => {
+  if ((location.hash.slice(1) || "accueil") === route) return; // même écran : rien ne change
+  enRoute = true;
+  plusTardDurable(arrive, 1500); // sécurité si l'écran ne change pas
+  location.hash = route;
+};
 
 export const session = () => lire("session", null);
 export const majSession = champs => ecrire("session", { ...session(), ...champs });
@@ -13,7 +22,7 @@ export function message(texte) {
   const m = document.createElement("div");
   m.className = "message"; m.textContent = texte;
   document.body.append(m);
-  setTimeout(() => m.remove(), 2600);
+  plusTardDurable(() => m.remove(), 2600);
 }
 
 /* ---------- réglages de lecture (panneau « Aa ») ---------- */

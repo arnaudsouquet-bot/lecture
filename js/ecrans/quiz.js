@@ -5,7 +5,7 @@ import { session, majSession, aller } from "../session.js";
 import { decorer } from "../dyslexie.js";
 import { dire } from "../voix.js";
 import { PHRASES } from "../phrases.js";
-import { $, $$, esc, etapes } from "../outils.js";
+import { $, $$, esc, etapes, melangerChoix } from "../outils.js";
 
 function quiz(ecran, cle) {
   const s = session(), a = article(s.article);
@@ -22,7 +22,7 @@ function quiz(ecran, cle) {
   if (!liste.length || i >= liste.length) { finir(); return; }
 
   function question() {
-    const q = liste[i], dernier = i === liste.length - 1;
+    const q = melangerChoix(liste[i]), dernier = i === liste.length - 1;
     let essais = 0, fini = false;
     ecran.innerHTML = `
       <div class="entete">
@@ -70,7 +70,7 @@ function quiz(ecran, cle) {
       }
       if (fini) $("#suiv", ecran).style.visibility = "visible";
     });
-    $("#suiv", ecran).onclick = () => { i++; if (i < liste.length) question(); else finir(); };
+    $("#suiv", ecran).onclick = () => { if (i >= liste.length) return; i++; if (i < liste.length) question(); else finir(); };
   }
   question();
 }

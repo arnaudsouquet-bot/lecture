@@ -4,7 +4,9 @@ import { chargerArticlesLivres, tousLesArticles, estValide } from "./articles.js
 import { chargerEnregistrements, mettreHorsLigne } from "./enregistrements.js";
 import { offrirBonusMiseAJour } from "./progres.js";
 import { passerApprendreA10, initialiserNiveauxPayes } from "./jeux.js";
-import { brancherPanneauAa, session, aller } from "./session.js";
+import { brancherPanneauAa, session, aller, estEnRoute, arrive } from "./session.js";
+import { noterErreur } from "./store.js";
+import { DELAI_DOUBLE_TAP } from "./config.js";
 import { taire } from "./voix.js";
 import { $ } from "./outils.js";
 import accueil from "./ecrans/accueil.js";
@@ -40,10 +42,38 @@ const AVEC_SESSION = ["lecture", "mots", "nombres", "questions", "recompense"];
 
 let nettoyer = null;
 
+// [v35] les minuteries posées par un écran sont annulées quand on le quitte :
+// plus de jeu, de voix ou de fin de partie qui continue après être parti
+const minuteries = new Set(), poser = window.setTimeout.bind(window), annuler = window.clearTimeout.bind(window);
+window.setTimeout = (f, ms, ...a) => {
+  const id = poser((...x) => { minuteries.delete(id); if (typeof f === "function") f(...x); }, ms, ...a);
+  minuteries.add(id);
+  return id;
+};
+window.clearTimeout = id => { minuteries.delete(id); annuler(id); };
+
+// [v35] un double tap ne compte qu'une fois : fins de série, victoires, achats, pouvoirs, réponses
+const GARDES = ".bouton, .choix button, .choix-p button, #choix button, [data-k], [data-c], [data-rep], [data-acheter], [data-pouvoir]";
+let dernierAppui = null, quandAppui = 0;
+document.addEventListener("click", e => {
+  if (estEnRoute()) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+  const el = e.target.closest && e.target.closest(GARDES);
+  if (!el) return;
+  const t = performance.now();
+  if (el === dernierAppui && t - quandAppui < DELAI_DOUBLE_TAP) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+  dernierAppui = el; quandAppui = t;
+}, true);
+
+// [v35] journal des erreurs (gardé sur l'iPad, montré dans l'espace parent)
+window.addEventListener("error", e => noterErreur("Erreur", e.error || e.message));
+window.addEventListener("unhandledrejection", e => noterErreur("Erreur", e.reason));
+
 function afficher() {
   let route = location.hash.slice(1) || "accueil";
   if (!ECRANS[route] || (AVEC_SESSION.includes(route) && !session())) route = "accueil";
   taire();
+  minuteries.forEach(annuler); minuteries.clear();
+  arrive();
   $("#bulle").classList.remove("visible");
   $("#voile-aa").classList.remove("visible");
   if (nettoyer) { nettoyer(); nettoyer = null; }

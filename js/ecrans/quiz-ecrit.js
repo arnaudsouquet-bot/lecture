@@ -45,6 +45,7 @@ export const quizEcrit = id => ecran => {
       if (fini) { $$(".choix-p button", ecran).forEach(x => { x.disabled = true; }); $("#suiv", ecran).style.display = ""; }
     });
     $("#suiv", ecran).onclick = async () => {
+      if (i >= n) return; // [v35] double tap
       i++;
       if (i < n) return suivante();
       finir(id, etoiles, await finDeSerie(id, points / n));

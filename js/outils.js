@@ -44,7 +44,7 @@ export function confettis(conteneur, nombre = 90) {
     d.style.animationDuration = 2 + Math.random() * 2 + "s";
     d.style.animationDelay = Math.random() * 0.8 + "s";
     conteneur.append(d);
-    setTimeout(() => d.remove(), 5000);
+    plusTardDurable(() => d.remove(), 5000);
   }
 }
 
@@ -59,6 +59,20 @@ export function melanger(liste) {
   const l = [...liste];
   for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
   return l;
+}
+
+// [v35] les minuteries d'un écran sont annulées quand on le quitte (voir app.js) ;
+// celle-ci survit au changement d'écran (messages, confettis, nettoyage)
+const minuterieNative = globalThis.setTimeout.bind(globalThis); // globalThis : aussi chargé par les vérificateurs (Node)
+export const plusTardDurable = (f, ms) => minuterieNative(f, ms);
+
+// [v35] les réponses dans un ordre au hasard à chaque affichage : la place de la bonne réponse ne suit aucun motif
+export function melangerChoix(q) {
+  if (!q || !Array.isArray(q.choix) || q.choix.length < 2) return q;
+  const ordre = melanger(q.choix.map((_, k) => k));
+  const r = { ...q, choix: ordre.map(k => q.choix[k]), reponse: ordre.indexOf(q.reponse) };
+  if (Array.isArray(q.choixHTML)) r.choixHTML = ordre.map(k => q.choixHTML[k]);
+  return r;
 }
 
 // nombre en lettres, de 0 à 1000 (orthographe traditionnelle : vingt et un, quatre-vingts)

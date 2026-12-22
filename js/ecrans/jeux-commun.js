@@ -135,7 +135,7 @@ export function serieDeQuestions(ecran, id, questions, fin) {
       }
       if (fini) $("#suiv", ecran).style.visibility = "visible";
     });
-    $("#suiv", ecran).onclick = () => { i++; if (i < questions.length) question(); else fin(etoiles, premierCoup / questions.length); };
+    $("#suiv", ecran).onclick = () => { if (i >= questions.length) return; i++; if (i < questions.length) question(); else fin(etoiles, premierCoup / questions.length); };
   }
   question();
 }

@@ -80,8 +80,8 @@ export async function acheter(cle) {
   if (cle === "vie" ? ech.vies >= ECHOPPE.viesMax : (ech.sac[cle] || 0) >= ECHOPPE.stockMax) return "plein";
   if (soldeEtoiles() < prix) return "pasAssez";
   if (cle === "vie") ech.vies++; else ech.sac = { ...ech.sac, [cle]: (ech.sac[cle] || 0) + 1 };
-  await ecrire("echoppe", ech);
-  await enregistrer({ depensees: (etat().depensees || 0) + prix });
+  // [v35] les deux écritures partent ensemble, avant toute attente : un deuxième achat voit déjà le nouveau solde
+  await Promise.all([ecrire("echoppe", ech), enregistrer({ depensees: (etat().depensees || 0) + prix })]);
   return "ok";
 }
 

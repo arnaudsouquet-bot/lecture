@@ -4,6 +4,7 @@
 // 2. Sinon, les voix françaises installées sur l'appareil (speechSynthesis), en secours.
 import { lire } from "./store.js";
 import { REGLAGES_DEFAUT } from "./config.js";
+import { plusTardDurable } from "./outils.js";
 
 const synthese = window.speechSynthesis;
 const VITESSE_NORMALE = 0.85; // vitesse réglée par défaut : les enregistrements sont alors joués tels quels
@@ -54,7 +55,7 @@ function qualite(v) {
   else if (/enhanced|amélioré|natural|neural/.test(n)) q = 5;
   else if (/google/.test(n)) q = 3;
   else if (!/microsoft/.test(n)) q = 2; // voix Apple standard (Amélie, Thomas…)
-  if (v.lang === "fr-FR") q += 0.5;
+  if (v.lang.replace("_", "-") === "fr-FR") q += 10; // [v35] toujours une voix de France avant une voix du Canada ou de Belgique
   return q;
 }
 
@@ -88,7 +89,7 @@ export function taire() {
 }
 
 // joue un enregistrement ; le mot surligné avance au fil de l'audio, en proportion de la longueur des mots
-function jouerEnregistrement(url, mots) {
+function jouerEnregistrement(url, mots, texte) {
   return new Promise(fini => {
     let suivi = 0;
     const poids = (mots || []).map(m => /\p{L}|\d/u.test(m.el.textContent) ? m.el.textContent.length + 1 : 3);
@@ -97,8 +98,15 @@ function jouerEnregistrement(url, mots) {
     const fin = () => {
       cancelAnimationFrame(suivi); effacerSurlignage(mots);
       if (arreter === fin) arreter = null;
-      if (local) setTimeout(() => URL.revokeObjectURL(local), 1000);
+      if (local) plusTardDurable(() => URL.revokeObjectURL(local), 1000);
       fini();
+    };
+    // [v35] enregistrement introuvable ou illisible : la voix de l'appareil le dit à la place
+    const secours = () => {
+      if (arreter !== fin) return;
+      cancelAnimationFrame(suivi); effacerSurlignage(mots); arreter = null;
+      if (local) plusTardDurable(() => URL.revokeObjectURL(local), 1000);
+      direAvecAppareil(texte, mots).then(fini);
     };
     arreter = fin;
     // fichier récupéré en entier puis joué depuis la mémoire : Safari lit mal l'audio servi par morceaux
@@ -106,12 +114,12 @@ function jouerEnregistrement(url, mots) {
     fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => {
       if (arreter !== fin) return; // arrêté pendant le chargement
       local = URL.createObjectURL(b);
-      audio.onended = fin; audio.onerror = fin;
+      audio.onended = fin; audio.onerror = secours;
       audio.src = local;
       audio.defaultPlaybackRate = audio.playbackRate = Math.min(1.6, Math.max(0.5, vitesse() / VITESSE_NORMALE));
       audio.preservesPitch = audio.webkitPreservesPitch = true;
       audio.play().catch(fin);
-    }).catch(fin);
+    }).catch(secours);
     if (!mots || !mots.length) return;
     let courant = -1;
     const maj = () => {
@@ -130,12 +138,14 @@ function jouerEnregistrement(url, mots) {
 // voix de l'appareil ; mots : [{ el, debut }] pour surligner le mot prononcé (quand le navigateur envoie les positions)
 function direAvecAppareil(texte, mots) {
   return new Promise(fini => {
-    if (!synthese) return fini();
-    const u = new SpeechSynthesisUtterance(texte);
+    // [v35] les emojis ne sont pas lus (« visage souriant »…)
+    const propre = String(texte || "").replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").trim();
+    if (!synthese || !propre) return fini();
+    const u = new SpeechSynthesisUtterance(propre);
     u.lang = "fr-FR";
     u.rate = vitesse();
     const v = voixChoisie(); if (v) u.voice = v;
-    const fin = () => { effacerSurlignage(mots); arreter = null; fini(); };
+    const fin = () => { effacerSurlignage(mots); if (arreter === fin) arreter = null; fini(); }; // [v35] n'efface pas l'arrêt de la voix suivante
     arreter = fin;
     u.onend = fin; u.onerror = fin;
     if (mots) u.onboundary = e => {
@@ -157,7 +167,7 @@ export async function direSuite(morceaux, { bouton } = {}) {
     if (moi !== tour) return;
     if (!m.texte || !cle(m.texte)) continue;
     const url = clips.get(cle(m.texte));
-    await (url ? jouerEnregistrement(url, m.mots) : direAvecAppareil(m.texte, m.mots));
+    await (url ? jouerEnregistrement(url, m.mots, m.texte) : direAvecAppareil(m.texte, m.mots));
   }
   if (moi === tour && bouton) { bouton.classList.remove("parle"); boutonActif = null; }
 }

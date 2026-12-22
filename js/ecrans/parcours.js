@@ -9,7 +9,7 @@ import { enonceHTML, brancherSyllabes } from "../ecrit.js";
 import { aller } from "../session.js";
 import { dire } from "../voix.js";
 import { PHRASES } from "../phrases.js";
-import { $, $$, esc, euros, confettis } from "../outils.js";
+import { $, $$, esc, euros, confettis, melangerChoix } from "../outils.js";
 
 // places des 8 maîtres sur la carte (en % de la carte), du pied au sommet de la montagne
 const PLACES = [[10, 88], [32, 82], [51, 69], [29, 54], [54, 43], [79, 49], [72, 25], [90, 10]];
@@ -114,12 +114,18 @@ export function combat(ecran) {
       utiles.map(x => `<button class="pouvoir-p" data-pouvoir="${x.cle}" ${reste <= 0 || repondu ? "disabled" : ""}>${x.emoji} ${esc(x.nom)} · ${sac[x.cle]}</button>`).join("");
     $$("[data-pouvoir]", ecran).forEach(b => b.onclick = () => activer(b.dataset.pouvoir));
   }
+  let pouvoirEnCours = false;
   async function activer(cle) {
     if (repondu || pouvoirsUtilises >= PARCOURS.pouvoirsParCombat) return;
     if (cle === "verite" && $$(".choix-p button.cache", ecran).length) return;
     if (cle === "hibou" && $(".hibou", ecran)) return;
     if ((cle === "bouclier" && bouclier) || (cle === "sabre" && sabre)) return;
-    if (!(await utiliserPouvoir(cle))) return;
+    // [v35] compté avant l'attente : un double tap ne consomme pas deux pouvoirs
+    if (pouvoirEnCours) return;
+    pouvoirEnCours = true;
+    const ok = await utiliserPouvoir(cle);
+    pouvoirEnCours = false;
+    if (!ok) return;
     pouvoirsUtilises++;
     if (cle === "verite") {
       const faux = $$(".choix-p button", ecran).filter(b => +b.dataset.k !== q.reponse);
@@ -131,7 +137,7 @@ export function combat(ecran) {
   }
 
   function question() {
-    q = questionDe(m.specialite, niveau); repondu = false; nbQuestions++;
+    q = melangerChoix(questionDe(m.specialite, niveau)); repondu = false; nbQuestions++;
     bulle.classList.remove("visible");
     $("#enonce", ecran).innerHTML = enonceHTML(q.enonce);
     $("#figure", ecran).innerHTML = q.figure || "";
@@ -170,7 +176,8 @@ export function combat(ecran) {
     majPv(); majEtats(); majPouvoirs();
     const fin = pv <= 0 ? "victoire" : estMaitre && etatEchoppe().vies <= 0 ? "defaite" : !estMaitre && nbQuestions >= PARCOURS.questionsMaxNinja ? "fuite" : null;
     zone.insertAdjacentHTML("beforeend", `<div style="text-align:center;margin-top:12px"><button class="bouton" id="suite">${fin ? "Continuer ▶" : "Coup suivant ▶"}</button></div>`);
-    $("#suite", ecran).onclick = () => (fin === "victoire" ? victoire() : fin ? defaite(fin) : question());
+    let suite = false; // [v35] « Continuer » ne compte qu'une fois (victoire payée une seule fois)
+    $("#suite", ecran).onclick = () => { if (suite) return; suite = true; return fin === "victoire" ? victoire() : fin ? defaite(fin) : question(); };
   }
 
   async function victoire() {

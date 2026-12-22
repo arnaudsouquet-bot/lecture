@@ -56,6 +56,7 @@ function partie(ecran, id, manche) {
     };
     manche(m);
     $("#suiv", ecran).onclick = async () => {
+      if (i >= n) return; // [v35] double tap
       i++;
       if (i < n) return suivante();
       await compter("seriesApprendre");

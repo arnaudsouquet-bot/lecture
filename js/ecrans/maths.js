@@ -303,6 +303,7 @@ export function ranger(ecran) {
     else { msg.className = "message-jeu"; msg.textContent = echec ? "La bonne réponse est en vert." : "C'est rangé !"; if (echec) direSuite(echec.map(texte => ({ texte }))); }
     $("#suiv", ecran).style.visibility = "visible";
     $("#suiv", ecran).onclick = async () => {
+      if (i >= QUESTIONS_PAR_SERIE) return; // [v35] double tap
       i++;
       if (i < QUESTIONS_PAR_SERIE) return (i % 2 ? suite : etiquettes)();
       finir("ranger", etoiles, await finDeSerie("ranger", parfaites / QUESTIONS_PAR_SERIE));
