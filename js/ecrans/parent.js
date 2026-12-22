@@ -1,6 +1,6 @@
 // Espace parent : argent de poche, validation des articles, envies de l'enfant, prompt pour Claude, réglages, sauvegarde.
 import { PLAFOND_EUROS, EUROS_PAR_POINT, POINTS_PREMIER_ESSAI, POINTS_DEUXIEME_ESSAI, BONUS_FIN_LECTURE_COURTE, THEMES, BADGES, NIVEAUX_CALCUL, JEUX, EUROS_PAR_NIVEAU } from "../config.js";
-import { etat as etatJeux, niveauDe, changerNiveau, estDebloque, toutDebloquer } from "../jeux.js";
+import { etat as etatJeux, niveauDe, niveauMin, changerNiveau, estDebloque, toutDebloquer } from "../jeux.js";
 import { lire, ecrire } from "../store.js";
 import { tousLesArticles, estValide, valider, verifier, nombreDeMots, dejaLu, texteBrut } from "../articles.js";
 import { cagnotte, cagnotteSemaine, bonusSemaine, marquerPaye, motsAppris, lectureSemaine, gainsNiveauxSemaine } from "../progres.js";
@@ -118,7 +118,8 @@ function afficherParent(ecran) {
         <div class="ligne"><span>Étoiles gagnées · dépensées à l'échoppe</span><b>${jeux.etoiles} · ${jeux.depensees || 0}</b></div>
         <div class="ligne"><span>Badges</span><span>${BADGES.map(b => `<span title="${esc(b.titre)} : ${esc(b.desc)}" style="${jeux.badges.includes(b.id) ? "" : "filter:grayscale(1);opacity:.3"}">${b.emoji}</span>`).join(" ")}</span></div>
         ${JEUX.map(j => `<div class="ligne"><span>${j.emoji} ${esc(j.titre)}${estDebloque(j.id) ? "" : ` <span class="statut att">🔒 ${j.etoiles} ⭐</span>`}</span>
-          ${j.niveaux ? `<select data-niveau="${j.id}">${Array.from({ length: j.niveaux }, (_, k) => `<option value="${k + 1}" ${k + 1 === niveauDe(j.id) ? "selected" : ""}>Niveau ${k + 1}${j.id === "calcul" ? " : " + esc(NIVEAUX_CALCUL[k].titre) : ""}</option>`).join("")}</select>` : `<span class="petit-gris">sans niveau</span>`}</div>`).join("")}
+          ${j.niveaux ? `<select data-niveau="${j.id}">${Array.from({ length: j.niveaux }, (_, k) => k + 1 < niveauMin(j.id) ? "" : `<option value="${k + 1}" ${k + 1 === niveauDe(j.id) ? "selected" : ""}>Niveau ${k + 1}${j.id === "calcul" ? " : " + esc(NIVEAUX_CALCUL[k].titre) : ""}</option>`).join("")}</select>` : `<span class="petit-gris">sans niveau</span>`}</div>`).join("")}
+        <div class="ligne"><span>Test de placement${jeux.placement ? ` (fait le ${esc(jeux.placement.jour)})` : " (pas encore fait)"}</span><button class="bouton clair petit" id="refaire-placement">🎯 ${jeux.placement ? "Le refaire" : "Le faire"}</button></div>
         <div class="ligne"><span>Débloquer tous les jeux (sans attendre les étoiles)</span><input type="checkbox" id="tout-debloquer" ${jeux.toutDebloque ? "checked" : ""}></div>
         <div class="ligne petit-gris"><span>Séries de calcul · paires gagnées · mots révisés</span><span>${jeux.compteurs.seriesCalcul || 0} · ${jeux.compteurs.pairesGagnees || 0} · ${jeux.compteurs.motsRevises || 0}</span></div>
         <p class="petit-gris">Les étoiles gagnées débloquent les jeux ; celles à dépenser achètent vies et pouvoirs à l'échoppe (une dépense ne referme aucun jeu). Chaque niveau atteint pour la première fois rapporte ${euros(EUROS_PAR_NIVEAU)}, dans le plafond de la semaine. Le niveau de chaque jeu monte après une série réussie à 80 % et redescend après deux séries sous 50 % ; vous pouvez le changer ici.</p>
@@ -192,6 +193,7 @@ function afficherParent(ecran) {
   $("#fichier-article", ecran).onchange = async e => { const f = e.target.files[0]; if (f) importer(await f.text()); };
 
   $$("[data-niveau]", ecran).forEach(s => s.onchange = async () => { await changerNiveau(s.dataset.niveau, +s.value); message("Niveau changé ✔"); });
+  $("#refaire-placement", ecran).onclick = () => aller("placement");
   $("#tout-debloquer", ecran).onchange = async e => { await toutDebloquer(e.target.checked); message(e.target.checked ? "Tous les jeux sont ouverts ✔" : "Les jeux se débloquent avec les étoiles ✔"); recharger(); };
 
   // prénom (gardé seulement sur l'iPad) et voix

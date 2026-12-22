@@ -1,5 +1,5 @@
 // La salle d'entraînement (16 salles) et une salle (ses jeux). Ici la voix reste disponible.
-import { SALLES } from "../config.js";
+import { SALLES, NIVEAU_MAX_DOMAINE } from "../config.js";
 import { etat, estDebloque, niveauDe, jeu } from "../jeux.js";
 import { objectif } from "../dojo.js";
 import { salleCourante, choisirSalle, niveauSalle, estOuverte } from "../salles.js";
@@ -8,32 +8,26 @@ import { dire, direSuite } from "../voix.js";
 import { PHRASES } from "../phrases.js";
 import { $, $$, esc } from "../outils.js";
 
-export function entrainement(ecran) {
-  ecran.innerHTML = `
-    <div class="entete">
-      <button class="hp" id="dire-titre" aria-label="Écouter">🔊</button>
-      <h1>La salle d'entraînement</h1>
-      <div class="droite"><span class="points-coin">⭐ ${etat().etoiles}</span><button class="bouton clair petit" id="accueil">◀ Le Dojo</button></div>
-    </div>
-    <div class="salles">
-      ${SALLES.map(s => {
-        const ouverte = estOuverte(s), n = niveauSalle(s);
-        return `<button class="salle-tuile ${ouverte ? "" : "bientot"}" data-salle="${s.cle}">
-          <span class="emo">${s.emoji}</span>
-          <span class="nom">${esc(s.nom)}</span>
-          <span class="desc">${esc(s.desc)}</span>
-          ${!ouverte ? `<span class="etiquette">Bientôt</span>`
-            : n ? `<span class="niveau-salle"><span class="jauge"><span style="width:${n * 10}%"></span></span>${n}/10</span>` : ""}
-        </button>`;
-      }).join("")}
-    </div>`;
-  $("#dire-titre", ecran).onclick = ev => dire(PHRASES.entrainementTitre, { bouton: ev.currentTarget });
-  $("#accueil", ecran).onclick = () => aller("accueil");
+// [v37] la salle d'entraînement est remplacée par les 8 domaines de l'accueil
+export function entrainement() { aller("accueil"); }
+
+// tuile d'un domaine (accueil) : emoji, nom, niveau et jauge, ou « Bientôt »
+export function tuileDomaine(s) {
+  const ouverte = estOuverte(s), n = niveauSalle(s);
+  return `<button class="salle-tuile domaine ${ouverte ? "" : "bientot"}" data-salle="${s.cle}">
+    <span class="emo">${s.emoji}</span>
+    <span class="nom">${esc(s.nom)}</span>
+    <span class="desc">${esc(s.desc)}</span>
+    ${!ouverte ? `<span class="etiquette">Bientôt</span>`
+      : n ? `<span class="niveau-salle">Niveau ${n}<span class="jauge"><span style="width:${Math.min(100, n / NIVEAU_MAX_DOMAINE * 100)}%"></span></span></span>` : ""}
+  </button>`;
+}
+export function brancherDomaines(ecran) {
   $$("[data-salle]", ecran).forEach(b => b.onclick = () => {
     const s = SALLES.find(x => x.cle === b.dataset.salle);
     if (!estOuverte(s)) { direSuite([{ texte: s.nom }, { texte: PHRASES.bientot }]); return; }
     choisirSalle(s.cle);
-    if (s.route) aller(s.route); else aller("salle");
+    aller("salle");
   });
 }
 
@@ -52,16 +46,18 @@ export function salle(ecran) {
     <div class="entete">
       <button class="hp" id="dire-titre" aria-label="Écouter">🔊</button>
       <h1>${s.emoji} ${esc(s.nom)}</h1>
-      <div class="droite"><span class="points-coin">⭐ ${e.etoiles}</span><button class="bouton clair petit" id="retour">◀ Les salles</button></div>
+      <div class="droite"><span class="points-coin">⭐ ${e.etoiles}</span><button class="bouton clair petit" id="retour">◀ Le Dojo</button></div>
     </div>
     <div class="activites salle-jeux">
+      ${(s.liens || []).map(l => `<button class="activite" data-route="${l.route}">
+        <span class="emo">${l.emoji}</span><span class="nom">${esc(l.nom)}</span><span class="desc">${esc(l.desc)}</span></button>`).join("")}
       ${s.jeux.map(jeu).filter(Boolean).map(tuileJeu).join("")}
       ${s.duel ? `<button class="activite" data-route="dojo">
         <span class="emo">⚔️</span><span class="nom">Le duel des tables</span>
         <span class="desc">Contre ${esc(objectif().adversaire[0])}</span><span class="badge">Ceintures</span></button>` : ""}
     </div>`;
   $("#dire-titre", ecran).onclick = ev => direSuite([{ texte: s.nom }, { texte: PHRASES.salleTitre }], { bouton: ev.currentTarget });
-  $("#retour", ecran).onclick = () => aller("entrainement");
+  $("#retour", ecran).onclick = () => aller("accueil");
   $$("[data-jeu]", ecran).forEach(b => b.onclick = () => {
     const j = jeu(b.dataset.jeu);
     if (estDebloque(j.id)) aller(j.id); else dire(PHRASES.jeuVerrouille);

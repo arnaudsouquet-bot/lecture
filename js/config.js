@@ -9,6 +9,23 @@ export const POINTS_DEUXIEME_ESSAI = 1;    // bonne réponse au 2e essai
 // pour garder le maximum d'avant (5 × 2 + 6 = 16 points = 0,80 € par jour)
 export const BONUS_FIN_LECTURE_COURTE = 6;
 
+// [Arnaud 2026-12-22] « les niveaux 1 et 2 sont beaucoup trop faciles, il faut débuter au niveau 3 » :
+// les jeux à 10 niveaux et plus (salles à questions, Apprendre, calcul) ne descendent plus sous ce niveau
+export const NIVEAU_MIN = 3;
+
+// [Arnaud 2026-12-22] test de placement : 8 questions écrites, sans chrono, 2 par domaine.
+// HYPOTHÈSE : les 4 domaines et leurs jeux (en attendant les 8 domaines de la v37), départ au niveau 5,
+// résultat de 3 à 6 ; un niveau déjà atteint ne descend jamais ; 10 étoiles ; les niveaux donnés par le test ne rapportent pas d'argent.
+export const PLACEMENT = {
+  depart: 5, etoiles: 10,
+  domaines: [
+    { cle: "lecture", nom: "Lecture", questions: ["pieges", "vocabulaire"], jeux: ["pieges", "vocabulaire", "consignes", "alphabet"] },
+    { cle: "ecriture", nom: "Écriture", questions: ["orthographe", "conjugaison"], jeux: ["orthographe", "infinitifs"] },
+    { cle: "calcul", nom: "Calcul", questions: ["calcul", "fractions"], jeux: ["calcul", "tables", "partages", "fractions"] },
+    { cle: "mesures", nom: "Mesures et monnaie", questions: ["monnaie", "mesures"], jeux: ["mesures", "monnaie"] }
+  ]
+};
+
 // [v35] deux appuis sur le même bouton à moins de ce délai (ms) = un seul appui (double tap involontaire)
 export const DELAI_DOUBLE_TAP = 600; // HYPOTHÈSE
 export const ESSAIS_PAR_QUESTION = 2;      // ensuite la réponse est montrée et expliquée
@@ -129,27 +146,27 @@ export const ETOILES_PAR_REPONSE = 1;  // HYPOTHÈSE : bonne réponse, mot révi
 // HYPOTHÈSE : après une série, réussite ≥ 80 % → niveau suivant ; < 50 % deux séries de suite → niveau précédent
 export const REGLES_NIVEAU = { monte: 0.8, descend: 0.5, echecsPourDescendre: 2 };
 
-// [Arnaud 2026-12-15, plan PLAN-DOJO.md validé] L'accueil devient le Dojo : la salle d'entraînement regroupe les jeux
-// en 16 salles. « jeux » : ids de JEUX ; « route » : écran ouvert directement (Lecture) ; « duel » : le duel des tables
-// y figure ; une salle sans jeu affiche « Bientôt ». HYPOTHÈSE : le classement des jeux dans les salles.
+// [Arnaud 2026-12-22, refonte v2, SPEC §15] Le Dojo en 8 domaines (« plus de domaines comme avant ») : ils remplacent les 16 salles.
+// « jeux » : ids de JEUX ; « liens » : autres écrans ouverts depuis le domaine (lire un article) ; « duel » : le duel des tables
+// y figure ; un domaine sans rien affiche « Bientôt ». HYPOTHÈSE : le classement des jeux dans les domaines.
 export const SALLES = [
-  { cle: "calcul", nom: "Calcul et algèbre", emoji: "✖️", desc: "Tables, partages, problèmes", jeux: ["calcul", "tables", "partages", "problemes", "lire-nombres", "ranger"], duel: true },
-  { cle: "fractions", nom: "Les fractions", emoji: "🍕", desc: "Demi, quart, trois quarts", jeux: ["fractions"] },
-  { cle: "monnaie", nom: "La monnaie", emoji: "🪙", desc: "Payer, rendre la monnaie", jeux: ["monnaie"] },
-  { cle: "geometrie", nom: "Géométrie", emoji: "🔷", desc: "Formes, symétrie, angles", jeux: ["formes"] },
-  { cle: "mesures", nom: "Unités et mesures", emoji: "📏", desc: "Longueurs, masses, durées", jeux: ["mesures"] },
-  { cle: "logique", nom: "Logique", emoji: "🧠", desc: "Suites, énigmes", jeux: ["logique"] },
-  { cle: "codage", nom: "Le codage", emoji: "🧭", desc: "Guide le ninja avec des flèches", jeux: ["codage"] },
-  { cle: "memoire", nom: "Mémoire", emoji: "🃏", desc: "Paires, Simon, retiens", jeux: ["reviser", "paires", "retiens", "ecoute", "change", "simon"] },
-  { cle: "mots", nom: "Lecture des mots", emoji: "🔤", desc: "Lettres, sons, mots piégés", jeux: ["alphabet", "pieges"] },
-  { cle: "consignes", nom: "Lis et fais", emoji: "✍️", desc: "Lis la consigne et fais-la", jeux: ["consignes"] },
-  { cle: "vocabulaire", nom: "Le vocabulaire", emoji: "📖", desc: "Mots et définitions", jeux: ["definitions", "vocabulaire"] },
-  { cle: "orthographe", nom: "Orthographe", emoji: "✏️", desc: "Accords, homophones", jeux: ["orthographe"] },
-  { cle: "conjugaison", nom: "Conjugaison", emoji: "🗣️", desc: "Infinitifs, présent, passé", jeux: ["infinitifs"] },
-  { cle: "lecture", nom: "Lecture", emoji: "📚", desc: "Articles, échecs, feuilleton", jeux: [], route: "envies" },
-  { cle: "savoir", nom: "Savoir", emoji: "🌍", desc: "Pays, histoire, animaux", jeux: ["savoir"] },
-  { cle: "sciences", nom: "Sciences", emoji: "🔬", desc: "Le corps, les planètes, l'eau", jeux: ["sciences"] }
+  { cle: "lecture", nom: "Lecture", emoji: "📚", desc: "Articles, mots piégés, vocabulaire", jeux: ["pieges", "vocabulaire", "definitions", "alphabet", "consignes"],
+    liens: [{ route: "envies", emoji: "📖", nom: "Lire un article", desc: "Articles, échecs, feuilleton du ninja" }] },
+  { cle: "ecriture", nom: "Écriture", emoji: "✏️", desc: "Orthographe, conjugaison", jeux: ["orthographe", "infinitifs"] },
+  { cle: "calcul", nom: "Calcul et algèbre", emoji: "✖️", desc: "Calcul, tables, fractions", jeux: ["calcul", "tables", "partages", "fractions", "problemes", "lire-nombres", "ranger"], duel: true },
+  { cle: "geometrie", nom: "Géométrie et mesures", emoji: "📏", desc: "Formes, mesures, monnaie", jeux: ["formes", "mesures", "monnaie"] },
+  { cle: "logique", nom: "Logique et codage", emoji: "🧭", desc: "Suites, énigmes, flèches", jeux: ["logique", "codage"] },
+  { cle: "memoire", nom: "Mémoire et concentration", emoji: "🃏", desc: "Paires, Simon, retiens", jeux: ["reviser", "paires", "retiens", "ecoute", "change", "simon"] },
+  { cle: "savoir", nom: "Savoir et sciences", emoji: "🌍", desc: "Le monde, le corps, les planètes", jeux: ["savoir", "sciences"] },
+  { cle: "demain", nom: "Le monde de demain", emoji: "🤖", desc: "Comprendre une IA, bien demander", jeux: [] }
 ];
+// niveau le plus haut affiché pour un domaine (les niveaux 11 et 12 arrivent plus tard)
+export const NIVEAU_MAX_DOMAINE = 12;
+
+// [Arnaud 2026-12-22] chaque niveau gagné rapporte des étoiles pour le magasin (une seule fois par niveau et par jeu)
+export const ETOILES_PAR_NIVEAU = 5; // HYPOTHÈSE
+// [Arnaud 2026-12-22] « s'entraîner pour regagner » : une série réussie au Dojo rend une vie (jusqu'au maximum de vies)
+export const SEUIL_VIE_SERIE = 0.75; // HYPOTHÈSE : 75 % de réussite
 
 // Les jeux. « etoiles » : étoiles qu'il faut avoir gagnées (en tout) pour débloquer le jeu — HYPOTHÈSE.
 // « niveaux » : nombre de niveaux (0 = pas de niveau). « regles » : seuils propres au jeu, si besoin.

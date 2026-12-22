@@ -46,11 +46,23 @@ const QUATRE = ["ces", "ses", "c'est", "s'est"];
 const PLUS = { "a/à": ["a", "à", "as"], "et/est": ["et", "est", "es"], "peu/peut": ["peu", "peut", "peux"], "mais/mes": ["mais", "mes", "met"],
   "la/là": ["la", "là", "l'a"], "ces/ses": QUATRE, "c'est/s'est": QUATRE };
 
+// [v36] dès le niveau 3, un troisième mot (faux) : avec 2 choix, on réussit une fois sur deux au hasard
+const TROIS = { "son/sont": ["son", "sont", "sons"], "ce/se": ["ce", "se", "ceux"] };
+function motsProposes(paire, bonne, niveau) {
+  if (niveau >= 8 && PLUS[paire]) return PLUS[paire];
+  if (niveau < 3) return paire.split("/");
+  if (PLUS[paire] && PLUS[paire] !== QUATRE) return PLUS[paire];
+  if (TROIS[paire]) return TROIS[paire];
+  if (paire === "on/ont") return ["on", "ont", bonne === "ont" ? "sont" : "son"]; // on, ont, son, sont se confondent
+  return paire.split("/");
+}
+
 export default function pieges(niveau) {
   const ouvertes = ORDRE.slice(0, OUVERTES[niveau - 1]);
-  const paire = tirer(niveau >= 8 && Math.random() < 0.75 ? ouvertes.filter(p => PLUS[p]) : ouvertes);
+  const aTrois = p => motsProposes(p, "", niveau).length >= 3 || p === "on/ont";
+  const paire = tirer(niveau >= 3 && Math.random() < 0.85 ? ouvertes.filter(aTrois) : ouvertes);
   const { regle, phrases } = PAIRES[paire], [phrase, bonne] = tirer(phrases);
-  const mots = niveau >= 8 && PLUS[paire] ? PLUS[paire] : paire.split("/");
+  const mots = motsProposes(paire, bonne, niveau);
   const debut = phrase.startsWith("…"), ecrire = m => (debut ? MAJ(m) : m);
   return question(`Quel mot va dans le trou ? « ${phrase} »`, ecrire(bonne), mots.map(ecrire), regle, { nb: mots.length });
 }

@@ -4,8 +4,11 @@ import { question, tirer, sorteDu } from "./commun.js";
 import { hasard } from "../outils.js";
 
 // 350 → « 3,50 € » ; 300 → « 3 € » ; 40 → « 40 c »
-export const prix = c => (c < 100 && c % 100 ? `${c} c` : c % 100 ? `${Math.floor(c / 100)},${String(c % 100).padStart(2, "0")} €` : `${c / 100} €`);
-const enEuros = c => (c % 100 ? `${Math.floor(c / 100)},${String(c % 100).padStart(2, "0")} €` : `${c / 100} €`);
+export const prix = c => (c < 100 && c % 100 ? `${c} c` : enEuros(c));
+// [v36] au CE2 on écrit « 3 € 50 c » ; la virgule (« 3,50 € ») est une notion de CM1 : seulement au niveau 8 et plus
+let virgule = true;
+const enEuros = c => (!(c % 100) ? `${c / 100} €` : virgule ? `${Math.floor(c / 100)},${String(c % 100).padStart(2, "0")} €`
+  : c < 100 ? `${c} c` : `${Math.floor(c / 100)} € ${c % 100} c`);
 
 function argent(valeurs) {
   return `<div class="porte-monnaie">${valeurs.sort((a, b) => b - a).map(v => v >= 500
@@ -19,6 +22,7 @@ const PAR_NIVEAU = [["compte1"], ["compte1", "compte"], ["compte", "ensemble"], 
   ["achats", "bonbons", "rendre", "conversion"]];
 
 export default function monnaie(niveau) {
+  virgule = niveau >= 8;
   const sorte = sorteDu(PAR_NIVEAU, niveau);
   if (sorte === "compte1" || sorte === "compte") {
     const possibles = sorte === "compte1" ? [100, 200, 500, 1000] : [10, 20, 50, 100, 200, 500];
@@ -47,7 +51,7 @@ export default function monnaie(niveau) {
     const c = hasard(11, 99) * 10;
     if (Math.random() < 0.5) return question(`${enEuros(c)}, c'est combien de centimes ?`, `${c} centimes`, [`${c / 10} centimes`, `${c * 10} centimes`, `${c + 100} centimes`, `${c - 50} centimes`],
       `1 € = 100 centimes, donc ${enEuros(c)} = ${c} centimes.`, { cle: "centimes" });
-    return question(`${c} centimes, c'est combien d'euros ?`, enEuros(c), [enEuros(c * 10), enEuros(c / 10 * 10 + 100), `${c / 10} €`, enEuros(c + 50)],
+    return question(`${c} centimes, c'est combien d'euros ?`, enEuros(c), [enEuros(c * 10), enEuros(c + 100), `${c / 10} €`, enEuros(c + 50)],
       `100 centimes = 1 €, donc ${c} centimes = ${enEuros(c)}.`, { cle: "euros" });
   }
   if (sorte === "bonbons") {

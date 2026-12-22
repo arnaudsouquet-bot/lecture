@@ -1,7 +1,7 @@
 // Mémoire et Mathématique : étoiles, badges, niveau de chaque jeu et jeux débloqués (gardés sur l'iPad, clé « jeux »).
 // [Arnaud 2026-10-26] le niveau suit la réussite ; les étoiles débloquent de nouveaux jeux.
 import { lire, ecrire } from "./store.js";
-import { BADGES, JEUX, REGLES_NIVEAU, ECHOPPE } from "./config.js";
+import { BADGES, JEUX, REGLES_NIVEAU, ECHOPPE, NIVEAU_MIN, PLACEMENT, ETOILES_PAR_NIVEAU, SEUIL_VIE_SERIE } from "./config.js";
 import { serie, gagnerNiveau } from "./progres.js";
 import { jour } from "./outils.js";
 
@@ -27,15 +27,33 @@ export const jeu = id => JEUX.find(j => j.id === id);
 
 /* ---------- niveaux ---------- */
 
+// [v36] les jeux à 10 niveaux et plus commencent au niveau 3 (NIVEAU_MIN)
+export const niveauMin = id => { const j = jeu(id); return j && j.niveaux >= 10 ? NIVEAU_MIN : 1; };
+
 export function niveauDe(id) {
   const j = jeu(id);
   if (!j || !j.niveaux) return 0;
-  return Math.min(j.niveaux, Math.max(1, etat().niveaux[id] || 1));
+  return Math.min(j.niveaux, Math.max(niveauMin(id), etat().niveaux[id] || 1));
 }
 
 export function changerNiveau(id, n) {
   const e = etat(), j = jeu(id);
-  return enregistrer({ niveaux: { ...e.niveaux, [id]: Math.min(j.niveaux, Math.max(1, n)) }, echecs: { ...e.echecs, [id]: 0 } });
+  return enregistrer({ niveaux: { ...e.niveaux, [id]: Math.min(j.niveaux, Math.max(niveauMin(id), n)) }, echecs: { ...e.echecs, [id]: 0 } });
+}
+
+// test de placement : { domaine: niveau } ; un niveau déjà atteint ne descend pas ; les niveaux donnés ne sont pas payés
+export async function appliquerPlacement(resultats) {
+  const e = etat(), niveaux = { ...e.niveaux }, payes = { ...(e.niveauxPayes || {}) };
+  for (const d of PLACEMENT.domaines) {
+    if (!resultats[d.cle]) continue;
+    for (const id of d.jeux) {
+      const j = jeu(id);
+      if (!j || !j.niveaux) continue;
+      const n = Math.min(j.niveaux, Math.max(niveauDe(id), resultats[d.cle]));
+      niveaux[id] = n; payes[id] = Math.max(payes[id] || 1, n);
+    }
+  }
+  await enregistrer({ niveaux, niveauxPayes: payes, placement: { jour: jour(), resultats } });
 }
 
 // après une série : réussite entre 0 et 1 → le niveau monte, reste ou redescend doucement
@@ -46,14 +64,19 @@ export async function finDeSerie(id, reussite) {
   if (reussite >= r.monte) { apres = Math.min(j.niveaux, avant + 1); echecs = 0; }
   else if (reussite < r.descend) {
     echecs++;
-    if (echecs >= r.echecsPourDescendre) { apres = Math.max(1, avant - 1); echecs = 0; }
+    if (echecs >= r.echecsPourDescendre) { apres = Math.max(niveauMin(id), avant - 1); echecs = 0; }
   } else echecs = 0;
-  const paye = (e.niveauxPayes || {})[id] || 1;
+  const paye = Math.max(niveauMin(id), (e.niveauxPayes || {})[id] || 1); // [v36] le niveau 3 de départ n'est pas payé
   await enregistrer({ niveaux: { ...e.niveaux, [id]: apres }, echecs: { ...e.echecs, [id]: echecs },
                       niveauxPayes: { ...(e.niveauxPayes || {}), [id]: Math.max(paye, apres) } });
   // [Arnaud 2026-12-15] un niveau jamais atteint rapporte de l'argent (une seule fois)
   const gain = apres > paye ? { euros: await gagnerNiveau(id, apres) } : null;
-  return { jeu: id, avant, apres, max: j.niveaux, gain };
+  // [v37] un niveau jamais atteint rapporte aussi des étoiles (ajoutées par terminer())
+  const etoilesNiveau = apres > paye ? ETOILES_PAR_NIVEAU * (apres - paye) : 0;
+  // [v37] une série réussie rend une vie, jusqu'au maximum
+  const ech = etatEchoppe(), vieGagnee = reussite >= SEUIL_VIE_SERIE && ech.vies < ECHOPPE.viesMax;
+  if (vieGagnee) await ecrire("echoppe", { ...ech, vies: ech.vies + 1 });
+  return { jeu: id, avant, apres, max: j.niveaux, gain, etoilesNiveau, vieGagnee };
 }
 
 // v25 : les niveaux déjà atteints ne sont pas payés après coup (une seule fois, au premier lancement)
@@ -132,6 +155,7 @@ export const dernierResultat = () => resultat;
 
 // ajoute les étoiles, vérifie badges et jeux débloqués, et prépare l'écran « bravo » ; niveau : retour de finDeSerie
 export async function terminer(etoiles, retour, niveau = null) {
+  etoiles += (niveau && niveau.etoilesNiveau) || 0; // [v37] étoiles du nouveau niveau
   const e = etat();
   const total = e.etoiles + etoiles;
   const nouveaux = BADGES.filter(b => !e.badges.includes(b.id) && merite(b.id, { ...e, etoiles: total }));

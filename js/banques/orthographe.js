@@ -6,6 +6,9 @@ const NOMS = [["chat", "m"], ["chien", "m"], ["ballon", "m"], ["sac", "m"], ["li
   ["maison", "f"], ["voiture", "f"], ["fleur", "f"], ["robe", "f"], ["pomme", "f"], ["table", "f"]];
 // adjectifs réguliers ; « avant » : placé devant le nom (un petit chat), sinon après (un chat noir)
 const ADJECTIFS = [["petit", true], ["grand", true], ["joli", true], ["noir", false], ["vert", false], ["bleu", false]];
+// [v36] adjectifs qui changent plus (niveau 8 et plus) : [masculin, féminin, masculin pluriel, féminin pluriel, placé devant]
+const ADJECTIFS_DURS = [["beau", "belle", "beaux", "belles", true], ["nouveau", "nouvelle", "nouveaux", "nouvelles", true],
+  ["blanc", "blanche", "blancs", "blanches", false], ["gentil", "gentille", "gentils", "gentilles", false], ["gros", "grosse", "gros", "grosses", true]];
 // pluriels particuliers : [singulier avec son article, pluriel, règle]
 const EAU = ["un bateau", "un gâteau", "un château", "un oiseau", "un chapeau", "un cadeau"];
 const AL = ["un cheval", "un journal", "un animal", "un hôpital", "un canal"];
@@ -42,11 +45,15 @@ export default function orthographe(niveau) {
     "Sept mots en « ou » prennent un « x » : bijou, caillou, chou, genou, hibou, joujou, pou. Les autres prennent un « s ».");
   if (sorte === "invariable") return pluriel(INVARIABLES, n => n, "Un mot qui finit déjà par s, x ou z ne change pas au pluriel.");
   if (sorte === "adjectif") {
-    const [nom, g] = tirer(NOMS), [adj, avant] = tirer(ADJECTIFS), pl = niveau >= 2 && Math.random() < 0.6;
+    const dur = niveau >= 8, [nom, g] = tirer(NOMS);
+    const [adj, avant] = dur ? (() => { const a = tirer(ADJECTIFS_DURS); return [a[0], a[4], a]; })() : tirer(ADJECTIFS);
+    // [v36] niveau 8 et plus : jamais le cas le plus simple (masculin singulier)
+    const pl = dur ? g === "m" || Math.random() < 0.6 : niveau >= 2 && Math.random() < 0.6;
     const det = pl ? tirer(["des", "les", "mes"]) : g === "f" ? tirer(["une", "la"]) : tirer(["un", "le"]);
-    const formes = [adj, adj + "e", adj + "s", adj + "es"], bon = formes[(g === "f" ? 1 : 0) + (pl ? 2 : 0)];
+    const formes = dur ? [...new Set(ADJECTIFS_DURS.find(a => a[0] === adj).slice(0, 4))] : [adj, adj + "e", adj + "s", adj + "es"];
+    const bon = dur ? ADJECTIFS_DURS.find(a => a[0] === adj)[(g === "f" ? 1 : 0) + (pl ? 2 : 0)] : formes[(g === "f" ? 1 : 0) + (pl ? 2 : 0)];
     const groupe = avant ? `${det} … ${nom}${pl ? "s" : ""}` : `${det} ${nom}${pl ? "s" : ""} …`;
-    return question(`Quel mot va dans le trou ? « ${groupe} »`, bon, formes,
+    return question(`Quel mot va dans le trou ? « ${groupe} »`, bon, formes.filter(f => f !== bon),
       `« ${nom} » est ${g === "f" ? "féminin" : "masculin"}${pl ? " et pluriel" : ""} : on écrit « ${bon} ».`);
   }
   if (sorte === "verbe") {

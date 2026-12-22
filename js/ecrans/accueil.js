@@ -2,7 +2,9 @@
 // et les raccourcis du jour. Les anciennes entrées Mémoire, Mathématique, Apprendre sont rangées dans les salles.
 import { PLAFOND_EUROS } from "../config.js";
 import { cagnotte as maCagnotte, cagnotteSemaine, serie, luAujourdhui, motsAReviser } from "../progres.js";
-import { etat, badgesGagnes, soldeEtoiles } from "../jeux.js";
+import { etat, badgesGagnes, soldeEtoiles, etatEchoppe } from "../jeux.js";
+import { SALLES } from "../config.js";
+import { tuileDomaine, brancherDomaines } from "./salles.js";
 import { choisirSalle } from "../salles.js";
 import { etatParcours, maitre, fini } from "../parcours.js";
 import { dire } from "../voix.js";
@@ -43,35 +45,35 @@ export default function accueil(ecran) {
         <div class="badges-mini" title="Mes badges">${badges}</div>
       </div>
     </div>
-    <div class="portes">
-      <button class="porte entrainement" id="entrainement">
-        <span class="emo anim-rebond">🏯</span>
-        <span class="nom">La salle d'entraînement</span>
-        <span class="etat">16 salles, à ton rythme</span>
-        <span class="gain">🔊 voix · ⭐ étoiles</span>
-      </button>
-      <button class="porte parcours" id="parcours">
-        <span class="emo">🗺️</span>
-        <span class="nom">Le parcours du combattant</span>
-        <span class="etat">${m ? `Étape ${p.etape} : ${esc(m.nom)}` : "Tous les maîtres sont battus !"}</span>
-        <span class="gain">✍️ énoncés à lire seul · 🐷 argent</span>
-      </button>
+    <div class="dojo-v2">
+      <div class="salles domaines">${SALLES.map(tuileDomaine).join("")}</div>
+      <div class="dojo-cote">
+        <button class="porte-mini parcours" id="parcours">
+          <span class="emo">🗺️</span><span class="nom">Le parcours du combattant</span>
+          <span class="etat">${m ? `Étape ${p.etape} : ${esc(m.nom)}` : "Tous les maîtres sont battus !"}</span>
+          <span class="gain">❤️ ${etatEchoppe().vies} · 🐷 argent</span>
+        </button>
+        <button class="porte-mini" id="r-echoppe">
+          <span class="emo">🏮</span><span class="nom">L'échoppe</span><span class="gain">Vies et pouvoirs</span>
+        </button>
+      </div>
     </div>
     <div class="raccourcis">
       <span class="leg">Du jour :</span>
+      ${etat().placement ? "" : `<button class="raccourci sombre" id="r-placement">🎯 Le test de placement</button>`}
       <button class="raccourci" id="r-lecture">📚 ${etatLecture}</button>
       ${aRevoir ? `<button class="raccourci" id="r-mots">🔁 ${pluriel(aRevoir, "mot")} à revoir</button>` : ""}
       <button class="raccourci" id="r-duel">⚔️ Duel contre ${esc(objectif().adversaire[0])}</button>
-      <button class="raccourci sombre" id="r-echoppe">🏮 L'échoppe</button>
     </div>
     <button class="engrenage" id="engrenage" aria-label="Espace parent (3 appuis rapides)">⚙️</button>`;
 
-  $("#entrainement", ecran).onclick = () => aller("entrainement");
+  brancherDomaines(ecran);
   $("#parcours", ecran).onclick = () => aller("parcours");
   $("#r-lecture", ecran).onclick = () => { choisirSalle("lecture"); aller("envies"); };
   if (aRevoir) $("#r-mots", ecran).onclick = () => { choisirSalle("memoire"); aller("reviser"); };
   $("#r-duel", ecran).onclick = () => aller("dojo");
   $("#r-echoppe", ecran).onclick = () => aller("echoppe");
+  if ($("#r-placement", ecran)) $("#r-placement", ecran).onclick = () => aller("placement");
   compter($("#montant", ecran), 0, cagnotte, 1400, euros);
   requestAnimationFrame(() => requestAnimationFrame(() => { $("#jauge", ecran).style.width = Math.min(100, semaine / PLAFOND_EUROS * 100) + "%"; }));
 

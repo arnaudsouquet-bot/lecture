@@ -5,7 +5,7 @@ import { jeu, niveauDe } from "./jeux.js";
 
 export const salle = cle => SALLES.find(s => s.cle === cle);
 export const salleDuJeu = id => SALLES.find(s => s.jeux.includes(id));
-export const estOuverte = s => s.jeux.length > 0 || !!s.route || !!s.duel;
+export const estOuverte = s => s.jeux.length > 0 || !!(s.liens && s.liens.length) || !!s.duel;
 
 export function salleCourante() {
   try { return salle(sessionStorage.getItem("salle")) || null; } catch { return null; }
@@ -14,12 +14,12 @@ export function choisirSalle(cle) {
   try { sessionStorage.setItem("salle", cle); } catch { /* navigation privée : retour par défaut */ }
 }
 
-// niveau d'une salle sur 10 : moyenne des niveaux de ses jeux ramenés sur 10 (0 si aucun jeu à niveaux)
+// [v37] niveau d'un domaine : moyenne des niveaux de ses jeux ; un jeu à moins de 10 niveaux (mémoire) est ramené sur 10
 export function niveauSalle(s) {
   const avecNiveaux = s.jeux.map(jeu).filter(j => j && j.niveaux);
   if (!avecNiveaux.length) return 0;
-  const moyenne = avecNiveaux.reduce((n, j) => n + niveauDe(j.id) / j.niveaux, 0) / avecNiveaux.length;
-  return Math.max(1, Math.round(moyenne * 10));
+  const moyenne = avecNiveaux.reduce((n, j) => n + (j.niveaux >= 10 ? niveauDe(j.id) : niveauDe(j.id) / j.niveaux * 10), 0) / avecNiveaux.length;
+  return Math.max(1, Math.round(moyenne));
 }
 
 // où revient un jeu : sa salle (celle ouverte, sinon la sienne), sinon son ancienne section

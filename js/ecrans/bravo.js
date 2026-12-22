@@ -22,12 +22,16 @@ export default function bravo(ecran) {
   const gainHTML = !gain ? "" : gain.euros > 0
     ? `<div class="carte annonce gain-niveau"><span class="emo anim-rebond">🐷</span><div><b>+${euros(gain.euros)} dans ta cagnotte !</b><br><span class="petit-gris">Pour ce nouveau niveau</span></div></div>`
     : `<div class="carte annonce"><span class="emo">🐷</span><div><b>Ta cagnotte est pleine cette semaine</b><br><span class="petit-gris">Le niveau est gagné quand même !</span></div></div>`;
+  const vieHTML = n && n.vieGagnee ? `<div class="carte annonce"><span class="emo anim-rebond">❤️</span><div><b>+1 vie pour le parcours !</b><br><span class="petit-gris">Pour cette série réussie</span></div></div>` : "";
+  const etoilesNiveauHTML = n && n.etoilesNiveau ? `<div class="petit-gris" style="font-size:20px">dont ⭐ +${n.etoilesNiveau} pour le nouveau niveau</div>` : "";
   ecran.innerHTML = `
     <div class="bravo">
       <h1>${esc(nommer("Bravo"))} ! 🎉</h1>
       <div class="gros">⭐ +<span id="n">0</span> étoile${r.etoiles > 1 ? "s" : ""}</div>
+      ${etoilesNiveauHTML}
       ${niveauHTML}
       ${gainHTML}
+      ${vieHTML}
       ${r.debloques.map(j => `<div class="carte annonce debloque"><span class="emo anim-rebond">🔓</span>
         <div><b>Nouveau jeu : ${j.emoji} ${esc(j.titre)}</b><br><span class="petit-gris">${esc(j.desc)}</span></div></div>`).join("")}
       ${r.nouveaux.map(b => `<div class="carte annonce"><span class="emo anim-rebond">${b.emoji}</span>
@@ -46,6 +50,7 @@ export default function bravo(ecran) {
   const parole = [PHRASES.gagneEtoiles];
   if (n && n.apres > n.avant) parole.push(PHRASES.niveauSuivant);
   if (gain) parole.push(gain.euros > 0 ? PHRASES.gainNiveau : PHRASES.plafondAtteint);
+  if (n && n.vieGagnee) parole.push(PHRASES.vieGagnee);
   else if (n && n.apres < n.avant) parole.push(PHRASES.niveauDescend);
   r.debloques.forEach(j => parole.push(PHRASES.nouveauJeu, j.titre));
   if (r.nouveaux.length) parole.push(PHRASES.nouveauBadge, ...r.nouveaux.map(b => b.titre));

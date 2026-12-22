@@ -682,3 +682,19 @@ button { font-family: inherit; color: inherit; -webkit-user-select: none; user-s
 .billet-m.b500 { background: #c9d2dc; } .billet-m.b1000 { background: #e7b6a7; } .billet-m.b2000 { background: #b9cde8; }
 .grille-code { display: grid; gap: 4px; background: #2c4a36; padding: 6px; border-radius: 14px; }
 .grille-code span { width: 58px; height: 58px; background: #e9efe3; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 36px; }
+
+/* [v37] accueil du Dojo : 8 domaines, le parcours et l'échoppe à droite */
+.dojo-v2 { display: grid; grid-template-columns: 1fr 250px; gap: 16px; flex: 1; align-items: stretch; }
+.salles.domaines { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; }
+.salle-tuile.domaine { justify-content: center; gap: 4px; }
+.salle-tuile.domaine .emo { font-size: 40px; }
+.salle-tuile.domaine .nom { font-size: 20px; }
+.salle-tuile.domaine .niveau-salle { margin-top: 4px; color: var(--vert); }
+.dojo-cote { display: flex; flex-direction: column; gap: 14px; }
+.porte-mini { flex: 1; border: 3px solid var(--bord); border-radius: 22px; background: var(--carte); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; text-align: center; box-shadow: 0 5px 0 var(--bord); }
+.porte-mini:active { transform: scale(.97); }
+.porte-mini .emo { font-size: 48px; line-height: 1.1; }
+.porte-mini .nom { font-size: 21px; font-weight: bold; }
+.porte-mini .etat { font-size: 16px; padding: 4px 12px; border-radius: 999px; font-weight: bold; background: var(--vert-clair); color: var(--vert); }
+.porte-mini .gain { font-size: 16px; color: var(--doux); }
+@media (max-width: 900px) { .dojo-v2 { grid-template-columns: 1fr; } .salles.domaines { grid-template-columns: repeat(2, 1fr); } }
