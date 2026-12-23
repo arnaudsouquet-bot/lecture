@@ -12,8 +12,12 @@ import { exporter, importerSauvegarde } from "../export.js";
 import { promptClaude } from "../prompt.js";
 import { voixFrancaises, nomVoix, nomVoixEnregistree, dire } from "../voix.js";
 import { PHRASES } from "../phrases.js";
+import { carteLicorne, brancherLicorne } from "../licorne/parent.js";
 import { estEnregistre, mettreHorsLigne } from "../enregistrements.js";
 import { $, $$, esc, euros, dateCourte, lundi } from "../outils.js";
+
+// [v44] on revient là d'où on vient : « Qui joue ? » ou le dojo
+const retour = ecran => ecran.dataset.avant === "qui" ? "qui" : "accueil";
 
 export default function parent(ecran) {
   // barrière parentale : un calcul
@@ -30,7 +34,7 @@ export default function parent(ecran) {
     </div>`;
   const rep = $("#rep", ecran);
   rep.focus();
-  $("#retour", ecran).onclick = () => aller("accueil");
+  $("#retour", ecran).onclick = () => aller(retour(ecran));
   const tenter = () => {
     if (+rep.value.trim() === a * b) afficherParent(ecran);
     else { rep.value = ""; rep.style.animation = "secoue .5s"; setTimeout(() => (rep.style.animation = ""), 600); }
@@ -118,6 +122,8 @@ function afficherParent(ecran) {
 
       ${carteDojo()}
 
+      ${carteLicorne()}
+
       <div class="carte">
         <h2>⭐ Mémoire et maths</h2>
         <div class="ligne"><span>Étoiles gagnées · dépensées à l'échoppe</span><b>${jeux.etoiles} · ${jeux.depensees || 0}</b></div>
@@ -158,7 +164,8 @@ function afficherParent(ecran) {
   $("#effacer-erreurs", ecran).onclick = () => { effacerErreurs(); message("Journal effacé ✔"); recharger(); };
   // version installée sur cet iPad (nom du cache du service worker), pour vérifier qu'une mise à jour est arrivée
   if (self.caches) caches.keys().then(cles => { const v = cles.find(c => /^lecture-v\d+$/.test(c)); if (v) $("#version", ecran).textContent += ` · version ${v.replace("lecture-", "")}`; });
-  $("#retour", ecran).onclick = () => aller("accueil");
+  $("#retour", ecran).onclick = () => aller(retour(ecran));
+  brancherLicorne(ecran, recharger);
   $("#payer", ecran).onclick = async () => { await marquerPaye(semaine); message("Versement noté ✔"); recharger(); };
   const toutValider = $("#tout-valider", ecran);
   if (toutValider) toutValider.onclick = async () => {

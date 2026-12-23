@@ -2,7 +2,7 @@
 // Tout est chargé en mémoire au démarrage ; chaque écriture part aussi dans IndexedDB.
 
 const BASE = "lecture", MAGASIN = "kv";
-export const CLES = ["reglages", "statuts", "importes", "journal", "progression", "versements", "bonus", "envies", "jeux", "session", "dojo", "gains", "echoppe", "parcours", "ile", "rates"]; // toute nouvelle clé doit être ajoutée ici, sinon elle manque à la sauvegarde
+export const CLES = ["reglages", "statuts", "importes", "journal", "progression", "versements", "bonus", "envies", "jeux", "session", "dojo", "gains", "echoppe", "parcours", "ile", "rates", "licorne", "licorne-sons"]; // toute nouvelle clé doit être ajoutée ici, sinon elle manque à la sauvegarde
 
 let db = null;
 const memoire = {};
@@ -82,7 +82,10 @@ export function tout() {
   return r;
 }
 
+// [v44] une sauvegarde d'avant la licorne ne doit pas effacer ses progrès : absents de la sauvegarde, ils sont gardés
 export async function remplacerTout(donnees) {
+  donnees = { ...donnees };
+  for (const c of ["licorne", "licorne-sons"]) if (!(c in donnees) && c in memoire) donnees[c] = memoire[c];
   await requete("readwrite", s => s.clear());
   Object.keys(memoire).forEach(c => delete memoire[c]);
   for (const c of CLES) if (c in donnees) await ecrire(c, donnees[c]);

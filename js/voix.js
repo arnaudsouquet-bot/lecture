@@ -21,6 +21,8 @@ export function ajouterEnregistrements(base, index) {
   Object.entries(index.clips || {}).forEach(([c, f]) => clips.set(c, base + f));
   if (index.voix) voixEnregistree = index.voix;
 }
+// [v44] son d'une lettre enregistré par un parent (espace parent, carte Licorne) : il passe avant la voix de l'app
+const sonParent = l => l ? lire("licorne-sons", {})[l] : null;
 export const aUnEnregistrement = texte => clips.has(cle(texte));
 export const nomVoixEnregistree = () => voixEnregistree.replace(/^fr-FR-/, "").replace(/-/g, " ");
 
@@ -166,7 +168,7 @@ export async function direSuite(morceaux, { bouton } = {}) {
   for (const m of morceaux) {
     if (moi !== tour) return;
     if (!m.texte || !cle(m.texte)) continue;
-    const url = clips.get(cle(m.texte));
+    const url = sonParent(m.son) || clips.get(cle(m.texte));
     await (url ? jouerEnregistrement(url, m.mots, m.texte) : direAvecAppareil(m.texte, m.mots));
   }
   if (moi === tour && bouton) { bouton.classList.remove("parle"); boutonActif = null; }

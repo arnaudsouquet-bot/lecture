@@ -1,0 +1,101 @@
+/* Le pays de la licorne (5 ans) : gros boutons, aucun texte à lire */
+.lic { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; padding: max(16px, env(safe-area-inset-top)) 28px max(16px, env(safe-area-inset-bottom)); animation: l-entree .3s; }
+.lic::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(#cfe8ff, #fbeaf7 60%, #fff6e3); }
+@keyframes l-entree { from { opacity: 0; } }
+.lic button { cursor: pointer; border: none; touch-action: manipulation; }
+.lic svg { display: block; }
+.l-emoji { line-height: 1.15; }
+.l-haut { display: flex; align-items: center; justify-content: space-between; flex: none; }
+.lic .l-rond { width: 76px; height: 76px; border-radius: 50%; font-size: 36px; padding: 0; background: #fff; box-shadow: 0 5px 0 #d9cfe8; flex: none; }
+.lic .l-rond:active { transform: translateY(3px); box-shadow: 0 2px 0 #d9cfe8; }
+.lic .l-gros { width: 120px; height: 120px; font-size: 60px; }
+
+/* qui joue ? */
+.l-qui { flex: 1; min-height: 0; display: flex; gap: 48px; align-items: center; justify-content: center; }
+.l-perso { width: min(40vw, 440px); aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: 0 12px 0 #e2c9ee; display: grid; place-items: center; font-size: min(21vw, 230px); padding: 0; }
+.l-perso:active { transform: translateY(6px); box-shadow: 0 6px 0 #e2c9ee; }
+.l-perso .l-licorne { width: 78%; height: 78%; }
+.l-nom { margin-top: 26px; text-align: center; font-size: 44px; font-weight: bold; color: #4b3869; letter-spacing: .06em; }
+.l-nom:empty { display: none; }
+.l-ninja { box-shadow: 0 12px 0 #b9cbe0; }
+.lic .l-parent { width: 56px; height: 56px; font-size: 26px; align-self: flex-end; opacity: .6; }
+
+/* l'arc-en-ciel */
+.l-etoiles { font-size: 38px; display: flex; gap: 8px; align-items: center; background: #ffffffb0; border-radius: 999px; padding: 6px 22px; }
+.l-etoiles span { filter: grayscale(1); opacity: .35; }
+.l-etoiles .on { filter: none; opacity: 1; }
+.l-ciel { flex: 1; min-height: 0; position: relative; display: flex; justify-content: center; align-items: flex-end; }
+.l-arc { width: 100%; height: 100%; }
+.l-ciel .l-heros { position: absolute; bottom: 0; height: 46%; aspect-ratio: 1; }
+.l-licorne { width: 100%; height: 100%; }
+.l-heros .l-licorne { animation: l-saute 2.6s ease-in-out infinite; }
+.l-queue { transform-origin: 80px 200px; animation: l-balance 2s ease-in-out infinite; }
+.l-aile { transform-origin: 160px 190px; animation: l-balance 1.2s ease-in-out infinite; }
+.l-oeil { transform-origin: 230px 96px; animation: l-cligne 4s infinite; }
+@keyframes l-saute { 50% { transform: translateY(-8px); } }
+@keyframes l-balance { 50% { transform: rotate(7deg); } }
+@keyframes l-cligne { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
+.l-jeux { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 16px 0 10px; }
+.lic .l-jeu { height: min(20vh, 170px); border-radius: 34px; font-size: 80px; background: #fff; border: 8px solid var(--t); box-shadow: 0 8px 0 var(--t); padding: 0; }
+.lic .l-jeu:active { transform: translateY(5px); box-shadow: 0 3px 0 var(--t); }
+
+/* commun aux jeux */
+.l-pas { display: flex; gap: 14px; }
+.l-pas span { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 4px solid #dccfe9; }
+.l-pas .ici { border-color: #b197fc; transform: scale(1.25); }
+.l-pas .fait { background: #ffd43b; border-color: #f0b429; }
+.l-zone { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
+.l-dessin { width: 1.1em; height: 1.1em; }
+.l-choix { display: flex; gap: 28px; justify-content: center; }
+.l-carte { width: min(28vw, 300px); aspect-ratio: 1; border-radius: 40px; background: #fff; box-shadow: 0 9px 0 #ddd0ec; font-size: min(17vw, 180px); display: grid; place-items: center; padding: 0; transition: transform .2s, opacity .3s; }
+.l-lettre { font-weight: bold; color: #4b3869; font-family: Verdana, Arial, sans-serif; }
+.l-carte.lu { transform: scale(1.1); background: #fff; box-shadow: 0 0 0 8px #b197fc; }
+.l-carte.non { animation: secoue .5s; }
+.l-carte.efface { opacity: .3; }
+.l-carte.juste { transform: scale(1.08); box-shadow: 0 0 0 10px #51cf66; }
+.l-carte.brille { animation: l-brille .8s infinite; }
+@keyframes l-brille { 50% { transform: scale(1.1); box-shadow: 0 0 0 14px #ffd43b, 0 0 50px #ffd43b; } }
+.l-aide { min-height: 130px; font-size: 110px; display: grid; place-items: center; }
+
+/* syllabes */
+.l-syll { display: flex; align-items: center; justify-content: center; gap: 5vw; }
+.l-image { font-size: min(34vh, 24vw, 260px); }
+.l-nuage { background: none; position: relative; font-size: min(42vh, 32vw, 340px); padding: 0; line-height: 1; }
+.l-nuage.tape { animation: l-tape .25s; }
+@keyframes l-tape { 40% { transform: scale(.9); } }
+.l-nuage.juste { filter: drop-shadow(0 0 18px #ffd43b); }
+.l-gouttes { position: absolute; inset: 20% 0 0; display: flex; gap: 12px; align-items: center; justify-content: center; }
+.l-gouttes i { width: 38px; height: 38px; border-radius: 50%; background: #b197fc; border: 4px solid #fff; transition: transform .15s; }
+.l-gouttes i.lu { background: #ff5d6c; transform: scale(1.5); }
+.lic .l-valider { width: 110px; height: 110px; border-radius: 50%; font-size: 60px; padding: 0; color: #fff; background: #40c057; box-shadow: 0 7px 0 #2b8a3e; flex: none; }
+.lic .l-valider:disabled { opacity: .3; }
+
+/* tracé */
+.l-trace { flex: 1; min-height: 0; aspect-ratio: 5/6; max-width: 100%; background: #fff; border-radius: 40px; box-shadow: 0 9px 0 #ddd0ec; }
+.l-trace.juste { box-shadow: 0 0 0 10px #ffd43b; }
+.l-trace + .l-aide { min-height: 90px; font-size: 74px; }
+.l-svg { width: 100%; height: 100%; touch-action: none; -webkit-user-select: none; user-select: none; }
+.l-chemin { fill: none; stroke: #f0ecf6; stroke-width: 34; stroke-linecap: round; stroke-linejoin: round; }
+.l-chemin.actif { stroke: #ddd3f0; }
+.l-pointille { fill: none; stroke: #fff; stroke-width: 3; stroke-dasharray: 6 8; }
+.l-encre line { stroke-width: 26; stroke-linecap: round; }
+.l-guide { pointer-events: none; }
+.l-guide circle { fill: #fff; stroke: #ff5d6c; stroke-width: 4; }
+.l-guide text { font-size: 22px; }
+.l-fleche { fill: #ff5d6c; }
+.l-guide.appel circle { animation: l-appel .4s 3; }
+@keyframes l-appel { 50% { stroke-width: 14; } }
+
+/* fin de partie */
+.l-fin { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.l-grande-etoile { font-size: min(16vh, 130px); line-height: 1; animation: pop .7s; }
+.l-fin .l-heros { height: min(36vh, 320px); aspect-ratio: 1; }
+.l-suite { display: flex; gap: 40px; }
+
+@media (orientation: portrait) {
+  .l-qui { flex-direction: column; }
+  .l-perso { width: min(60vw, 38vh); }
+  .l-jeux { grid-template-columns: repeat(2, 1fr); }
+  .lic .l-jeu { height: 14vh; }
+  .l-trace { flex: none; width: min(100%, 60vh); }
+}

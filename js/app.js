@@ -30,19 +30,23 @@ import { consignes } from "./ecrans/consignes.js";
 import { quizEcrit } from "./ecrans/quiz-ecrit.js";
 import placement from "./ecrans/placement.js";
 import { BANQUES } from "./banques/index.js";
+import { qui, pays } from "./licorne/ecrans.js";
+import { syllabes, premierSon, chasse, trace } from "./licorne/jeux.js";
 
 const ECRANS = {
   accueil, envies, articles: articlesDuTheme, questionnaire, lecture, mots, nombres, questions, recompense, parent,
   memoire, reviser: reviserMots, paires, definitions, retiens, ecoute, change, simon,
   maths, calcul, problemes, "lire-nombres": lireNombres, ranger, formes, logique,
   apprendre, infinitifs, partages, alphabet, tables, mesures, dojo, duel, bravo, entrainement, salle, echoppe, magasin: echoppe, ile, parcours: ile, combat, consignes, placement,
+  // [v44] « Qui joue ? » et le pays de la licorne (5 ans)
+  qui, licorne: pays, "lic-syllabes": syllabes, "lic-son": premierSon, "lic-lettres": chasse, "lic-trace": trace,
   // v28+ : un jeu par banque de questions écrites (même identifiant)
   ...Object.fromEntries(Object.keys(BANQUES).map(cle => [cle, quizEcrit(cle)]))
 };
 // écrans qui demandent une lecture en cours
 const AVEC_SESSION = ["lecture", "mots", "nombres", "questions", "recompense"];
 
-let nettoyer = null;
+let nettoyer = null, precedente = "";
 
 // [v35] les minuteries posées par un écran sont annulées quand on le quitte :
 // plus de jeu, de voix ou de fin de partie qui continue après être parti
@@ -82,6 +86,7 @@ function afficher() {
   if (nettoyer) { nettoyer(); nettoyer = null; }
   const ecran = document.createElement("section");
   ecran.className = "ecran ecran-" + route;
+  ecran.dataset.avant = precedente; precedente = route; // [v44] pour les boutons « Retour »
   $("#app").replaceChildren(ecran);
   scrollTo(0, 0);
   nettoyer = ECRANS[route](ecran) || null;
@@ -100,6 +105,7 @@ async function demarrer() {
   await chargerArticlesLivres();
   await chargerEnregistrements(tousLesArticles().map(a => a.id));
   brancherPanneauAa();
+  if (!location.hash) history.replaceState(null, "", "#qui"); // [v44] l'app s'ouvre sur « Qui joue ? »
   window.addEventListener("hashchange", afficher);
   // bouton 🏠 des écrans de lecture : l'article en cours est gardé (« Continue ta lecture »)
   document.addEventListener("click", e => { if (e.target.closest("[data-accueil]")) aller("accueil"); });

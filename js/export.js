@@ -22,7 +22,7 @@ export async function exporter() {
 export async function importerSauvegarde(texte) {
   const s = JSON.parse(texte);
   if (s.app !== "lecture" || !s.donnees) throw new Error("ce fichier n'est pas une sauvegarde de l'app");
-  if (!confirm(`Remplacer toutes les données de cet iPad par la sauvegarde du ${new Date(s.exporte_le).toLocaleDateString("fr-FR")} ?`)) return false;
+  if (!confirm(`Remplacer toutes les données de cet iPad par la sauvegarde du ${new Date(s.exporte_le).toLocaleDateString("fr-FR")} ?\n\n${"licorne" in s.donnees ? "Attention : cela remplace les progrès des DEUX enfants (dojo et licorne)." : "Cette sauvegarde ne contient pas la licorne : ses progrès actuels sont gardés."}`)) return false;
   await remplacerTout(s.donnees);
   return true;
 }

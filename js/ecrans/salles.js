@@ -1,7 +1,6 @@
 // La salle d'entraînement (16 salles) et une salle (ses jeux). Ici la voix reste disponible.
 import { SALLES, NIVEAU_MAX_DOMAINE, ASSISTANT_IA, ETOILES_PAR_NIVEAU, REGLES_NIVEAU } from "../config.js";
 import { etat, estDebloque, niveauDe, jeu } from "../jeux.js";
-import { objectif } from "../dojo.js";
 import { salleCourante, choisirSalle, niveauSalle, estOuverte, salle as domaine } from "../salles.js";
 import { aller } from "../session.js";
 import { dire, direSuite } from "../voix.js";
@@ -79,7 +78,7 @@ export function salle(ecran) {
       ${s.assistant ? carteAssistant() : ""}
       ${s.duel ? `<button class="activite" data-route="dojo">
         <span class="emo">⚔️</span><span class="nom">Le duel des tables</span>
-        <span class="desc">Contre ${esc(objectif().adversaire[0])}</span><span class="badge">Ceintures</span></button>` : ""}
+        <span class="desc">Tables de 2 à 9, 3 niveaux</span><span class="badge">Ceintures</span></button>` : ""}
     </div>`;
   $("#dire-titre", ecran).onclick = ev => direSuite([{ texte: s.nom }, { texte: PHRASES.salleTitre }], { bouton: ev.currentTarget });
   $("#retour", ecran).onclick = () => aller("accueil");

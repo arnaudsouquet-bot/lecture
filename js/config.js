@@ -507,7 +507,14 @@ export const PROBLEMES_MESURE = [
 
 // Le Dojo [Arnaud 2026-11-22] : duels au sabre des tables de multiplication, ceintures.
 // HYPOTHÈSE : points de vie de l'adversaire, combo, part de révision. Décidé : maîtrisé après 3 réussites sur des jours différents.
-export const DOJO = { pvAdversaire: 8, combo: 3, reussitesPourMaitriser: 3, partRevision: 0.2 };
+export const DOJO = { pvAdversaire: 8, combo: 3, reussitesPourMaitriser: 3 };
+// [Arnaud 2026-12-23] « il faut toutes les tables et les niveaux aussi » : toutes les tables sont ouvertes, chacune à 3 niveaux.
+// HYPOTHÈSE : le contenu des 3 niveaux ; un niveau est réussi avec 75 % de bonnes réponses (REGLES_NIVEAU.monte)
+export const NIVEAUX_DUEL = [
+  { nom: "Je choisis", exemple: "4 réponses" },
+  { nom: "Je calcule", exemple: "7 × 8 = ?" },
+  { nom: "Je cherche", exemple: "7 × ? = 56" }
+];
 // HYPOTHÈSE : ordre des tables et adversaires ; nom : [dit à voix haute, couleur], adversaire : [nom, emoji]
 export const CEINTURES = [
   { nom: ["la ceinture blanche", "#fbfbf7"], tables: [2], adversaire: ["le mannequin de bois", "🪵"] },

@@ -11,7 +11,6 @@ import { etatIle } from "../ile.js";
 import { MAITRES_ILE, ECHOPPE } from "../config.js";
 import { dire } from "../voix.js";
 import { PHRASES } from "../phrases.js";
-import { objectif } from "../dojo.js";
 import { session, aller, nommer } from "../session.js";
 import { $, esc, euros, compter, dateLongue, pluriel } from "../outils.js";
 
@@ -29,6 +28,7 @@ export default function accueil(ecran) {
     <div class="entete">
       <h1><span class="anim-balance" style="display:inline-block">🥷</span> Le Dojo</h1>
       <div class="droite">
+        <button class="puce" id="qui-joue" aria-label="Changer de joueur">👥</button>
         <span class="puce">${esc(nommer("Bonjour"))} !</span>
         ${jours ? `<span class="puce">🔥 ${pluriel(jours, "jour")} de suite</span>` : ""}
         <span class="puce">❤️ ${vies} / ${ECHOPPE.viesMax}</span>
@@ -67,7 +67,7 @@ export default function accueil(ecran) {
       ${etat().placement ? "" : `<button class="raccourci sombre" id="r-placement">🎯 Le test de placement</button>`}
       <button class="raccourci" id="r-lecture">📚 ${etatLecture}</button>
       ${aRevoir ? `<button class="raccourci" id="r-mots">🔁 ${pluriel(aRevoir, "mot")} à revoir</button>` : ""}
-      <button class="raccourci" id="r-duel">⚔️ Duel contre ${esc(objectif().adversaire[0])}</button>
+      <button class="raccourci" id="r-duel">⚔️ Duel des tables</button>
     </div>
     <button class="engrenage" id="engrenage" aria-label="Espace parent (3 appuis rapides)">⚙️</button>`;
 
@@ -76,6 +76,7 @@ export default function accueil(ecran) {
   $("#r-lecture", ecran).onclick = () => { choisirSalle("lecture"); aller("envies"); };
   if (aRevoir) $("#r-mots", ecran).onclick = () => { choisirSalle("memoire"); aller("reviser"); };
   $("#r-duel", ecran).onclick = () => aller("dojo");
+  $("#qui-joue", ecran).onclick = () => aller("qui");
   $("#r-echoppe", ecran).onclick = () => ouvrirMagasin("accessoires"); // « ◀ Retour » revient ici
   $("#assistant-ia", ecran).onclick = () => aller("parent"); // le cadenas mène à l'espace parent (protégé)
   if ($("#r-placement", ecran)) $("#r-placement", ecran).onclick = () => aller("placement");
