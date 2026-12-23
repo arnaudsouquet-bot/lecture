@@ -2,8 +2,9 @@
 import { PLAFOND_EUROS, EUROS_PAR_POINT, POINTS_PREMIER_ESSAI, POINTS_DEUXIEME_ESSAI, BONUS_FIN_LECTURE_COURTE, THEMES, BADGES, NIVEAUX_CALCUL, JEUX, EUROS_PAR_NIVEAU } from "../config.js";
 import { etat as etatJeux, niveauDe, niveauMin, changerNiveau, estDebloque, toutDebloquer } from "../jeux.js";
 import { lire, ecrire, erreurs, effacerErreurs } from "../store.js";
-import { SALLES, MAITRES_ILE, ECHOPPE, REGLES_NIVEAU } from "../config.js";
+import { SALLES, ECHOPPE, REGLES_NIVEAU } from "../config.js";
 import { niveauSalle } from "../salles.js";
+import { etatIle, totalBattus, TOTAL_BOSS } from "../ile.js";
 import { plusJours, jour as aujourdhui } from "../outils.js";
 import { tousLesArticles, estValide, valider, verifier, nombreDeMots, dejaLu, texteBrut } from "../articles.js";
 import { cagnotte, cagnotteSemaine, bonusSemaine, marquerPaye, motsAppris, lectureSemaine, gainsNiveauxSemaine } from "../progres.js";
@@ -276,7 +277,7 @@ function carteDojo() {
   const comptes = {};
   for (const r of lire("rates", []).filter(r => r.jour >= depuis)) comptes[r.enonce] = (comptes[r.enonce] || 0) + 1;
   const ratees = Object.entries(comptes).sort((a, b) => b[1] - a[1]).slice(0, 8);
-  const ile = lire("ile", {}), ech = lire("echoppe", {}), errs = erreurs().slice(-10).reverse();
+  const ech = lire("echoppe", {}), errs = erreurs().slice(-10).reverse();
   return `<div class="carte">
     <h2>🥷 Le Dojo et l'île</h2>
     <p class="petit-gris" style="margin-top:0">Réussite moyenne des séries des 7 derniers jours. Le niveau de chaque jeu se règle plus bas.</p>
@@ -284,7 +285,7 @@ function carteDojo() {
     <h3>Questions les plus ratées (7 jours)</h3>
     ${ratees.map(([e, n]) => `<div class="ligne"><span>${esc(e)}</span><b>${n}×</b></div>`).join("") || `<p class="petit-gris">Aucune question ratée cette semaine.</p>`}
     <h3>L'île des maîtres</h3>
-    <div class="ligne"><span>Maîtres battus</span><b>${(ile.battus || []).length} / ${MAITRES_ILE.length}</b></div>
+    <div class="ligne"><span>Boss battus</span><b>${totalBattus(etatIle())} / ${TOTAL_BOSS}</b></div>
     <div class="ligne"><span>Accessoires</span><span>${(ech.accessoires || []).map(c => ECHOPPE.accessoires.find(a => a.cle === c)?.emoji || "").join(" ") || "aucun"}</span></div>
     <h3>Journal des erreurs de l'app</h3>
     ${errs.map(x => `<div class="ligne"><span class="petit-gris">${esc(x.quand.slice(0, 16).replace("T", " "))} · ${esc(x.ecran || "")}</span><span>${esc(x.texte)}</span></div>`).join("") || `<p class="petit-gris">Aucune erreur notée.</p>`}

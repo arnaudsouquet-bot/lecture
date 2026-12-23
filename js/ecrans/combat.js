@@ -1,19 +1,20 @@
-// [v40-v41] Le combat contre un maître de l'île (maquette Combat).
-// Bonne réponse : ton ninja frappe. Erreur : le maître contre-attaque et tu perds une vie, sauf si tu pares.
-// Chaque bonne réponse d'affilée remplit l'énergie (combo) ; l'énergie lance des coups spéciaux.
-// De temps en temps, le maître prépare son coup spécial : s'il touche, il coûte 2 vies (HYPOTHÈSE), une bonne réponse l'esquive.
+// [v40-v41] Le combat contre un boss de l'île (maquette Combat). [v45] boss de plus en plus forts et combat animé.
+// Bonne réponse : ton ninja frappe. Erreur : le boss contre-attaque et tu perds une vie, sauf si tu pares.
+// Chaque bonne réponse d'affilée remplit l'énergie (combo) ; l'énergie lance des coups spéciaux ou un coup puissant.
+// De temps en temps, le boss annonce un coup spécial (COMBAT.effets) : une bonne réponse l'esquive toujours.
 // [Arnaud 2026-12-15] Les énoncés se lisent SEULS : pas de 🔊 ; seuls de courts cris de combat sont dits.
 import { ILE, ECHOPPE, COMBAT } from "../config.js";
 import { terminer, etatEchoppe, equipes, noterRatee } from "../jeux.js";
 import { perdreVie, utiliserPouvoir } from "../parcours.js";
-import { maitreIle, maitreIleBattu, region, etatIle } from "../ile.js";
+import { bossActuel, maitreIleBattu, region } from "../ile.js";
 import { questionDe } from "../parcours-questions.js";
 import { enonceHTML, brancherSyllabes } from "../ecrit.js";
 import { colonnes } from "./quiz-ecrit.js";
 import { aller } from "../session.js";
 import { dire } from "../voix.js";
+import { son, sonsActifs, basculerSons } from "../sons.js";
 import { PHRASES } from "../phrases.js";
-import { $, $$, esc, euros, confettis, melangerChoix, questionNeuve } from "../outils.js";
+import { $, $$, esc, euros, confettis, hasard, melangerChoix, questionNeuve } from "../outils.js";
 
 let maitreChoisi = null;
 // « Le Golem » → « le Golem » au milieu d'une phrase
@@ -21,32 +22,43 @@ const milieu = nom => nom.replace(/^(Le|La|Les|L')/, a => a.toLowerCase());
 const Maj = t => t[0].toUpperCase() + t.slice(1);
 export const choisirMaitre = id => { maitreChoisi = id; };
 const coeurs = n => Array.from({ length: ECHOPPE.viesMax }, (_, k) => (k < n ? "❤️" : "🤍")).join("");
+const IMPACT = 260; // ms entre le départ de l'attaque et le choc
 
 export function combat(ecran) {
-  const m = maitreChoisi && maitreIle(maitreChoisi);
+  const m = maitreChoisi && bossActuel(maitreChoisi);
   if (!m || etatEchoppe().vies <= 0) { aller("ile"); return; }
-  const dejaBattu = etatIle().battus.includes(m.id); // [v42] on peut le redéfier, sans argent
-  const r = region(m.region), niveau = Math.min(10, m.niveau), coupsMax = m.niveau + ILE.coupsEnPlus;
+  const dejaBattu = m.conquis; // case conquise : on redéfie le 3e boss, sans argent
+  const r = region(m.region), niveau = Math.min(10, m.niveau), coupsMax = m.coups;
   const eq = equipes(), nomsEq = eq.map(c => ECHOPPE.accessoires.find(a => a.cle === c)).filter(Boolean);
   let coups = coupsMax, combo = 0, energie = 0, etoiles = 0, nbQ = 0, pouvoirsUtilises = 0;
   let parades = eq.includes("casque") ? 1 : 0, sabreFeu = false, premierCoup = eq.includes("sabre-argent"), armure = eq.includes("armure");
-  let special = "attente", tourSpecial = COMBAT.specialTous; // "attente" → "prepare" (annoncé) → frappe à la réponse suivante
+  let special = "attente", tourSpecial = COMBAT.specialTous, nbSpeciaux = 0; // "attente" → "prepare" (annoncé) → frappe à la réponse suivante
+  let puissant = false;       // la question en cours est un coup puissant
+  let bouclierBoss = false;   // le prochain coup est bloqué
+  let brouillard = false;     // pas de pouvoir ni de coup spécial pendant cette question
+  let colere = false;         // 3e boss, à la moitié de sa vie
   let q = null, repondu = false;
   const dejaVus = new Set();
+  const coupBoss = () => m.specials[nbSpeciaux % m.specials.length];
+  const effetBoss = () => COMBAT.effets[coupBoss().effet];
 
   ecran.innerHTML = `
     <div class="entete">
       <h1>⚔️ ${esc(m.nom)}</h1>
-      <div class="droite"><span class="puce">${esc(r.nom)} · niveau ${m.niveau}</span><button class="bouton clair petit" id="retour">◀ La carte</button></div>
+      <div class="droite"><button class="bouton clair petit" id="sons" aria-label="Sons du combat">${sonsActifs() ? "🔔" : "🔕"}</button><button class="bouton clair petit" id="retour">◀ La carte</button></div>
     </div>
     <div class="combat-v2">
-      <div class="arene arene-p">
-        <div class="combattant heros"><div class="emo-combat" id="heros">🥷</div><div class="portes-combat">${nomsEq.map(a => a.emoji).join("")}</div><div class="nom-combat">Toi</div>
-          <div class="petit-gris">${esc(nomsEq.map(a => a.nom).join(" · ")) || "Sans accessoire"}</div>
-          <div class="coeurs-p" id="vies"></div></div>
-        <div class="etats-p" id="etats"></div>
-        <div class="combattant adversaire"><div class="emo-combat" id="adv">${m.emoji}</div><div class="nom-combat">${esc(m.nom)} · niveau ${m.niveau}</div>
-          <div class="pv" id="pv"></div><div class="petit-gris" id="reste"></div></div>
+      <div class="scene-combat" id="scene" style="--c:${r.couleur}">
+        <div class="decor-combat" aria-hidden="true"><span>${r.emoji}</span><span>${r.emoji}</span><span>${r.emoji}</span></div>
+        <div class="cote-combat gauche">
+          <div class="fiche-combat"><b>Toi</b><div class="coeurs-p" id="vies"></div><div class="etats-p" id="etats"></div></div>
+          <div class="corps heros" id="heros"><div class="silhouette">🥷</div><div class="portes-combat">${nomsEq.map(a => a.emoji).join("")}</div><div class="ombre-combat"></div></div>
+        </div>
+        <div class="cote-combat droite-c">
+          <div class="fiche-combat"><b>Niveau ${m.niveau} · boss ${m.rang} sur ${ILE.rangs}</b><div class="barre-vie" id="pv"><div></div></div><div class="petit-gris" id="reste"></div><div class="etats-p" id="etats-boss"></div></div>
+          <div class="corps adversaire rang${m.rang}" id="adv"><div class="silhouette">${m.emoji}</div><div class="ombre-combat"></div></div>
+        </div>
+        <div class="voile-brume" id="brume"></div>
       </div>
       <div class="annonce-combat" id="annonce"></div>
       <div class="carte enonce-p lisible" id="enonce"></div>
@@ -55,24 +67,50 @@ export function combat(ecran) {
       <div class="retour-p" id="retour-q"></div>
       <div class="barre-combat">
         <div class="carte energie"><div class="leg">Énergie du ninja</div><div class="jauge-energie" id="energie"></div>
-          <div class="petit-gris">Chaque bonne réponse d'affilée la remplit.</div></div>
+          <div class="petit-gris">Une bonne réponse : +1. Une erreur : −${COMBAT.energiePerdue}.</div></div>
         <div class="carte speciaux"><div class="leg">Coups spéciaux</div><div id="speciaux"></div></div>
         <div class="carte sac-combat"><div class="leg">Pouvoirs</div><div id="pouvoirs"></div></div>
       </div>
-      <p class="petit-gris" style="text-align:center">Bonne réponse : ton ninja frappe. Erreur : le maître contre-attaque et tu perds une vie, sauf si tu pares.</p>
     </div>
     <div class="bulle-syl" id="bulle-syl"></div>`;
   $("#retour", ecran).onclick = () => aller("ile");
-  const adv = $("#adv", ecran), heros = $("#heros", ecran), bulle = $("#bulle-syl", ecran);
-  const rejouer = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
+  $("#sons", ecran).onclick = async ev => { const b = ev.currentTarget; await basculerSons(); b.textContent = sonsActifs() ? "🔔" : "🔕"; son("sabre"); };
+  const adv = $("#adv", ecran), heros = $("#heros", ecran), scene = $("#scene", ecran), bulle = $("#bulle-syl", ecran);
+
+  /* ---------- les mouvements ---------- */
+
+  const rejouer = (el, c) => { el.classList.remove("frappe", "recule", "recule-fort", "pare", "soigne", "entre"); void el.offsetWidth; el.classList.add(c); };
+  const flotter = (el, texte, classe) => {
+    const s = document.createElement("span");
+    s.className = `flottant ${classe}`; s.textContent = texte; el.append(s);
+    setTimeout(() => s.remove(), 1100);
+  };
+  // un combattant s'élance ; au moment du choc, l'autre recule, pare ou bloque
+  function attaque(qui, cible, { texte, fort = false, bloque = false }) {
+    rejouer(qui, "frappe"); son("sabre");
+    setTimeout(() => {
+      if (bloque) { rejouer(cible, "pare"); son("pare"); flotter(cible, "🛡️", "bloque"); return; }
+      rejouer(cible, fort ? "recule-fort" : "recule"); son(fort ? "fort" : "choc");
+      flotter(cible, texte, cible === adv ? "degat" : "degat vie");
+      const eclat = document.createElement("span");
+      eclat.className = `eclat${fort ? " fort" : ""}`; cible.append(eclat); setTimeout(() => eclat.remove(), 450);
+      if (fort) { scene.classList.remove("secousse"); void scene.offsetWidth; scene.classList.add("secousse"); }
+    }, IMPACT);
+  }
+  const tomber = el => { setTimeout(() => { el.classList.add("tombe"); son("chute"); }, IMPACT + 350); };
 
   function maj() {
-    $("#pv", ecran).innerHTML = Array.from({ length: coupsMax }, (_, i) => `<span class="${i < coups ? "plein" : ""}"></span>`).join("");
+    const barre = $("#pv > div", ecran), part = coups / coupsMax;
+    barre.style.width = `${part * 100}%`;
+    barre.className = part <= 0.25 ? "bas" : part <= 0.5 ? "moyen" : "";
     $("#reste", ecran).textContent = `Encore ${coups} coup${coups > 1 ? "s" : ""} sur ${coupsMax}`;
     $("#vies", ecran).textContent = coeurs(etatEchoppe().vies);
     $("#etats", ecran).innerHTML = `${combo >= 2 ? `<span>Combo ×${combo}</span>` : ""}${parades ? `<span>🛡️ Parade ×${parades}</span>` : ""}${sabreFeu ? "<span>🔥 sabre de feu</span>" : ""}${premierCoup ? "<span>🗡️ 1er coup double</span>" : ""}`;
+    $("#etats-boss", ecran).innerHTML = `${bouclierBoss ? "<span>🛡️ bouclier levé</span>" : ""}${colere ? "<span>😡 en colère</span>" : ""}`;
+    adv.classList.toggle("colere", colere); adv.classList.toggle("protege", bouclierBoss);
+    $("#brume", ecran).classList.toggle("visible", brouillard);
     $("#energie", ecran).innerHTML = Array.from({ length: COMBAT.energieMax }, (_, i) => `<span class="${i < energie ? "plein" : ""}"></span>`).join("") + `<b>${energie} / ${COMBAT.energieMax}</b>`;
-    $("#speciaux", ecran).innerHTML = COMBAT.speciaux.map(s => `<button class="special" data-special="${s.cle}" ${energie < s.energie || repondu || coups <= 0 ? "disabled" : ""}>${s.emoji} ${esc(s.nom)} · ${s.energie} énergie · −${s.degats}</button>`).join("");
+    $("#speciaux", ecran).innerHTML = COMBAT.speciaux.map(s => `<button class="special" data-special="${s.cle}" ${energie < s.energie || repondu || coups <= 0 || brouillard ? "disabled" : ""}>${s.emoji} ${esc(s.nom)} · ${s.energie} énergies · −${s.degats}</button>`).join("");
     $$("[data-special]", ecran).forEach(b => b.onclick = () => lancerSpecial(b.dataset.special));
     majPouvoirs();
   }
@@ -80,21 +118,21 @@ export function combat(ecran) {
   function majPouvoirs() {
     const sac = etatEchoppe().sac, reste = COMBAT.pouvoirsParCombat - pouvoirsUtilises;
     const utiles = ECHOPPE.pouvoirs.filter(x => (sac[x.cle] || 0) > 0 && (x.cle !== "verite" || (q && q.choix.length >= 3)) && (x.cle !== "hibou" || (q && q.cle)));
-    $("#pouvoirs", ecran).innerHTML = !utiles.length ? `<span class="petit-gris">Sac vide</span>` :
+    $("#pouvoirs", ecran).innerHTML = brouillard ? `<span class="petit-gris">🌫️ Pas de pouvoir dans le brouillard</span>` : !utiles.length ? `<span class="petit-gris">Sac vide</span>` :
       `<span class="petit-gris">encore ${reste}</span>` + utiles.map(x => `<button class="pouvoir-p" data-pouvoir="${x.cle}" ${reste <= 0 || repondu ? "disabled" : ""}>${x.emoji} ${esc(x.nom)} · ${sac[x.cle]}</button>`).join("");
     $$("[data-pouvoir]", ecran).forEach(b => b.onclick = () => activer(b.dataset.pouvoir));
   }
 
   let pouvoirEnCours = false;
   async function activer(cle) {
-    if (repondu || pouvoirsUtilises >= COMBAT.pouvoirsParCombat || pouvoirEnCours) return;
+    if (repondu || brouillard || pouvoirsUtilises >= COMBAT.pouvoirsParCombat || pouvoirEnCours) return;
     if (cle === "verite" && $$("#choix button.cache", ecran).length) return;
     if (cle === "hibou" && $(".hibou", ecran)) return;
     if (cle === "sabre" && sabreFeu) return;
     pouvoirEnCours = true;
     const ok = await utiliserPouvoir(cle);
     pouvoirEnCours = false;
-    if (!ok) return;
+    if (!ok || !adv.isConnected) return;
     pouvoirsUtilises++;
     if (cle === "verite") {
       const faux = $$("#choix button", ecran).filter(b => +b.dataset.k !== q.reponse);
@@ -105,30 +143,46 @@ export function combat(ecran) {
     maj();
   }
 
-  // coup spécial du ninja : l'énergie part, le maître perd tout de suite des coups
+  // le boss perd des coups ; à la moitié de sa vie, le 3e boss se met en colère. Rend « true » s'il vient de s'énerver.
+  function blesser(degats) {
+    coups = Math.max(0, coups - degats);
+    etoiles += degats;
+    if (m.rang < ILE.rangs || colere || coups <= 0 || coups > coupsMax / 2) return false;
+    colere = true;
+    if (special === "attente") tourSpecial = Math.min(tourSpecial, nbQ + 1);
+    return true;
+  }
+  const messageColere = `<div class="message-jeu non">😡 ${esc(m.nom)} se met en colère !</div>`;
+
+  // coup spécial du ninja : l'énergie part, le boss perd tout de suite des coups ; son bouclier est brisé
   function lancerSpecial(cle) {
     const s = COMBAT.speciaux.find(x => x.cle === cle);
-    if (!s || energie < s.energie || repondu || coups <= 0) return;
+    if (!s || energie < s.energie || repondu || coups <= 0 || brouillard) return;
     energie -= s.energie;
-    coups = Math.max(0, coups - s.degats);
-    etoiles += s.degats;
-    rejouer(heros, "attaque"); rejouer(adv, "touche-fort");
+    const brise = bouclierBoss; bouclierBoss = false;
+    const enerve = blesser(s.degats);
+    attaque(heros, adv, { texte: `−${s.degats}`, fort: true });
     dire(PHRASES.coupSpecial);
-    $("#annonce", ecran).innerHTML = `<div class="message-jeu ok">${s.emoji} ${esc(s.nom)} ! −${s.degats}</div>${coups > 0 ? annonceMaitre() : ""}`;
+    $("#annonce", ecran).innerHTML = `<div class="message-jeu ok">${s.emoji} ${esc(s.nom)} ! −${s.degats}${brise ? " Son bouclier est brisé !" : ""}</div>${enerve ? messageColere : ""}${coups > 0 ? annonceBoss() : ""}`;
     maj();
-    if (coups <= 0) { repondu = true; $$("#choix button", ecran).forEach(b => { b.disabled = true; }); gagner(); setTimeout(victoire, 700); }
+    if (coups <= 0) { repondu = true; $$("#choix button", ecran).forEach(b => { b.disabled = true; }); tomber(adv); gagner(); setTimeout(victoire, 1500); }
   }
 
-  const annonceMaitre = () => (special === "prepare" ? `<div class="message-jeu non">${m.emoji} ${esc(m.nom)} prépare ${esc(m.special)}… Réponds juste pour l'esquiver !</div>` : "");
+  const annonceBoss = () => (special === "prepare" ? `<div class="message-jeu non alerte-boss">${effetBoss().emoji} ${esc(m.nom)} prépare ${esc(coupBoss().nom)} : ${effetBoss().texte}. Réponds juste pour l'esquiver !</div>` : "");
+  const finSpecial = () => { special = "attente"; nbSpeciaux++; tourSpecial = nbQ + (colere ? COMBAT.specialColere : COMBAT.specialTous); };
 
-  function question() {
+  function question(avecPuissance = false) {
+    puissant = avecPuissance;
+    if (puissant) energie -= COMBAT.puissant.energie;
+    const niveauQ = puissant ? Math.min(10, niveau + COMBAT.puissant.niveaux) : niveau;
     // pas deux fois la même question dans un combat
-    q = questionNeuve(() => melangerChoix(questionDe(r.specs[nbQ % r.specs.length], niveau)), dejaVus); nbQ++;
+    q = questionNeuve(() => melangerChoix(questionDe(r.specs[nbQ % r.specs.length], niveauQ)), dejaVus); nbQ++;
     repondu = !!q.montrer; // [v43] pendant « Regarde bien… », ni pouvoir ni coup spécial
     bulle.classList.remove("visible");
-    // le maître prépare son coup spécial : il frappera à la réponse suivante si elle est fausse
-    if (special === "attente" && nbQ >= tourSpecial) { special = "prepare"; }
-    $("#annonce", ecran).innerHTML = annonceMaitre();
+    // le boss prépare son coup spécial : il frappera à la réponse suivante si elle est fausse
+    if (special === "attente" && nbQ >= tourSpecial) { special = "prepare"; son("prepare"); }
+    adv.classList.toggle("prepare", special === "prepare");
+    $("#annonce", ecran).innerHTML = annonceBoss() + (puissant ? `<div class="message-jeu puissant">💥 Coup puissant : −${COMBAT.puissant.degats} si tu réponds juste</div>` : "");
     $("#figure", ecran).innerHTML = q.figure || "";
     $("#retour-q", ecran).innerHTML = "";
     $("#choix", ecran).style.gridTemplateColumns = `repeat(${colonnes(q.choix)}, 1fr)`;
@@ -142,84 +196,115 @@ export function combat(ecran) {
     if (q.montrer) { $("#enonce", ecran).innerHTML = `<div class="petit">Regarde bien…</div>${q.montrer}`; $("#choix", ecran).innerHTML = ""; setTimeout(montrerChoix, q.duree); }
     else montrerChoix();
     maj();
+    window.scrollTo({ top: 0, behavior: "smooth" }); // les combattants restent visibles à chaque nouveau coup
   }
 
   async function repondre(k, bouton) {
     if (repondu) return;
     repondu = true;
     $$("#choix button", ecran).forEach(b => { b.disabled = true; });
-    const zone = $("#retour-q", ecran);
+    const zone = $("#retour-q", ecran), prepare = special === "prepare";
+    brouillard = false; // il se lève après une réponse
+    adv.classList.remove("prepare");
     let texte;
     if (k === q.reponse) {
       bouton.classList.add("juste");
       combo++; energie = Math.min(COMBAT.energieMax, energie + 1);
-      let degats = 1;
-      if (premierCoup) { degats = 2; premierCoup = false; }
-      if (sabreFeu) { degats += 1; sabreFeu = false; }
+      let degats = puissant ? COMBAT.puissant.degats : 1;
       if (combo >= COMBAT.comboBonus && combo % COMBAT.comboBonus === 0) degats += 1; // combo ×3, ×6… : un coup de plus
-      coups = Math.max(0, coups - degats);
-      etoiles += degats;
-      rejouer(heros, "attaque"); rejouer(adv, degats > 1 ? "touche-fort" : "touche");
-      if (degats > 1) dire(PHRASES.coupSpecial);
-      texte = `<div class="message-jeu ok">${degats > 1 ? `Coup puissant ! −${degats} ⚔️` : "Coup réussi ! ⚔️"}${special === "prepare" ? " Tu esquives le coup spécial !" : ""}</div>`;
-      if (special === "prepare") { special = "attente"; tourSpecial = nbQ + COMBAT.specialTous; }
+      const esquive = prepare ? " Tu esquives son coup spécial !" : "";
+      if (prepare) finSpecial();
+      if (bouclierBoss) {
+        // le bouclier bloque ce coup ; le sabre de feu et le 1er coup double sont gardés pour la suite
+        bouclierBoss = false;
+        attaque(heros, adv, { bloque: true });
+        texte = `<div class="message-jeu ok">Juste ! Son bouclier bloque ton coup, mais il se brise. 🛡️${esquive}</div>`;
+      } else {
+        if (premierCoup) { degats += 1; premierCoup = false; }
+        if (sabreFeu) { degats += 1; sabreFeu = false; }
+        const enerve = blesser(degats);
+        attaque(heros, adv, { texte: `−${degats}`, fort: degats > 1 });
+        if (degats > 1) dire(PHRASES.coupSpecial);
+        texte = `<div class="message-jeu ok">${degats > 1 ? `Quel coup ! −${degats} ⚔️` : "Coup réussi ! ⚔️"}${esquive}</div>${enerve ? messageColere : ""}`;
+      }
     } else {
       bouton.classList.add("faux");
       $(`#choix [data-k="${q.reponse}"]`, ecran).classList.add("juste");
       noterRatee("ile-" + m.region, q.enonce);
       combo = 0; energie = Math.max(0, energie - COMBAT.energiePerdue);
-      const fort = special === "prepare", perte = fort ? COMBAT.viesSpecial : 1;
-      if (fort) { special = "attente"; tourSpecial = nbQ + COMBAT.specialTous; }
-      rejouer(adv, "attaque"); rejouer(heros, "touche");
+      const coup = prepare ? coupBoss() : null, effet = coup && coup.effet;
+      if (prepare) finSpecial();
       let msg;
-      if (parades) { parades--; msg = "Tu pares la contre-attaque ! 🛡️"; dire(PHRASES.pare); }
-      else if (armure) { armure = false; msg = "Ton armure de bambou te protège ! 🎋"; dire(PHRASES.pare); }
+      if (parades) { parades--; msg = "Tu pares la contre-attaque ! 🛡️"; dire(PHRASES.pare); attaque(adv, heros, { bloque: true }); }
+      else if (armure) { armure = false; msg = "Ton armure de bambou te protège ! 🎋"; dire(PHRASES.pare); attaque(adv, heros, { bloque: true }); }
       else {
+        const perte = effet === "puissant" ? COMBAT.viesSpecial : 1;
         for (let i = 0; i < perte; i++) await perdreVie();
-        msg = fort ? `${esc(Maj(m.special))} ! ${perte} vies en moins.` : "Le maître contre-attaque : une vie en moins.";
+        if (!adv.isConnected) return;
+        attaque(adv, heros, { texte: `−${perte} ❤️`, fort: !!effet });
+        const suite = { puissant: `${perte} vies en moins.`, bouclier: "Une vie en moins, et il lève son bouclier.", soin: "Une vie en moins, et il se soigne.",
+          vol: "Une vie en moins, et ton énergie est volée.", brouillard: "Une vie en moins, et le brouillard tombe." }[effet];
+        if (effet === "bouclier") bouclierBoss = true;
+        if (effet === "vol") energie = 0;
+        if (effet === "brouillard") brouillard = true;
+        if (effet === "soin") {
+          const avant = coups; coups = Math.min(coupsMax, coups + COMBAT.soin);
+          if (coups > avant) setTimeout(() => { rejouer(adv, "soigne"); son("soin"); flotter(adv, `+${coups - avant}`, "soin"); }, IMPACT + 500);
+        }
+        msg = effet ? `${esc(Maj(coup.nom))} ! ${suite}` : "Le boss contre-attaque : une vie en moins.";
       }
       texte = `<div class="message-jeu non">${msg}</div><div class="explication-p lisible">${esc(q.explication || "")}</div>`;
     }
     zone.innerHTML = texte;
     maj();
-    if (coups <= 0) gagner();
+    if (coups <= 0) { tomber(adv); gagner(); }
     const fin = coups <= 0 ? "victoire" : etatEchoppe().vies <= 0 ? "defaite" : null;
-    zone.insertAdjacentHTML("beforeend", `<div style="text-align:center;margin-top:12px"><button class="bouton" id="suite">${fin ? "Continuer ▶" : "Coup suivant ▶"}</button></div>`);
+    if (fin === "defaite") tomber(heros);
+    const peutPuissant = !fin && energie >= COMBAT.puissant.energie;
+    zone.insertAdjacentHTML("beforeend", `<div class="suite-combat">
+      <button class="bouton" id="suite">${fin ? "Continuer ▶" : peutPuissant ? "⚡ Coup rapide ▶" : "Coup suivant ▶"}</button>
+      ${peutPuissant ? `<button class="bouton rouge" id="suite-fort">💥 Coup puissant<small>−${COMBAT.puissant.energie} énergies, question plus dure</small></button>` : ""}</div>`);
     let suite = false;
-    $("#suite", ecran).onclick = () => { if (suite) return; suite = true; return fin === "victoire" ? victoire() : fin ? defaite() : question(); };
+    const continuer = fort => { if (suite) return; suite = true; return fin === "victoire" ? victoire() : fin ? defaite() : question(fort); };
+    $("#suite", ecran).onclick = () => continuer(false);
+    if (peutPuissant) $("#suite-fort", ecran).onclick = () => continuer(true);
+    $("#suite", ecran).scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
+
+  /* ---------- la fin ---------- */
 
   // [v43] la victoire est enregistrée dès le dernier coup : partir avant « Continuer » ne la fait plus perdre
   let recompense = null;
   function gagner() {
-    if (!recompense) recompense = (async () => { const res = await maitreIleBattu(m.id); await terminer(etoiles + gain, "ile"); return res; })();
+    if (!recompense) recompense = (async () => { const res = await maitreIleBattu(m.id, m.rang); await terminer(etoiles + gain, "ile"); return res; })();
     return recompense;
   }
-  const gain = dejaBattu ? Math.round(ILE.etoilesMaitre(m.niveau) / 4) : ILE.etoilesMaitre(m.niveau); // HYPOTHÈSE : un quart pour un maître déjà battu
+  const gain = dejaBattu ? Math.round(ILE.etoilesMaitre(m.niveau, m.rang) / 4) : ILE.etoilesMaitre(m.niveau, m.rang); // HYPOTHÈSE : un quart pour un boss déjà battu
   let montree = false;
   async function victoire() {
     if (montree) return; montree = true;
-    adv.classList.add("fumee");
     const res = await gagner();
-    if (!ecran.isConnected) return;
+    if (!adv.isConnected) return;
     dire(PHRASES.maitreBattu);
-    setTimeout(() => {
-      ecran.innerHTML = `
-        <div class="bravo">
-          <h1>Tu as battu ${esc(milieu(m.nom))} ! ${m.emoji}</h1>
-          <div class="gros">⭐ +${etoiles + gain} étoiles</div>
-          ${res.deja ? "" : `<div class="carte annonce"><span class="bandeau-gagne" style="background:${res.bandeau[1]}"></span><div><b>Tu gagnes ${esc(res.bandeau[0])} !</b></div></div>
-          <div class="carte annonce gain-niveau"><span class="emo">🐷</span><div><b>${res.euros > 0 ? `+${euros(res.euros)} dans ta cagnotte !` : "Ta cagnotte est pleine cette semaine"}</b></div></div>
-          <div class="carte annonce"><span class="emo">📖</span><div><b>Un nouveau chapitre de « La Voie du Ninja » t'attend peut-être dans Lecture !</b></div></div>`}
-          <button class="bouton vert" id="carte">🏝️ Retour à l'île</button>
-        </div>`;
-      confettis(ecran, 150);
-      $("#carte", ecran).onclick = () => aller("ile");
-    }, 900);
+    const s = res.suivant;
+    ecran.innerHTML = `
+      <div class="bravo">
+        <h1>Tu as battu ${esc(milieu(m.nom))} ! ${m.emoji}</h1>
+        <div class="gros">⭐ +${etoiles + gain} étoiles</div>
+        ${res.deja ? "" : `${res.bandeau ? `<div class="carte annonce"><span class="bandeau-gagne" style="background:${res.bandeau[1]}"></span><div><b>Tu gagnes ${esc(res.bandeau[0])} !</b></div></div>` : ""}
+        <div class="carte annonce gain-niveau"><span class="emo">🐷</span><div><b>${res.euros > 0 ? `+${euros(res.euros)} dans ta cagnotte !` : "Ta cagnotte est pleine cette semaine"}</b></div></div>
+        ${m.rang === 1 ? `<div class="carte annonce"><span class="emo">📖</span><div><b>Un nouveau chapitre de « La Voie du Ninja » t'attend peut-être dans Lecture !</b></div></div>` : ""}
+        ${s ? `<div class="carte annonce nouveau-boss"><span class="emo">${s.emoji}</span><div><b>Un boss plus fort prend sa place !</b><br>${esc(s.nom)}, niveau ${s.niveau}, ${s.coups} coups.</div></div>`
+          : `<div class="carte annonce"><span class="emo">🚩</span><div><b>Case conquise ! Tu as battu ses ${ILE.rangs} boss.</b></div></div>`}`}
+        <button class="bouton vert" id="carte">🏝️ Retour à l'île</button>
+      </div>`;
+    confettis(ecran, 150);
+    $("#carte", ecran).onclick = () => aller("ile");
   }
 
   async function defaite() {
     if (etoiles) await terminer(etoiles, "ile");
+    if (!adv.isConnected) return;
     ecran.innerHTML = `
       <div class="bravo">
         <h1>Plus de vies ! 💔</h1>
@@ -236,5 +321,8 @@ export function combat(ecran) {
 
   brancherSyllabes($("#enonce", ecran), bulle);
   dire(PHRASES.enGarde);
+  adv.classList.add("entre");
+  // décor : trois dessins de la région, à des places différentes à chaque combat
+  $$(".decor-combat span", ecran).forEach((s, i) => { s.style.left = `${8 + i * 34 + hasard(-5, 5)}%`; s.style.fontSize = `${hasard(50, 90)}px`; });
   question();
 }

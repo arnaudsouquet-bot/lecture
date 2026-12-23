@@ -95,8 +95,10 @@ export const ILE = {
   colonnes: 16, lignes: 10, depart: [7, 4],
   vue: 1,                    // cases découvertes autour du ninja (2 avec la longue-vue)
   coupsEnPlus: 2,            // coups pour battre un maître = son niveau + 2 (maquette : niveau 6, 8 coups)
-  etoilesMaitre: n => 5 * n + 10,                       // maquette : niveau 6 → 40 étoiles
-  eurosMaitre: n => Math.round(5 * n) / 100,            // maquette : niveau 6 → 0,30 €
+  etoilesMaitre: (n, rang = 1) => 5 * n + 10 * rang,           // maquette : niveau 6 → 40 étoiles ; +10 par boss suivant
+  eurosMaitre: (n, rang = 1) => Math.round(5 * (n + rang - 1)) / 100, // maquette : niveau 6 → 0,30 € ; +0,05 € par boss suivant
+  // [v45] HYPOTHÈSE : 3 boss par case ; chacun a 2 niveaux et 3 coups de plus que le précédent
+  rangs: 3, niveauxParRang: 2, niveauMax: 12, coupsParRang: 3, coupsMax: 18,
   // événements du jour, posés au hasard sur des cases libres
   evenements: { coffre: 5, defi: 4, errant: 3, piege: 3 },
   etoilesCoffre: [5, 12], etoilesDefi: 5, etoilesErrant: 3, questionsPiege: 2
@@ -112,40 +114,79 @@ export const REGIONS = [
   { cle: "savoirs", nom: "Jardin des savoirs", emoji: "🌻", zone: [5, 7, 10, 9], couleur: "#f2e3a6", salle: "savoir", specs: ["savoir", "sciences"], bandeau: ["le bandeau jaune", "#e0b020"] },
   { cle: "formes", nom: "Ruines des formes", emoji: "🏛️", zone: [11, 7, 15, 9], couleur: "#e2cfa8", salle: "geometrie", specs: ["mesures", "monnaie"], bandeau: ["le bandeau ocre", "#c08a2c"] }
 ];
-// [id, région, niveau, nom, emoji, coup spécial, x, y]
+// [id, région, niveau, nom, emoji, coup spécial, effet du coup, x, y] ; effets : voir COMBAT.effets
 export const MAITRES_ILE = [
-  ["m1", "calcul", 4, "Le Bouquetin compteur", "🐐", "la charge des chiffres", 1, 1],
-  ["m2", "calcul", 7, "Le Yéti des tables", "🦍", "la tempête de multiplications", 3, 0],
-  ["m3", "calcul", 11, "L'Aigle des sommets", "🦅", "le piqué des fractions", 0, 2],
-  ["m4", "logique", 5, "Le Minotaure des suites", "🐂", "le coup de corne logique", 6, 1],
-  ["m5", "logique", 8, "Le Sphinx aux énigmes", "🦁", "l'énigme foudroyante", 8, 0],
-  ["m6", "logique", 12, "Le Grand Maître du labyrinthe", "🧙", "le mur qui bouge", 10, 2],
-  ["m7", "futur", 4, "Le Robot apprenti", "🤖", "le bug surprise", 12, 1],
-  ["m8", "futur", 7, "Le Drone curieux", "🛸", "la pluie de questions", 14, 0],
-  ["m9", "futur", 10, "L'Intelligence du néon", "👾", "l'éclair numérique", 15, 2],
-  ["m10", "lecture", 3, "Le Hibou bibliothécaire", "🦉", "la tornade de pages", 2, 4],
-  ["m11", "lecture", 6, "Le Loup des mots piégés", "🐺", "le hurlement des homophones", 0, 5],
-  ["m12", "lecture", 10, "Le Vieux Chêne conteur", "🌳", "la pluie de glands", 4, 6],
-  ["m13", "memoire", 3, "Le Poisson rouge du bassin", "🐟", "la vague de l'oubli", 11, 4],
-  ["m14", "memoire", 5, "La Grue qui se souvient", "🦢", "le vol des images", 13, 5],
-  ["m15", "memoire", 8, "L'Éléphant du temple", "🐘", "la trompe du souvenir", 15, 3],
-  ["m16", "ecriture", 5, "La Loutre des accords", "🦦", "le plongeon des accords", 1, 8],
-  ["m17", "ecriture", 9, "Le Crocodile conjugueur", "🐊", "la mâchoire des temps", 3, 9],
-  ["m18", "ecriture", 12, "Le Dragon de la rivière", "🐉", "le torrent d'orthographe", 0, 9],
-  ["m19", "savoirs", 4, "L'Abeille savante", "🐝", "l'essaim de questions", 6, 8],
-  ["m20", "savoirs", 8, "La Tortue centenaire", "🐢", "la carapace du savoir", 8, 9],
-  ["m21", "savoirs", 11, "Le Paon des sciences", "🦚", "l'éventail des planètes", 10, 7],
-  ["m22", "formes", 3, "Le Scarabée doré", "🪲", "la roue de monnaie", 12, 8],
-  ["m23", "formes", 6, "Le Golem d'équerre", "🗿", "l'avalanche de cubes", 14, 7],
-  ["m24", "formes", 9, "La Momie des mesures", "🧟", "les bandelettes de mètres", 15, 9]
-].map(([id, region, niveau, nom, emoji, special, x, y]) => ({ id, region, niveau, nom, emoji, special, x, y }));
+  ["m1", "calcul", 4, "Le Bouquetin compteur", "🐐", "la charge des chiffres", "puissant", 1, 1],
+  ["m2", "calcul", 7, "Le Yéti des tables", "🦍", "la tempête de multiplications", "brouillard", 3, 0],
+  ["m3", "calcul", 11, "L'Aigle des sommets", "🦅", "le piqué des fractions", "puissant", 0, 2],
+  ["m4", "logique", 5, "Le Minotaure des suites", "🐂", "le coup de corne logique", "puissant", 6, 1],
+  ["m5", "logique", 8, "Le Sphinx aux énigmes", "🦁", "l'énigme foudroyante", "vol", 8, 0],
+  ["m6", "logique", 12, "Le Grand Maître du labyrinthe", "🧙", "le mur qui bouge", "bouclier", 10, 2],
+  ["m7", "futur", 4, "Le Robot apprenti", "🤖", "le bug surprise", "vol", 12, 1],
+  ["m8", "futur", 7, "Le Drone curieux", "🛸", "la pluie de questions", "brouillard", 14, 0],
+  ["m9", "futur", 10, "L'Intelligence du néon", "👾", "l'éclair numérique", "puissant", 15, 2],
+  ["m10", "lecture", 3, "Le Hibou bibliothécaire", "🦉", "la tornade de pages", "brouillard", 2, 4],
+  ["m11", "lecture", 6, "Le Loup des mots piégés", "🐺", "le hurlement des homophones", "vol", 0, 5],
+  ["m12", "lecture", 10, "Le Vieux Chêne conteur", "🌳", "la pluie de glands", "puissant", 4, 6],
+  ["m13", "memoire", 3, "Le Poisson rouge du bassin", "🐟", "la vague de l'oubli", "vol", 11, 4],
+  ["m14", "memoire", 5, "La Grue qui se souvient", "🦢", "le vol des images", "vol", 13, 5],
+  ["m15", "memoire", 8, "L'Éléphant du temple", "🐘", "la trompe du souvenir", "puissant", 15, 3],
+  ["m16", "ecriture", 5, "La Loutre des accords", "🦦", "le plongeon des accords", "puissant", 1, 8],
+  ["m17", "ecriture", 9, "Le Crocodile conjugueur", "🐊", "la mâchoire des temps", "puissant", 3, 9],
+  ["m18", "ecriture", 12, "Le Dragon de la rivière", "🐉", "le torrent d'orthographe", "brouillard", 0, 9],
+  ["m19", "savoirs", 4, "L'Abeille savante", "🐝", "l'essaim de questions", "brouillard", 6, 8],
+  ["m20", "savoirs", 8, "La Tortue centenaire", "🐢", "la carapace du savoir", "bouclier", 8, 9],
+  ["m21", "savoirs", 11, "Le Paon des sciences", "🦚", "l'éventail des planètes", "soin", 10, 7],
+  ["m22", "formes", 3, "Le Scarabée doré", "🪲", "la roue de monnaie", "bouclier", 12, 8],
+  ["m23", "formes", 6, "Le Golem d'équerre", "🗿", "l'avalanche de cubes", "puissant", 14, 7],
+  ["m24", "formes", 9, "La Momie des mesures", "🧟", "les bandelettes de mètres", "bouclier", 15, 9]
+].map(([id, region, niveau, nom, emoji, special, effet, x, y]) => ({ id, region, niveau, nom, emoji, special, effet, x, y }));
+
+// [v45, Arnaud 2026-12-23] « un nouveau boss encore plus fort le remplace » : le 2e puis le 3e boss de chaque case.
+// HYPOTHÈSE : noms, dessins et coups spéciaux. [nom, emoji, coup spécial, effet]
+export const BOSS_SUIVANTS = {
+  m1: [["Le Buffle des retenues", "🐃", "le souffle des naseaux", "brouillard"], ["L'Ogre des mille nombres", "👹", "le gourdin géant", "bouclier"]],
+  m2: [["Le Rhinocéros multiplicateur", "🦏", "la corne des produits", "puissant"], ["Le Géant des neiges", "☃️", "le froid qui répare", "soin"]],
+  m3: [["La Chimère des parts", "🐲", "le vol des parts", "vol"], ["Le Phénix des fractions", "🔥", "la renaissance", "soin"]],
+  m4: [["Le Cerf aux mille chemins", "🦌", "les bois emmêlés", "brouillard"], ["Le Labyrinthe vivant", "🌀", "le tourbillon des murs", "vol"]],
+  m5: [["Le Renard aux devinettes", "🦊", "la cape de fumée", "brouillard"], ["Le Pharaon des énigmes", "🤴", "la potion du Nil", "soin"]],
+  m6: [["Le Génie du hasard", "🧞", "le vœu inversé", "vol"], ["Le Roi des échecs", "👑", "l'échec et mat", "puissant"]],
+  m7: [["Le Robot gardien", "🦾", "le poing d'acier", "puissant"], ["Le Satellite géant", "🛰️", "le rayon brouilleur", "brouillard"]],
+  m8: [["Le Visiteur des étoiles", "👽", "le rayon aspirant", "vol"], ["La Fusée noire", "🚀", "le décollage brûlant", "puissant"]],
+  m9: [["Le Cerveau des machines", "🧠", "la mise à jour", "soin"], ["Le Maître des hologrammes", "🎭", "la copie parfaite", "bouclier"]],
+  m10: [["La Chauve-souris des contes", "🦇", "le cri de minuit", "vol"], ["Le Vampire des phrases", "🧛", "la morsure des mots", "soin"]],
+  m11: [["L'Ours des phrases", "🐻", "la patte d'ours", "puissant"], ["Le Troll des mots piégés", "👺", "le masque de bois", "bouclier"]],
+  m12: [["L'Esprit de la forêt", "🧚", "la rosée magique", "soin"], ["Le Champignon géant", "🍄", "le nuage de spores", "brouillard"]],
+  m13: [["Le Poisson-globe", "🐡", "les piquants", "bouclier"], ["Le Requin de l'oubli", "🦈", "la grande mâchoire", "puissant"]],
+  m14: [["Le Flamant aux cent images", "🦩", "les plumes en éventail", "bouclier"], ["Le Perroquet des échos", "🦜", "l'écho qui soigne", "soin"]],
+  m15: [["L'Hippopotame du lac sacré", "🦛", "le bain de boue", "soin"], ["Le Fantôme des souvenirs", "👻", "la brume blanche", "brouillard"]],
+  m16: [["Le Castor des mots", "🦫", "le barrage de bois", "bouclier"], ["La Pieuvre des accords", "🐙", "les huit tentacules", "vol"]],
+  m17: [["Le Tyrannosaure des verbes", "🦖", "le rugissement", "vol"], ["Le Long-Cou du futur", "🦕", "la queue qui balaie", "brouillard"]],
+  m18: [["Le Serpent de mer", "🐍", "l'étreinte du serpent", "vol"], ["Le Roi des tempêtes", "🔱", "la vague géante", "puissant"]],
+  m19: [["Le Scorpion curieux", "🦂", "le dard voleur", "vol"], ["L'Araignée du savoir", "🕷️", "le cocon de soie", "bouclier"]],
+  m20: [["Le Lézard des siècles", "🦎", "la queue qui repousse", "soin"], ["Le Volcan endormi", "🌋", "la pluie de lave", "puissant"]],
+  m21: [["L'Astronaute perdu", "🧑‍🚀", "la poussière de lune", "brouillard"], ["Le Soleil noir", "🌚", "l'éclipse", "vol"]],
+  m22: [["Le Crabe aux pièces", "🦀", "la pince voleuse", "vol"], ["Le Pirate au trésor", "🏴‍☠️", "le coup de canon", "puissant"]],
+  m23: [["L'Homme de brique", "🧱", "le mur de briques", "bouclier"], ["Le Géant de fer", "⚙️", "l'engrenage voleur", "vol"]],
+  m24: [["Le Squelette arpenteur", "💀", "la pluie d'os", "puissant"], ["Le Seigneur du temps", "⏳", "le sablier retourné", "soin"]]
+};
 
 // [v41, maquette Combat] coups, énergie et coups spéciaux. HYPOTHÈSE : tous ces nombres.
 export const COMBAT = {
-  energieMax: 5, energiePerdue: 5,       // une erreur vide l'énergie (« chaque bonne réponse d'affilée la remplit »)
+  energieMax: 5, energiePerdue: 2,       // [v45] une erreur coûte 2 énergies ; seul le vol d'énergie du boss la vide
   comboBonus: 3,                          // toutes les 3 bonnes réponses d'affilée : un coup de plus
   specialTous: 4,                         // le maître prépare son coup spécial toutes les 4 questions
-  viesSpecial: 2,                         // son coup spécial coûte 2 vies s'il touche
+  viesSpecial: 2,                         // son coup « puissant » coûte 2 vies s'il touche
+  specialColere: 2,                       // [v45] 3e boss, à la moitié de sa vie : coup spécial toutes les 2 questions
+  soin: 2,                                // coups regagnés par un boss qui se soigne
+  puissant: { energie: 2, degats: 2, niveaux: 2 }, // coup puissant du ninja : question 2 niveaux au-dessus
+  effets: {
+    puissant: { emoji: "💥", texte: "2 vies en moins" },
+    bouclier: { emoji: "🛡️", texte: "il bloque ton prochain coup" },
+    soin: { emoji: "💚", texte: "il reprend 2 coups" },
+    vol: { emoji: "🧲", texte: "il vole ton énergie" },
+    brouillard: { emoji: "🌫️", texte: "pas de pouvoir au tour suivant" }
+  },
   pouvoirsParCombat: 2,
   speciaux: [
     { cle: "tornade", nom: "Tornade du sabre", emoji: "🌪️", energie: 3, degats: 2 },

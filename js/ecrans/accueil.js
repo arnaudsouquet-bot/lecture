@@ -7,8 +7,8 @@ import { SALLES } from "../config.js";
 import { tuileDomaine, brancherDomaines } from "./salles.js";
 import { ouvrirMagasin } from "./echoppe.js";
 import { choisirSalle } from "../salles.js";
-import { etatIle } from "../ile.js";
-import { MAITRES_ILE, ECHOPPE } from "../config.js";
+import { etatIle, totalBattus, TOTAL_BOSS } from "../ile.js";
+import { ECHOPPE } from "../config.js";
 import { dire } from "../voix.js";
 import { PHRASES } from "../phrases.js";
 import { session, aller, nommer } from "../session.js";
@@ -21,7 +21,7 @@ export default function accueil(ecran) {
   const enCours = s && ETAPES_LECTURE.includes(s.etape);
   const etatLecture = enCours ? "Continue ta lecture" : luAujourdhui() ? "✅ Lu aujourd'hui" : "Ton article t'attend";
   const aRevoir = motsAReviser([], Infinity).length;
-  const battus = etatIle().battus.length, vies = etatEchoppe().vies;
+  const battus = totalBattus(etatIle()), vies = etatEchoppe().vies;
   const badges = badgesGagnes().slice(-3).map(b => b.emoji).join(" ");
 
   ecran.innerHTML = `
@@ -53,7 +53,7 @@ export default function accueil(ecran) {
       <div class="dojo-cote">
         <button class="porte-mini parcours" id="parcours">
           <span class="emo">🏝️</span><span class="nom">L'île des maîtres</span>
-          <span class="gain">Va où tu veux : ${MAITRES_ILE.length} maîtres, du niveau 3 au niveau 12.</span>
+          <span class="gain">Va où tu veux : ${TOTAL_BOSS} boss, de plus en plus forts.</span>
           <span class="etat ${vies ? "" : "ferme"}">${vies ? `❤️ ${vies} / ${ECHOPPE.viesMax} · ${battus} battu${battus > 1 ? "s" : ""}` : "Plus de vies : île fermée"}</span>
         </button>
         <button class="porte-mini" id="r-echoppe">

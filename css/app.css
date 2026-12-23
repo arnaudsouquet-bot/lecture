@@ -789,3 +789,50 @@ button { font-family: inherit; color: inherit; -webkit-user-select: none; user-s
 .portes-combat { font-size: 24px; min-height: 26px; letter-spacing: 2px; }
 /* [v43] une question avec dessin et explication peut dépasser l'écran : la fenêtre défile */
 .voile-ile .boite-evt { max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+/* [v45] boss à la suite et combat animé */
+.rangs-boss { display: flex; align-items: center; gap: 6px; font-size: 17px; font-weight: bold; }
+.rangs-boss i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #c8402a; } .rangs-boss i.ok { background: #3f9a6b; border-color: #3f9a6b; } .rangs-boss i.ici { background: #c8402a; }
+.coups-boss { margin: 0; padding: 0; list-style: none; font-size: 17px; line-height: 1.5; }
+.maitre-ile.rang2 { filter: drop-shadow(0 0 3px #e08a1e); } .maitre-ile.rang3 { filter: drop-shadow(0 0 4px #c8402a); }
+.scene-combat { position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 250px; border: 3px solid #cdbb98; border-radius: 28px; padding: 14px 18px 0;
+  background: linear-gradient(#dcecf5 0 30%, var(--c) 74%, #a98d62 74% 76%, #c9ad80 76%); }
+.decor-combat { position: absolute; inset: 0; pointer-events: none; }
+.decor-combat span { position: absolute; bottom: 24%; opacity: .28; line-height: 1; transform: translateX(-50%); }
+.cote-combat { position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 4px; }
+.fiche-combat { position: relative; z-index: 2; background: rgba(255,253,247,.94); border-radius: 16px; padding: 6px 14px; width: 100%; max-width: 380px; font-size: 19px; }
+.gauche .fiche-combat { align-self: flex-start; } .droite-c .fiche-combat { align-self: flex-end; }
+.fiche-combat .etats-p { flex-direction: row; flex-wrap: wrap; font-size: 16px; gap: 10px; }
+.barre-vie { height: 18px; border-radius: 9px; background: #e5d9c3; overflow: hidden; margin: 4px 0; border: 2px solid #8a7a5c; }
+.barre-vie div { height: 100%; background: #3f9a6b; transition: width .5s .25s; } .barre-vie div.moyen { background: #e08a1e; } .barre-vie div.bas { background: #c8402a; }
+.corps { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; padding-bottom: 14px; }
+.silhouette { font-size: 104px; line-height: 1; animation: souffle-c 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.corps.heros .portes-combat { position: absolute; bottom: 14px; left: 78%; white-space: nowrap; }
+.corps.rang2 .silhouette { font-size: 118px; filter: drop-shadow(0 0 8px #e08a1e); } .corps.rang3 .silhouette { font-size: 132px; filter: drop-shadow(0 0 10px #c8402a); }
+.ombre-combat { width: 96px; height: 12px; border-radius: 50%; background: rgba(40,30,20,.28); margin-top: -6px; }
+@keyframes souffle-c { 50% { transform: scale(1.03, .97); } }
+.corps.prepare .silhouette { animation: prepare-c .5s ease-in-out infinite; } @keyframes prepare-c { 50% { transform: scale(1.1); } }
+.corps.colere::before { content: ""; position: absolute; inset: -6px -20px 10px; border-radius: 50%; background: radial-gradient(rgba(230,60,30,.45), transparent 70%); }
+.corps.protege::after { content: ""; position: absolute; inset: -4px -18px 12px; border-radius: 50%; border: 5px solid #4d8fd0; background: rgba(120,180,240,.25); }
+.corps.heros.frappe { animation: elan-h .7s ease-in-out; z-index: 3; } .corps.adversaire.frappe { animation: elan-a .7s ease-in-out; z-index: 3; }
+@keyframes elan-h { 15% { transform: translateX(-24px) rotate(-6deg); } 38%, 52% { transform: translateX(min(300px, 30vw)) rotate(12deg); } 100% { transform: none; } }
+@keyframes elan-a { 15% { transform: translateX(24px) rotate(6deg); } 38%, 52% { transform: translateX(max(-300px, -30vw)) rotate(-12deg); } 100% { transform: none; } }
+.corps.heros.recule { animation: recul-h .5s; } .corps.adversaire.recule { animation: recul-a .5s; }
+.corps.heros.recule-fort { animation: recul-h .8s; --d: 2.2; } .corps.adversaire.recule-fort { animation: recul-a .8s; --d: 2.2; }
+@keyframes recul-h { 30% { transform: translateX(calc(-28px * var(--d, 1))) rotate(-14deg); filter: brightness(1.7); } }
+@keyframes recul-a { 30% { transform: translateX(calc(28px * var(--d, 1))) rotate(14deg); filter: brightness(1.7); } }
+.corps.pare { animation: pare .5s; } .corps.soigne { animation: soigne-c .9s; } @keyframes soigne-c { 50% { filter: drop-shadow(0 0 16px #4fd08a); transform: scale(1.08); } }
+.corps.entre { animation: entre-c .8s ease-out; } @keyframes entre-c { from { transform: translateX(60%) scale(1.5); opacity: 0; } 70% { transform: scale(1.1); opacity: 1; } }
+.corps.tombe .silhouette { animation: none; transition: transform .7s ease-in, opacity .9s .4s; transform: rotate(86deg) translateY(10px); opacity: .25; } .corps.heros.tombe .silhouette { transform: rotate(-86deg); }
+.scene-combat.secousse { animation: secousse .4s; } @keyframes secousse { 20%, 60% { transform: translate(-6px, 3px); } 40%, 80% { transform: translate(6px, -3px); } }
+.flottant { position: absolute; top: 0; left: 50%; z-index: 4; font-size: 46px; font-weight: bold; white-space: nowrap; color: #c8402a; text-shadow: 0 0 6px #fff, 0 0 6px #fff; animation: flotte-c 1.1s forwards; pointer-events: none; }
+.flottant.soin { color: #1f8f56; } @keyframes flotte-c { from { transform: translate(-50%, 20px) scale(.6); } 25% { transform: translate(-50%, 0) scale(1.2); } to { transform: translate(-50%, -46px); opacity: 0; } }
+.eclat { position: absolute; top: 34%; left: 50%; z-index: 4; width: 190px; height: 12px; border-radius: 50%; background: linear-gradient(90deg, transparent, #fff 30%, #ffe27a 60%, transparent); box-shadow: 0 0 14px #ffd34d; animation: eclat-c .42s forwards; pointer-events: none; }
+.eclat.fort { width: 270px; height: 20px; } @keyframes eclat-c { from { transform: translate(-50%, 0) rotate(-38deg) scaleX(.1); } 50% { transform: translate(-50%, 0) rotate(-38deg) scaleX(1); opacity: 1; } to { transform: translate(-50%, 0) rotate(-38deg) scaleX(1.15); opacity: 0; } }
+.voile-brume { position: absolute; inset: 0; z-index: 2; background: linear-gradient(transparent 25%, rgba(225,230,238,.92)); opacity: 0; transition: opacity .6s; pointer-events: none; } .voile-brume.visible { opacity: 1; }
+.combat-v2 .message-jeu { font-size: 22px; min-height: 0; } .message-jeu.puissant { color: #a3341f; }
+.suite-combat { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin-top: 12px; } .suite-combat small { display: block; font-size: 15px; font-weight: normal; }
+.combat-v2 .enonce-p { padding: 14px 26px; } .nouveau-boss .emo { font-size: 60px; }
+@media (max-width: 900px) { .silhouette { font-size: 84px; } .corps.rang2 .silhouette { font-size: 94px; } .corps.rang3 .silhouette { font-size: 104px; } }
+@media (prefers-reduced-motion: reduce) { .silhouette, .corps, .scene-combat.secousse, .eclat, .flottant { animation: none !important; } }
+.panneau-ile .tete-maitre h2 { font-size: 23px; } .panneau-ile .petit-gris { margin: 0; } .panneau-ile .emo-maitre { font-size: 54px; }

@@ -1,12 +1,12 @@
 // Service worker : garde l'app et les articles sur l'iPad pour qu'elle marche sans Internet.
 // Changer VERSION à chaque mise à jour de l'app : l'iPad la télécharge au lancement suivant (avec Internet).
-const VERSION = "lecture-v44";
+const VERSION = "lecture-v45";
 // les enregistrements audio ont des noms uniques (calculés d'après leur contenu) : leur cache survit aux mises à jour
 const AUDIO = "lecture-audio";
 
 const FICHIERS = [
   "./", "index.html", "manifest.webmanifest", "css/app.css", "css/licorne.css",
-  "js/app.js", "js/config.js", "js/store.js", "js/outils.js", "js/voix.js", "js/dyslexie.js",
+  "js/app.js", "js/config.js", "js/store.js", "js/outils.js", "js/voix.js", "js/sons.js", "js/dyslexie.js",
   "js/articles.js", "js/progres.js", "js/session.js", "js/export.js", "js/prompt.js",
   "js/phrases.js", "js/enregistrements.js", "js/jeux.js", "js/echiquier.js", "js/dojo.js",
   "js/ecrans/accueil.js", "js/ecrans/envies.js", "js/ecrans/questionnaire.js", "js/ecrans/lecture.js",

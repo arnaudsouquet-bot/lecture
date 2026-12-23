@@ -1,10 +1,10 @@
-// [v40] L'île des maîtres (maquettes Terrain et Repos) : carte libre en cases, brouillard, 24 maîtres de niveaux 3 à 12
+// [v40] L'île des maîtres (maquettes Terrain et Repos) : carte libre en cases, brouillard, 24 cases de boss (3 à la suite, v45)
 // dans 8 régions, et en chemin des coffres, des défis éclair, des ninjas errants et des pièges du brouillard.
 // [Arnaud 2026-12-15] Les énoncés se lisent SEULS : pas de 🔊, un mot touché est découpé en syllabes.
 // À 0 vie, l'île est fermée : la place du ninja, ses étoiles et ses accessoires sont gardés.
-import { ILE, REGIONS, MAITRES_ILE, ECHOPPE } from "../config.js";
+import { ILE, REGIONS, ECHOPPE, COMBAT } from "../config.js";
 import { etatEchoppe, soldeEtoiles, terminer, equipes } from "../jeux.js";
-import { etatIle, regionDe, region, maitreEn, maitreIle, difficulte, estVu, evenementEn, avancer, evenementFait, chemin, pas, ileOuverte, niveauRegion, preparerJour } from "../ile.js";
+import { etatIle, regionDe, region, maitreEn, bossActuel, totalBattus, TOTAL_BOSS, difficulte, estVu, evenementEn, avancer, evenementFait, chemin, pas, ileOuverte, niveauRegion, preparerJour } from "../ile.js";
 import { questionDe } from "../parcours-questions.js";
 import { enonceHTML, brancherSyllabes } from "../ecrit.js";
 import { colonnes } from "./quiz-ecrit.js";
@@ -29,11 +29,11 @@ export function ile(ecran) {
     const e = etatIle(), ech = etatEchoppe(), [nx, ny] = e.pos;
     const cases = [];
     for (let y = 0; y < ILE.lignes; y++) for (let x = 0; x < ILE.colonnes; x++) {
-      const r = regionDe(x, y), vu = estVu(e, x, y), m = maitreEn(x, y), evt = vu && evenementEn(e, x, y);
+      const r = regionDe(x, y), vu = estVu(e, x, y), place = maitreEn(x, y), m = place && bossActuel(place.id, e), evt = vu && evenementEn(e, x, y);
       const ici = x === nx && y === ny;
       let contenu = "";
       if (ici) contenu = `<span class="ninja-ile">🥷</span>`;
-      else if (m && vu) contenu = `<span class="maitre-ile ${e.battus.includes(m.id) ? "battu" : difficulte(m)}">${m.emoji}<b>${e.battus.includes(m.id) ? "✓" : m.niveau}</b></span>`;
+      else if (m && vu) contenu = `<span class="maitre-ile rang${m.rang} ${m.conquis ? "battu" : difficulte(m)}">${m.emoji}<b>${m.conquis ? "✓" : m.niveau}</b></span>`;
       else if (m) contenu = `<span class="maitre-ile cache">?</span>`;
       else if (evt && evt.type !== "piege") contenu = `<span class="evt">${EMOJI_EVT[evt.type]}</span>`;
       const choisie = choisi && m && m.id === choisi ? " choisie" : "";
@@ -44,12 +44,12 @@ export function ile(ecran) {
       const [x0, y0, x1, y1] = r.zone, cx = (x0 + x1 + 1) / 2 / ILE.colonnes * 100, cy = (y0 + 0.2) / ILE.lignes * 100;
       return `<span class="nom-region" style="left:${cx}%;top:${cy}%">${r.emoji} ${esc(r.nom)}</span>`;
     }).join("");
-    const m = choisi && maitreIle(choisi);
+    const m = choisi && bossActuel(choisi, e);
     ecran.innerHTML = `
       <div class="entete">
         <h1>🏝️ L'île des maîtres</h1>
         <div class="droite">
-          <span class="puce">Maîtres battus ${e.battus.length} / ${MAITRES_ILE.length}</span>
+          <span class="puce">👹 Battus : ${totalBattus(e)} / ${TOTAL_BOSS}</span>
           <span class="puce">❤️ ${ech.vies} / ${ECHOPPE.viesMax}</span>
           <span class="points-coin">⭐ ${soldeEtoiles()}</span>
           <button class="bouton clair petit" id="magasin">🏮 Magasin</button>
@@ -59,15 +59,15 @@ export function ile(ecran) {
       <div class="ile">
         <div class="carte-ile" style="grid-template-columns:repeat(${ILE.colonnes},1fr)">${cases.join("")}${noms}</div>
         <div class="carte panneau-ile">
-          ${m ? panneauMaitre(m, e) : `<h2>${esc(regionDe(nx, ny).emoji)} ${esc(regionDe(nx, ny).nom)}</h2>
+          ${m ? panneauMaitre(m) : `<h2>${esc(regionDe(nx, ny).emoji)} ${esc(regionDe(nx, ny).nom)}</h2>
             <p class="lisible petit">Touche n'importe quel endroit : ton ninja y marche. En chemin, coffres, défis éclair et ninjas errants.</p>`}
-          <div class="legende-ile">
+          ${m ? "" : `<div class="legende-ile">
             <div class="leg">Niveau du maître</div>
             <div><span class="pastille portee"></span> À ta portée</div>
             <div><span class="pastille fort"></span> Un peu plus fort que toi</div>
             <div><span class="pastille tresfort"></span> Très fort : entraîne-toi avant</div>
             <div><span class="pastille brume"></span> Brouillard : zone pas encore visitée</div>
-          </div>
+          </div>`}
         </div>
       </div>
       <div class="voile-ile" id="voile"></div>
@@ -79,14 +79,16 @@ export function ile(ecran) {
     if (y) y.onclick = () => allerVers([m.x, m.y], true);
   }
 
-  function panneauMaitre(m, e) {
-    const r = region(m.region), battu = e.battus.includes(m.id), d = difficulte(m);
+  function panneauMaitre(m) {
+    const r = region(m.region), battu = m.conquis, d = difficulte(m);
     return `<span class="etape-puce">${esc(r.nom)} · niveau ${m.niveau}</span>
+      <div class="rangs-boss">${Array.from({ length: ILE.rangs }, (_, i) => `<i class="${i < m.rang - 1 || battu ? "ok" : i === m.rang - 1 ? "ici" : ""}"></i>`).join("")} Boss ${m.rang} sur ${ILE.rangs}</div>
       <div class="tete-maitre"><span class="emo-maitre">${m.emoji}</span><h2>${esc(m.nom)}</h2></div>
-      <p class="lisible petit">${esc(regionDomaine(r))}. ${m.niveau + ILE.coupsEnPlus} coups pour le battre. Coup spécial : ${esc(m.special)}.</p>
-      <div class="niveau-maitre ${battu ? "battu" : d}">${battu ? "✓ Déjà battu" : NIVEAUX[d]}</div>
-      <p class="petit-gris">${battu ? `⭐ +${Math.round(ILE.etoilesMaitre(m.niveau) / 4)}` : `⭐ +${ILE.etoilesMaitre(m.niveau)} · ${euros(ILE.eurosMaitre(m.niveau))} · ${esc(r.bandeau[0])}`}</p>
-      <button class="bouton ${battu ? "clair" : "rouge"}" id="y-aller">⚔️ ${battu ? "Le redéfier (sans argent)" : "Y aller et combattre"}</button>`;
+      <div class="petit-gris">${esc(regionDomaine(r))} · ${m.coups} coups pour le battre</div>
+      <ul class="coups-boss">${m.specials.map(s => `<li>${COMBAT.effets[s.effet].emoji} <b>${esc(s.nom)}</b> : ${COMBAT.effets[s.effet].texte}</li>`).join("")}</ul>
+      <div class="niveau-maitre ${battu ? "battu" : d}">${battu ? "✓ Case conquise : les 3 boss sont battus" : NIVEAUX[d]}</div>
+      <p class="petit-gris">${battu ? `⭐ +${Math.round(ILE.etoilesMaitre(m.niveau, m.rang) / 4)}` : `⭐ +${ILE.etoilesMaitre(m.niveau, m.rang)} · ${euros(ILE.eurosMaitre(m.niveau, m.rang))}${m.rang === 1 ? ` · ${esc(r.bandeau[0])}` : ""}`}</p>
+      <button class="bouton ${battu ? "clair" : "rouge"}" id="y-aller">⚔️ ${battu ? "Le redéfier" : "Combattre"}</button>`;
   }
   const regionDomaine = r => ({ calcul: "Calcul et algèbre", logique: "Logique et codage", futur: "Le monde de demain", lecture: "Lecture",
     memoire: "Mémoire et concentration", ecriture: "Écriture", savoirs: "Savoir et sciences", formes: "Géométrie et mesures" })[r.cle] || r.nom;
