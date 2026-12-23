@@ -8,6 +8,7 @@ import fractions from "./fractions.js";
 import monnaie from "./monnaie.js";
 import codage from "./codage.js";
 import { savoir, sciences } from "./savoir.js";
+import { comprendre, demander } from "./ia.js";
 
-export const BANQUES = { pieges, vocabulaire, orthographe, fractions, monnaie, codage, savoir, sciences };
+export const BANQUES = { pieges, vocabulaire, orthographe, fractions, monnaie, codage, savoir, sciences, "ia-comprendre": comprendre, "ia-demander": demander };
 export const questionBanque = (cle, niveau) => produire(BANQUES[cle], niveau);

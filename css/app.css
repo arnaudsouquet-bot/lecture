@@ -698,3 +698,86 @@ button { font-family: inherit; color: inherit; -webkit-user-select: none; user-s
 .porte-mini .etat { font-size: 16px; padding: 4px 12px; border-radius: 999px; font-weight: bold; background: var(--vert-clair); color: var(--vert); }
 .porte-mini .gain { font-size: 16px; color: var(--doux); }
 @media (max-width: 900px) { .dojo-v2 { grid-template-columns: 1fr; } .salles.domaines { grid-template-columns: repeat(2, 1fr); } }
+
+/* [v38] l'assistant IA verrouillé */
+.assistant-ia { grid-column: 1 / -1; cursor: default; }
+.assistant-ia .cond { display: flex; justify-content: space-between; width: 100%; max-width: 460px; font-size: 18px; padding: 4px 0; border-top: 1px dashed var(--bord); }
+.assistant-ia .cond.ok b { color: var(--vert); }
+
+/* [v39] le magasin */
+.magasin { display: grid; grid-template-columns: 1fr 300px; gap: 20px; align-items: start; }
+.onglets { display: flex; gap: 10px; margin-bottom: 16px; }
+.onglets button { font: inherit; font-size: 21px; font-weight: bold; padding: 10px 22px; border-radius: 999px; border: 3px solid var(--bord); background: var(--carte); cursor: pointer; }
+.onglets button.actif { background: #2b2b3a; color: #fff; border-color: #2b2b3a; }
+.accessoires { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.accessoire { background: var(--carte); border: 3px solid var(--bord); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.accessoire.porte { border-color: var(--vert); box-shadow: 0 0 0 3px var(--vert-clair); }
+.accessoire .emo { font-size: 48px; line-height: 1.1; }
+.accessoire .nom { font-size: 20px; font-weight: bold; }
+.accessoire .effet { font-size: 17px; line-height: 1.4; color: var(--doux); flex: 1; }
+.accessoire .bouton { font-size: 18px; padding: 8px 14px; }
+.accessoire .manque { font-size: 16px; color: var(--doux); font-weight: bold; }
+.ton-ninja { text-align: center; padding: 18px; }
+.ton-ninja .figure-ninja { font-size: 84px; line-height: 1; position: relative; display: inline-block; margin: 6px 0 10px; }
+.ton-ninja .portes { font-size: 30px; letter-spacing: 4px; min-height: 36px; }
+.ton-ninja .ligne { display: flex; justify-content: space-between; font-size: 19px; padding: 6px 0; border-top: 1px dashed var(--bord); }
+.note-magasin { font-size: 17px; color: var(--doux); margin-top: 12px; }
+@media (max-width: 900px) { .magasin { grid-template-columns: 1fr; } .accessoires { grid-template-columns: repeat(2, 1fr); } }
+
+/* [v40] l'île des maîtres */
+.ile { display: grid; grid-template-columns: 1fr 300px; gap: 16px; align-items: start; }
+.carte-ile { position: relative; display: grid; gap: 2px; background: #6aa8c8; padding: 8px; border-radius: 24px; box-shadow: inset 0 0 0 4px #4d8fb0; }
+.case-ile { aspect-ratio: 1; border: 0; padding: 0; background: var(--c); border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; font: inherit; position: relative; }
+.case-ile.brume { background: #c9ccd3; background-image: radial-gradient(circle at 30% 30%, #e4e6ea 0 30%, transparent 31%), radial-gradient(circle at 70% 65%, #dadde2 0 25%, transparent 26%); }
+.case-ile.choisie { box-shadow: 0 0 0 3px #222 inset; }
+.ninja-ile { position: relative; z-index: 3; font-size: 30px; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); animation: rebond 1.2s ease-in-out infinite; }
+@keyframes rebond { 50% { transform: translateY(-3px); } }
+.maitre-ile { position: relative; z-index: 2; font-size: 22px; line-height: 1; display: flex; flex-direction: column; align-items: center; }
+.maitre-ile b { font-size: 12px; color: #fff; border-radius: 999px; padding: 1px 6px; margin-top: 1px; background: #888; }
+.maitre-ile.portee b { background: #3f9a6b; } .maitre-ile.fort b { background: #e08a1e; } .maitre-ile.tresfort b { background: #c8402a; }
+.maitre-ile.battu { opacity: .55; } .maitre-ile.battu b { background: #555; }
+.maitre-ile.cache { font-size: 20px; font-weight: bold; color: #6b6f78; }
+.evt { font-size: 22px; }
+.nom-region { position: absolute; z-index: 1; opacity: .85; transform: translateX(-50%); font-size: 12px; font-weight: bold; background: rgba(255,255,255,.82); border-radius: 999px; padding: 2px 8px; pointer-events: none; white-space: nowrap; }
+.panneau-ile { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.panneau-ile .petit, .boite-evt .petit { font-size: 19px; }
+.niveau-maitre { font-weight: bold; border-radius: 999px; padding: 4px 12px; align-self: flex-start; color: #fff; background: #888; }
+.niveau-maitre.portee { background: #3f9a6b; } .niveau-maitre.fort { background: #e08a1e; } .niveau-maitre.tresfort { background: #c8402a; }
+.legende-ile { font-size: 16px; display: flex; flex-direction: column; gap: 4px; border-top: 1px dashed var(--bord); padding-top: 10px; }
+.pastille { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; background: #888; }
+.pastille.portee { background: #3f9a6b; } .pastille.fort { background: #e08a1e; } .pastille.tresfort { background: #c8402a; } .pastille.brume { background: #c9ccd3; }
+.voile-ile { position: fixed; inset: 0; background: rgba(30,30,40,.55); display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
+.voile-ile.visible { display: flex; }
+.boite-evt { max-width: 760px; width: 100%; padding: 24px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
+.tete-evt { display: flex; gap: 14px; align-items: center; text-align: left; }
+.emo-evt { font-size: 64px; line-height: 1; }
+.suite-memo { display: flex; gap: 14px; justify-content: center; font-size: 56px; padding: 10px; }
+.repos { max-width: 720px; margin: 20px auto; padding: 28px; display: flex; flex-direction: column; gap: 14px; text-align: center; align-items: center; }
+.prochaine-vie { display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; font-size: 19px; }
+.porte-mini .etat.ferme { background: #f3d6cf; color: #c8402a; }
+.porte-mini.ferme-ia { cursor: default; opacity: .7; box-shadow: none; border-style: dashed; }
+@media (max-width: 900px) { .ile { grid-template-columns: 1fr; } }
+
+/* [v41] le combat */
+.combat-v2 .annonce-combat { min-height: 10px; margin: 6px 0; }
+.barre-combat { display: grid; grid-template-columns: 1fr 1.3fr 1.3fr; gap: 12px; margin-top: 12px; }
+.barre-combat .carte { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.jauge-energie { display: flex; gap: 5px; align-items: center; }
+.jauge-energie span { flex: 1; height: 16px; border-radius: 8px; background: #e5ddcc; }
+.jauge-energie span.plein { background: linear-gradient(#ffd34d, #f0a020); }
+.jauge-energie b { margin-left: 6px; font-size: 17px; }
+.special { font: inherit; font-size: 16px; font-weight: bold; border: 2px solid #2b2b3a; background: #2b2b3a; color: #fff; border-radius: 14px; padding: 8px 10px; margin: 3px 0; width: 100%; cursor: pointer; text-align: left; }
+.special:disabled { background: transparent; color: var(--doux); border-color: var(--bord); cursor: default; }
+@media (max-width: 900px) { .barre-combat { grid-template-columns: 1fr; } }
+.boite-evt .gros { font-size: 40px; font-weight: bold; }
+
+/* [v42] chemin des niveaux d'un domaine, accessoires en combat */
+.echelle { padding: 12px 16px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
+.marches { display: flex; gap: 6px; }
+.marche { flex: 1; display: flex; flex-direction: column; align-items: center; border-radius: 12px; padding: 6px 0; background: #ece5d6; color: var(--doux); }
+.marche b { font-size: 20px; } .marche small { font-size: 13px; }
+.marche.fait { background: var(--vert-clair); color: var(--vert); }
+.marche.ici { background: #2b2b3a; color: #fff; transform: scale(1.08); }
+.portes-combat { font-size: 24px; min-height: 26px; letter-spacing: 2px; }
+/* [v43] une question avec dessin et explication peut dépasser l'écran : la fenêtre défile */
+.voile-ile .boite-evt { max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; }

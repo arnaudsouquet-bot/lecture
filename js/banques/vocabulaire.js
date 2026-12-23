@@ -48,9 +48,14 @@ const PAR_NIVEAU = [["contraire"], ["contraire", "intrus"], ["contraire", "intru
   ["synonyme", "famille", "contraire"], ["famille", "intrus", "synonyme"], ["expression", "famille", "synonyme"],
   ["expression", "famille", "contraire", "synonyme"], ["expression", "famille", "synonyme", "intrus"], ["expression", "famille", "synonyme", "contraire"]];
 
+// [v43] mots de sens trop proches : jamais proposés ensemble (le contraire de « facile » peut être « difficile » ou « dur »)
+const PROCHES = [["dur", "mou", "facile", "difficile", "fort", "faible"], ["grand", "petit", "haut", "bas", "long", "court"],
+  ["ouvrir", "fermer", "allumer", "éteindre"], ["devant", "derrière", "avant", "après"], ["rapide", "lent", "vif"]];
+const tropProche = (a, b) => PROCHES.some(g => g.includes(a) && g.includes(b));
+
 function paire(liste, titre, explication) {
   const [a, b, sorte] = tirer(liste), sens = Math.random() < 0.5, mot = sens ? a : b, bon = sens ? b : a;
-  const autres = liste.filter(x => x[2] === sorte && x[0] !== a).flatMap(x => [x[0], x[1]]);
+  const autres = liste.filter(x => x[2] === sorte && x[0] !== a && !tropProche(x[0], a)).flatMap(x => [x[0], x[1]]);
   return question(`${titre} « ${mot} » ?`, bon, melanger(autres), explication(mot, bon), { cle: titre.split(" ").slice(-2, -1)[0] });
 }
 

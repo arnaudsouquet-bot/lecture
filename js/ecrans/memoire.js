@@ -7,7 +7,8 @@ import { article, articlesDisponibles, phraseDuTexte } from "../articles.js";
 import { compter, niveauDe, finDeSerie } from "../jeux.js";
 import { dire, direSuite, taire } from "../voix.js";
 import { PHRASES } from "../phrases.js";
-import { entete, brancherRetour, etoile, finir, rienAJouer, hub } from "./jeux-commun.js";
+import { entete, brancherRetour, etoile, enregistrerFin, rienAJouer, hub } from "./jeux-commun.js";
+import { aller } from "../session.js";
 import { $, $$, esc, etapes, syllabesHTML, melanger, pluriel } from "../outils.js";
 
 // mots pour les jeux : ceux du carnet d'abord, puis ceux des articles que l'enfant peut lire
@@ -76,7 +77,9 @@ export function reviserMots(ecran) {
       etoiles += ETOILES_PAR_REPONSE; etoile(ecran, etoiles);
       dire(ok ? PHRASES.bravo : PHRASES.pasGrave);
       i++;
-      if (i < cartes.length) setTimeout(carte, 700); else setTimeout(() => finir("reviser", etoiles), 900);
+      if (i < cartes.length) { setTimeout(carte, 700); return; }
+      await enregistrerFin("reviser", etoiles);
+      if (ecran.isConnected) setTimeout(() => aller("bravo"), 900);
     });
   }
 
@@ -118,7 +121,8 @@ function jeuDePaires(ecran, id, nombre, faceB) {
           dire(PHRASES.bravo);
           if (id === "paires") await compter("pairesGagnees");
           const niveau = await finDeSerie(id, mots.length / tentatives);
-          setTimeout(() => finir(id, etoiles, niveau), 1200);
+          await enregistrerFin(id, etoiles, niveau); // [v43] avant l'attente : partir ne fait plus perdre les étoiles
+          if (ecran.isConnected) setTimeout(() => aller("bravo"), 1200);
         }
       } else ouvertes.forEach(x => x.classList.remove("retournee"));
       ouvertes = [];
@@ -203,10 +207,11 @@ function suiteARetrouver(ecran, id, longueur, voir) {
         direSuite([{ texte: PHRASES.retiensRate }, ...suite.map(([nom]) => ({ texte: nom }))]);
       }
       manche++;
+      const fin = manche < MANCHES ? null : finDeSerie(id, parfaites / MANCHES).then(niveau => enregistrerFin(id, etoiles, niveau));
       minuteur = setTimeout(async () => {
-        if (manche < MANCHES) return jouer();
-        const niveau = await finDeSerie(id, parfaites / MANCHES);
-        finir(id, etoiles, niveau);
+        if (!fin) return jouer();
+        await fin;
+        if (ecran.isConnected) aller("bravo");
       }, reussi ? 2200 : 4500);
     }
   }
@@ -272,10 +277,11 @@ export function change(ecran) {
           }
           if (fini) {
             manche++;
+            const fin = manche < MANCHES ? null : finDeSerie("change", premierCoup / MANCHES).then(niveau => enregistrerFin("change", etoiles, niveau));
             minuteur = setTimeout(async () => {
-              if (manche < MANCHES) return jouer();
-              const niveau = await finDeSerie("change", premierCoup / MANCHES);
-              finir("change", etoiles, niveau);
+              if (!fin) return jouer();
+              await fin;
+              if (ecran.isConnected) aller("bravo");
             }, 2000);
           }
         });
@@ -326,11 +332,13 @@ export function simon(ecran) {
     await pause(duree); pad.classList.remove("allume");
   };
   async function montrer() {
+    if (fini) return; // [v43] parti pendant une phrase
     ecoute = false;
     $("#consigne", ecran).textContent = "Regarde et écoute…";
     $("#longueur", ecran).textContent = `Suite de ${suite.length}`;
     await dire(PHRASES.simonRegarde); await pause(300);
     for (const k of suite) { if (fini) return; await allumer(k, vitesse); await pause(180); }
+    if (fini) return;
     saisie = 0; ecoute = true;
     $("#consigne", ecran).textContent = "À toi !";
     dire(PHRASES.simonATon);
@@ -338,9 +346,11 @@ export function simon(ecran) {
   async function terminerPartie() {
     fini = true; ecoute = false;
     $("#consigne", ecran).textContent = reussies ? `Tu as retenu une suite de ${depart + reussies - 1} couleurs !` : "On réessaiera !";
+    // [v43] enregistré avant la phrase ; partir pendant la phrase ne ramène plus à « Bravo »
+    await enregistrerFin("simon", etoiles, await finDeSerie("simon", Math.min(1, reussies / 4)));
+    if (!ecran.isConnected) return;
     await dire(PHRASES.simonFin);
-    const niveau = await finDeSerie("simon", Math.min(1, reussies / 4));
-    finir("simon", etoiles, niveau);
+    if (ecran.isConnected) aller("bravo");
   }
 
   $("#commencer", ecran).onclick = ev => {

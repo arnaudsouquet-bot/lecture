@@ -43,7 +43,8 @@ export const dejaLu = id => lire("journal", []).some(j => j.article === id);
 // sur le parcours du combattant ouvre le chapitre suivant (chapitre 3 + nombre de bandeaux)
 export const NB_CHAPITRES_LIBRES = 3;
 const chapitre = id => +((id.match(/_ninja-(\d+)$/) || [])[1] || 0);
-export const chapitreOuvert = id => chapitre(id) <= NB_CHAPITRES_LIBRES + (lire("parcours", {}).bandeaux || []).length;
+// [v40] les maîtres de l'île ouvrent aussi les chapitres
+export const chapitreOuvert = id => chapitre(id) <= NB_CHAPITRES_LIBRES + (lire("parcours", {}).bandeaux || []).length + (lire("ile", {}).battus || []).length;
 
 // articles que l'enfant peut lire : validés, et pas encore lus d'abord
 export function articlesDisponibles(theme) {

@@ -1,9 +1,9 @@
 // Mathématique : calcul mental, problèmes des articles, lire les nombres, ranger les nombres, les formes, logique.
 // Des étoiles, pas d'argent de poche. Chaque jeu a ses niveaux, qui suivent la réussite.
-import { ETOILES_PAR_REPONSE, NIVEAUX_CALCUL, CALCULS_PAR_SERIE, NOMBRES_PAR_NIVEAU, QUESTIONS_PAR_SERIE, FORMES } from "../config.js";
+import { ETOILES_PAR_REPONSE, NIVEAUX_CALCUL, CALCULS_PAR_SERIE, NOMBRES_PAR_NIVEAU, QUESTIONS_PAR_SERIE, FORMES, REGLES_NIVEAU } from "../config.js";
 import { lire } from "../store.js";
 import { article } from "../articles.js";
-import { compter, niveauDe, finDeSerie } from "../jeux.js";
+import { compter, niveauDe, finDeSerie, rendreVie } from "../jeux.js";
 import { dire, direSuite } from "../voix.js";
 import { PHRASES } from "../phrases.js";
 import { entete, brancherRetour, etoile, finir, rienAJouer, hub, serieDeQuestions, parolesNombre, direNombre } from "./jeux-commun.js";
@@ -174,7 +174,7 @@ export function problemes(ecran) {
     direChoix: k => [q.choix[k]],
     reussite: `${PHRASES.bravo} ${q.explication || ""}`,
     echec: [`La bonne réponse est : ${q.choix[q.reponse]}. ${q.explication || ""}`]
-  })), etoiles => finir("problemes", etoiles));
+  })), async (etoiles, reussite) => finir("problemes", etoiles, null, reussite >= REGLES_NIVEAU.monte && await rendreVie())); // [v43]
 }
 
 /* ---------- lire les nombres ---------- */

@@ -5,6 +5,7 @@ import { appliquerPlacement, terminer } from "../jeux.js";
 import { questionBanque, BANQUES } from "../banques/index.js";
 import { questionDe } from "../parcours-questions.js";
 import { enonceHTML, brancherSyllabes } from "../ecrit.js";
+import { colonnes } from "./quiz-ecrit.js";
 import { dire } from "../voix.js";
 import { PHRASES } from "../phrases.js";
 import { aller } from "../session.js";
@@ -41,7 +42,7 @@ export default function placement(ecran) {
         <div class="droite"><span class="puce">${esc(d.nom)}</span><div class="points-etapes">${etapes(tours.length, i)}</div></div></div>
       <div class="carte enonce-p lisible" id="enonce">${enonceHTML(q.enonce)}</div>
       ${q.figure ? `<div class="figure-q">${q.figure}</div>` : ""}
-      <div class="choix-p" style="grid-template-columns:repeat(${q.choix.length}, 1fr)">${q.choix.map((c, n) => `<button data-k="${n}">${esc(c)}</button>`).join("")}</div>
+      <div class="choix-p" style="grid-template-columns:repeat(${colonnes(q.choix)}, 1fr)">${q.choix.map((c, n) => `<button data-k="${n}">${esc(c)}</button>`).join("")}</div>
       <div class="retour-p" id="retour-q"></div>
       <div class="bas-lf"><button class="bouton" id="suiv" style="display:none">${i < tours.length - 1 ? "Suivant ▶" : "Mon résultat ⭐"}</button></div>
       <div class="bulle-syl" id="bulle-syl"></div>`;

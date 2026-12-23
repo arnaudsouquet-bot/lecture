@@ -53,6 +53,17 @@ export const ECHOPPE = {                   // HYPOTHÈSE : nombres et prix
     { cle: "hibou", nom: "L'œil du hibou", emoji: "🦉", prix: 25, effet: "effetHibou" },
     { cle: "bouclier", nom: "Le bouclier de bambou", emoji: "🛡️", prix: 20, effet: "effetBouclier" },
     { cle: "sabre", nom: "Le sabre de feu", emoji: "🔥", prix: 40, effet: "effetSabre" }
+  ],
+  // [v39, maquette Magasin] accessoires gardés pour toujours ; on en équipe au plus equipesMax.
+  // HYPOTHÈSE : prix du sabre et de la cape (la maquette les montre déjà équipés), nombre d'accessoires équipés.
+  equipesMax: 3,
+  accessoires: [
+    { cle: "sabre-argent", nom: "Sabre d'argent", emoji: "🗡️", prix: 100, effet: "Ton 1er coup de chaque combat compte double." },
+    { cle: "armure", nom: "Armure de bambou", emoji: "🎋", prix: 120, effet: "Ta 1re erreur de chaque combat ne coûte pas de vie." },
+    { cle: "longue-vue", nom: "Longue-vue", emoji: "🔭", prix: 90, effet: "Sur l'île, tu vois ce que cachent les cases voisines." },
+    { cle: "cape", nom: "Cape bleue", emoji: "🧣", prix: 60, effet: "Pour le style. Les pièges du brouillard durent moins." },
+    { cle: "casque", nom: "Casque du dragon", emoji: "⛑️", prix: 300, effet: "Tu commences chaque combat avec un bouclier." },
+    { cle: "bottes", nom: "Bottes de vent", emoji: "👢", prix: 150, effet: "Tu avances de 2 cases au lieu d'une." }
   ]
 };
 
@@ -75,6 +86,71 @@ export const PARCOURS = {                  // HYPOTHÈSE : tous ces nombres
   pvMaitre: 6, pouvoirsParCombat: 2,
   etoilesNinja: 2, etoilesMaitre: 5,
   eurosMaitre: etape => (etape === 8 ? 2 : 0.40 + 0.10 * etape)
+};
+
+// [v40, maquette Terrain] L'île des maîtres : carte libre en cases, 8 régions autour du village du Dojo, 3 maîtres par région.
+// Chaque région prend ses questions dans les jeux de son domaine du Dojo (« salle »).
+// HYPOTHÈSE : taille de la carte, places des régions et des maîtres, noms, emojis, coups spéciaux, couleurs des bandeaux.
+export const ILE = {
+  colonnes: 16, lignes: 10, depart: [7, 4],
+  vue: 1,                    // cases découvertes autour du ninja (2 avec la longue-vue)
+  coupsEnPlus: 2,            // coups pour battre un maître = son niveau + 2 (maquette : niveau 6, 8 coups)
+  etoilesMaitre: n => 5 * n + 10,                       // maquette : niveau 6 → 40 étoiles
+  eurosMaitre: n => Math.round(5 * n) / 100,            // maquette : niveau 6 → 0,30 €
+  // événements du jour, posés au hasard sur des cases libres
+  evenements: { coffre: 5, defi: 4, errant: 3, piege: 3 },
+  etoilesCoffre: [5, 12], etoilesDefi: 5, etoilesErrant: 3, questionsPiege: 2
+};
+export const REGIONS = [
+  { cle: "village", nom: "Village du Dojo", emoji: "🏯", zone: [6, 3, 9, 6], couleur: "#e9dcc0" },
+  { cle: "calcul", nom: "Montagne du calcul", emoji: "⛰️", zone: [0, 0, 4, 2], couleur: "#c9b8a0", salle: "calcul", specs: ["calcul", "fractions"], bandeau: ["le bandeau brun", "#7a5230"] },
+  { cle: "logique", nom: "Labyrinthe logique", emoji: "🌀", zone: [5, 0, 10, 2], couleur: "#d8c9e6", salle: "logique", specs: ["logique", "codage"], bandeau: ["le bandeau violet", "#6a4fb3"] },
+  { cle: "futur", nom: "Ville du futur", emoji: "🏙️", zone: [11, 0, 15, 2], couleur: "#c4dbe8", salle: "demain", specs: ["ia-comprendre", "ia-demander"], bandeau: ["le bandeau argent", "#9aa4ae"] },
+  { cle: "lecture", nom: "Forêt de la lecture", emoji: "🌲", zone: [0, 3, 5, 6], couleur: "#b9d6a8", salle: "lecture", specs: ["mots", "vocabulaire"], bandeau: ["le bandeau vert", "#3f9a6b"] },
+  { cle: "memoire", nom: "Temple de la mémoire", emoji: "⛩️", zone: [10, 3, 15, 6], couleur: "#f0c9b8", salle: "memoire", specs: ["memoire"], bandeau: ["le bandeau rouge", "#c8402a"] },
+  { cle: "ecriture", nom: "Rivière de l'écriture", emoji: "🏞️", zone: [0, 7, 4, 9], couleur: "#b6d3ec", salle: "ecriture", specs: ["orthographe", "conjugaison"], bandeau: ["le bandeau bleu", "#2f6db5"] },
+  { cle: "savoirs", nom: "Jardin des savoirs", emoji: "🌻", zone: [5, 7, 10, 9], couleur: "#f2e3a6", salle: "savoir", specs: ["savoir", "sciences"], bandeau: ["le bandeau jaune", "#e0b020"] },
+  { cle: "formes", nom: "Ruines des formes", emoji: "🏛️", zone: [11, 7, 15, 9], couleur: "#e2cfa8", salle: "geometrie", specs: ["mesures", "monnaie"], bandeau: ["le bandeau ocre", "#c08a2c"] }
+];
+// [id, région, niveau, nom, emoji, coup spécial, x, y]
+export const MAITRES_ILE = [
+  ["m1", "calcul", 4, "Le Bouquetin compteur", "🐐", "la charge des chiffres", 1, 1],
+  ["m2", "calcul", 7, "Le Yéti des tables", "🦍", "la tempête de multiplications", 3, 0],
+  ["m3", "calcul", 11, "L'Aigle des sommets", "🦅", "le piqué des fractions", 0, 2],
+  ["m4", "logique", 5, "Le Minotaure des suites", "🐂", "le coup de corne logique", 6, 1],
+  ["m5", "logique", 8, "Le Sphinx aux énigmes", "🦁", "l'énigme foudroyante", 8, 0],
+  ["m6", "logique", 12, "Le Grand Maître du labyrinthe", "🧙", "le mur qui bouge", 10, 2],
+  ["m7", "futur", 4, "Le Robot apprenti", "🤖", "le bug surprise", 12, 1],
+  ["m8", "futur", 7, "Le Drone curieux", "🛸", "la pluie de questions", 14, 0],
+  ["m9", "futur", 10, "L'Intelligence du néon", "👾", "l'éclair numérique", 15, 2],
+  ["m10", "lecture", 3, "Le Hibou bibliothécaire", "🦉", "la tornade de pages", 2, 4],
+  ["m11", "lecture", 6, "Le Loup des mots piégés", "🐺", "le hurlement des homophones", 0, 5],
+  ["m12", "lecture", 10, "Le Vieux Chêne conteur", "🌳", "la pluie de glands", 4, 6],
+  ["m13", "memoire", 3, "Le Poisson rouge du bassin", "🐟", "la vague de l'oubli", 11, 4],
+  ["m14", "memoire", 5, "La Grue qui se souvient", "🦢", "le vol des images", 13, 5],
+  ["m15", "memoire", 8, "L'Éléphant du temple", "🐘", "la trompe du souvenir", 15, 3],
+  ["m16", "ecriture", 5, "La Loutre des accords", "🦦", "le plongeon des accords", 1, 8],
+  ["m17", "ecriture", 9, "Le Crocodile conjugueur", "🐊", "la mâchoire des temps", 3, 9],
+  ["m18", "ecriture", 12, "Le Dragon de la rivière", "🐉", "le torrent d'orthographe", 0, 9],
+  ["m19", "savoirs", 4, "L'Abeille savante", "🐝", "l'essaim de questions", 6, 8],
+  ["m20", "savoirs", 8, "La Tortue centenaire", "🐢", "la carapace du savoir", 8, 9],
+  ["m21", "savoirs", 11, "Le Paon des sciences", "🦚", "l'éventail des planètes", 10, 7],
+  ["m22", "formes", 3, "Le Scarabée doré", "🪲", "la roue de monnaie", 12, 8],
+  ["m23", "formes", 6, "Le Golem d'équerre", "🗿", "l'avalanche de cubes", 14, 7],
+  ["m24", "formes", 9, "La Momie des mesures", "🧟", "les bandelettes de mètres", 15, 9]
+].map(([id, region, niveau, nom, emoji, special, x, y]) => ({ id, region, niveau, nom, emoji, special, x, y }));
+
+// [v41, maquette Combat] coups, énergie et coups spéciaux. HYPOTHÈSE : tous ces nombres.
+export const COMBAT = {
+  energieMax: 5, energiePerdue: 5,       // une erreur vide l'énergie (« chaque bonne réponse d'affilée la remplit »)
+  comboBonus: 3,                          // toutes les 3 bonnes réponses d'affilée : un coup de plus
+  specialTous: 4,                         // le maître prépare son coup spécial toutes les 4 questions
+  viesSpecial: 2,                         // son coup spécial coûte 2 vies s'il touche
+  pouvoirsParCombat: 2,
+  speciaux: [
+    { cle: "tornade", nom: "Tornade du sabre", emoji: "🌪️", energie: 3, degats: 2 },
+    { cle: "dragon", nom: "Frappe du dragon", emoji: "🐲", energie: 5, degats: 3 }
+  ]
 };
 
 // Répétition espacée (boîtes de Leitner) : jours avant la prochaine révision, par boîte
@@ -143,8 +219,8 @@ export const ANCIENS_THEMES = { univers: "espace", machines: "inventions" };
 
 export const ETOILES_PAR_REPONSE = 1;  // HYPOTHÈSE : bonne réponse, mot révisé, paire trouvée, manche réussie
 
-// HYPOTHÈSE : après une série, réussite ≥ 80 % → niveau suivant ; < 50 % deux séries de suite → niveau précédent
-export const REGLES_NIVEAU = { monte: 0.8, descend: 0.5, echecsPourDescendre: 2 };
+// HYPOTHÈSE : après une série, réussite ≥ 75 % → niveau suivant et une vie [v43 : 80 % avant, une seule règle pour tous les jeux] ; < 50 % deux séries de suite → niveau précédent
+export const REGLES_NIVEAU = { monte: 0.75, descend: 0.5, echecsPourDescendre: 2 };
 
 // [Arnaud 2026-12-22, refonte v2, SPEC §15] Le Dojo en 8 domaines (« plus de domaines comme avant ») : ils remplacent les 16 salles.
 // « jeux » : ids de JEUX ; « liens » : autres écrans ouverts depuis le domaine (lire un article) ; « duel » : le duel des tables
@@ -158,15 +234,17 @@ export const SALLES = [
   { cle: "logique", nom: "Logique et codage", emoji: "🧭", desc: "Suites, énigmes, flèches", jeux: ["logique", "codage"] },
   { cle: "memoire", nom: "Mémoire et concentration", emoji: "🃏", desc: "Paires, Simon, retiens", jeux: ["reviser", "paires", "retiens", "ecoute", "change", "simon"] },
   { cle: "savoir", nom: "Savoir et sciences", emoji: "🌍", desc: "Le monde, le corps, les planètes", jeux: ["savoir", "sciences"] },
-  { cle: "demain", nom: "Le monde de demain", emoji: "🤖", desc: "Comprendre une IA, bien demander", jeux: [] }
+  { cle: "demain", nom: "Le monde de demain", emoji: "🤖", desc: "Comprendre une IA, bien demander", jeux: ["ia-comprendre", "ia-demander"], assistant: true }
 ];
+// [Arnaud 2026-12-22] l'assistant IA se débloquera avec un niveau en lecture et en écriture, puis l'accord d'un parent (plus tard)
+export const ASSISTANT_IA = { lecture: 8, ecriture: 8 }; // HYPOTHÈSE : niveau 8 (maquette)
 // niveau le plus haut affiché pour un domaine (les niveaux 11 et 12 arrivent plus tard)
-export const NIVEAU_MAX_DOMAINE = 12;
+export const NIVEAU_MAX_DOMAINE = 10; // [v43] les jeux s'arrêtent au niveau 10
 
 // [Arnaud 2026-12-22] chaque niveau gagné rapporte des étoiles pour le magasin (une seule fois par niveau et par jeu)
 export const ETOILES_PAR_NIVEAU = 5; // HYPOTHÈSE
 // [Arnaud 2026-12-22] « s'entraîner pour regagner » : une série réussie au Dojo rend une vie (jusqu'au maximum de vies)
-export const SEUIL_VIE_SERIE = 0.75; // HYPOTHÈSE : 75 % de réussite
+// « réussie » = la réussite qui fait monter le jeu de niveau (REGLES_NIVEAU.monte, 75 % ; 60 % pour les jeux de paires)
 
 // Les jeux. « etoiles » : étoiles qu'il faut avoir gagnées (en tout) pour débloquer le jeu — HYPOTHÈSE.
 // « niveaux » : nombre de niveaux (0 = pas de niveau). « regles » : seuils propres au jeu, si besoin.
@@ -230,7 +308,12 @@ export const JEUX = [
   { id: "savoir", section: "apprendre", titre: "Le grand quiz du monde", emoji: "🌍", etoiles: 0, niveaux: 10, regles: { monte: 0.75 },
     desc: "Pays, capitales, animaux et histoire." },
   { id: "sciences", section: "apprendre", titre: "Le laboratoire", emoji: "🔬", etoiles: 0, niveaux: 10, regles: { monte: 0.75 },
-    desc: "Le corps, les planètes, l'eau, les plantes et les animaux." }
+    desc: "Le corps, les planètes, l'eau, les plantes et les animaux." },
+  // [Arnaud 2026-12-22, v38] le monde de demain : comprendre une IA et bien lui demander
+  { id: "ia-comprendre", section: "apprendre", titre: "Comprendre une IA", emoji: "🤖", etoiles: 0, niveaux: 10, regles: { monte: 0.75 },
+    desc: "Ce qu'une IA sait faire, comment elle a appris, et quand il faut vérifier." },
+  { id: "ia-demander", section: "apprendre", titre: "Bien demander", emoji: "💬", etoiles: 0, niveaux: 10, regles: { monte: 0.75 },
+    desc: "Choisis la demande la plus claire pour qu'une IA t'aide vraiment." }
 ];
 
 // Calcul mental : série de 10 calculs ; niveaux (HYPOTHÈSE)

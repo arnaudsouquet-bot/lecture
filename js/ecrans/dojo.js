@@ -3,7 +3,7 @@
 // pas de chronomètre ; l'adversaire vaincu disparaît dans un nuage de fumée.
 import { CEINTURES, DOJO, ETOILES_PAR_REPONSE } from "../config.js";
 import { etatDojo, objectif, faitsDeTables, reussites, maitrise, noter, finDuel, prochainFait } from "../dojo.js";
-import { compter, terminer, dernierResultat, etat } from "../jeux.js";
+import { compter, terminer, dernierResultat, etat, rendreVie } from "../jeux.js";
 import { aller } from "../session.js";
 import { dire, direSuite } from "../voix.js";
 import { PHRASES } from "../phrases.js";
@@ -149,7 +149,7 @@ export function duel(ecran) {
   async function victoire() {
     adv.classList.add("fumee");
     adv.insertAdjacentHTML("afterend", `<span class="nuage">💨</span>`);
-    const nouvelles = await finDuel();
+    const nouvelles = await finDuel(), vie = await rendreVie(); // [v43] un duel gagné rend une vie
     await compter("duels");
     await terminer(etoiles, "dojo");
     const r = dernierResultat();
@@ -160,6 +160,7 @@ export function duel(ecran) {
           <div class="gros">⭐ +${etoiles} étoile${etoiles > 1 ? "s" : ""}</div>
           <div class="petit-gris" style="font-size:22px">${esc(majuscule(o.adversaire[0]))} disparaît dans un nuage de fumée. ${justes} coups de sabre en ${n} calculs.</div>
           ${nouvelles.map(c => `<div class="carte annonce monte">${ceintureHTML(c)}<div><b>Tu gagnes ${esc(nomCeinture(c))} !</b></div></div>`).join("")}
+          ${vie ? `<div class="carte annonce"><span class="emo anim-rebond">❤️</span><div><b>+1 vie pour l'île !</b></div></div>` : ""}
           ${r.nouveaux.map(b => `<div class="carte annonce"><span class="emo anim-rebond">${b.emoji}</span><div><b>Nouveau badge : ${esc(b.titre)}</b></div></div>`).join("")}
           ${nouvelles.length ? "" : `<div class="petit-gris" style="font-size:20px">${esc(PHRASES.revenir)}</div>`}
           <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center">

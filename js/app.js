@@ -24,7 +24,8 @@ import { dojo, duel } from "./ecrans/dojo.js";
 import bravo from "./ecrans/bravo.js";
 import { entrainement, salle } from "./ecrans/salles.js";
 import echoppe from "./ecrans/echoppe.js";
-import { parcours, combat } from "./ecrans/parcours.js";
+import { ile } from "./ecrans/ile.js";
+import { combat } from "./ecrans/combat.js";
 import { consignes } from "./ecrans/consignes.js";
 import { quizEcrit } from "./ecrans/quiz-ecrit.js";
 import placement from "./ecrans/placement.js";
@@ -34,7 +35,7 @@ const ECRANS = {
   accueil, envies, articles: articlesDuTheme, questionnaire, lecture, mots, nombres, questions, recompense, parent,
   memoire, reviser: reviserMots, paires, definitions, retiens, ecoute, change, simon,
   maths, calcul, problemes, "lire-nombres": lireNombres, ranger, formes, logique,
-  apprendre, infinitifs, partages, alphabet, tables, mesures, dojo, duel, bravo, entrainement, salle, echoppe, parcours, combat, consignes, placement,
+  apprendre, infinitifs, partages, alphabet, tables, mesures, dojo, duel, bravo, entrainement, salle, echoppe, magasin: echoppe, ile, parcours: ile, combat, consignes, placement,
   // v28+ : un jeu par banque de questions écrites (même identifiant)
   ...Object.fromEntries(Object.keys(BANQUES).map(cle => [cle, quizEcrit(cle)]))
 };
@@ -53,8 +54,9 @@ window.setTimeout = (f, ms, ...a) => {
 };
 window.clearTimeout = id => { minuteries.delete(id); annuler(id); };
 
+// [v43] sauf les touches de Simon (.pad) : la même couleur peut se suivre
 // [v35] un double tap ne compte qu'une fois : fins de série, victoires, achats, pouvoirs, réponses
-const GARDES = ".bouton, .choix button, .choix-p button, #choix button, [data-k], [data-c], [data-rep], [data-acheter], [data-pouvoir]";
+const GARDES = ".bouton, .choix button, .choix-p button, #choix button, [data-k]:not(.pad), [data-c], [data-rep], [data-acheter], [data-pouvoir], [data-equiper], [data-special], [data-case]";
 let dernierAppui = null, quandAppui = 0;
 document.addEventListener("click", e => {
   if (estEnRoute()) { e.stopImmediatePropagation(); e.preventDefault(); return; }

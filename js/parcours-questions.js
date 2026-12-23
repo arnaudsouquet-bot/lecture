@@ -173,6 +173,7 @@ const IRREGULIERS = {
   "prendre": { suite: "le bateau", present: ["prends", "prends", "prend", "prenons", "prenez", "prennent"] }
 };
 const FINS = { present: ["e", "es", "e", "ons", "ez", "ent"], futur: ["erai", "eras", "era", "erons", "erez", "eront"], imparfait: ["ais", "ais", "ait", "ions", "iez", "aient"] };
+const NOMS_TEMPS = { present: "au présent", futur: "au futur", imparfait: "à l'imparfait", passe: "au passé composé" };
 const QUAND = { present: "Aujourd'hui", futur: "Demain", imparfait: "Autrefois", passe: "Hier" };
 
 function formes(verbe, temps) {
@@ -199,17 +200,41 @@ function conjugaison(niveau) {
   let p = hasard(0, 5);
   while (p === 0 && /^[aeéiou]/.test(liste[0])) p = hasard(1, 5);
   const bonne = liste[p];
-  const autresTemps = ["present", "futur", "imparfait"].filter(t => t !== temps && formes(verbe, t)).map(t => formes(verbe, t)[p]);
+  // [v43] le temps est toujours écrit dans l'énoncé (« Hier, tu regardais » serait juste aussi) ; pas d'autre temps avant le niveau 6
+  const autresTemps = niveau < 6 ? [] : ["present", "futur", "imparfait"].filter(t => t !== temps && formes(verbe, t)).map(t => formes(verbe, t)[p]);
   const fausses = [...liste.filter((_, k) => k !== p && liste[k] !== bonne), ...autresTemps];
   const debut = niveau >= 6 ? `${QUAND[temps]}, ${PRONOMS[p]}` : MAJ(PRONOMS[p]);
-  return question(`Complète : « ${debut} … ${suite}. » Verbe : ${verbe}.`, bonne, fausses,
+  return question(`Complète ${NOMS_TEMPS[temps]} : « ${debut} … ${suite}. » Verbe : ${verbe}.`, bonne, fausses,
     `${QUAND[temps]}, avec « ${PRONOMS[p]} » : ${PRONOMS[p]} ${bonne}.`, niveau >= 6 ? QUAND[temps] : PRONOMS[p]);
 }
 
-export const SPECIALITES = { calcul, logique, mesures, conjugaison };
+/* ---------- [v40] Temple de la mémoire : une suite d'images montrée puis cachée ---------- */
+
+const IMAGES_MEMO = ["🍎", "🐱", "🚗", "🌙", "⭐", "🐟", "🎈", "🌳", "🔑", "🎁", "🐸", "☂️", "🍌", "⚽", "🦋", "🏠"];
+const RANGS = ["1re", "2e", "3e", "4e", "5e", "6e"];
+
+function memoire(niveau) {
+  const n = Math.min(6, 3 + Math.floor((niveau - 1) / 3)); // 3 images au niveau 1, 6 au niveau 10
+  const suite = melanger(IMAGES_MEMO).slice(0, n);
+  const montrer = `<div class="suite-memo">${suite.map(x => `<span>${x}</span>`).join("")}</div>`;
+  const duree = 1500 + 800 * n; // HYPOTHÈSE : temps pour regarder
+  if (niveau <= 4 || Math.random() < 0.5) {
+    const bonne = tirer(suite), absentes = melanger(IMAGES_MEMO.filter(x => !suite.includes(x))).slice(0, 3);
+    const choix = melanger([bonne, ...absentes]);
+    return { enonce: "Quelle image était dans la suite ?", choix, reponse: choix.indexOf(bonne), montrer, duree,
+      explication: `La suite était : ${suite.join(" ")}`, cle: "suite" };
+  }
+  const k = hasard(0, n - 1), bonne = suite[k];
+  const choix = melanger([bonne, ...melanger(suite.filter(x => x !== bonne)).slice(0, 3)]);
+  return { enonce: `Quelle image était à la ${RANGS[k]} place ?`, choix, reponse: choix.indexOf(bonne), montrer, duree,
+    explication: `La suite était : ${suite.join(" ")}`, cle: "place" };
+}
+
+export const SPECIALITES = { calcul, logique, mesures, conjugaison, memoire };
 // v28+ : les spécialités des maîtres suivants viennent des banques des nouvelles salles, dès qu'elles existent
 const DE_BANQUE = { mots: "pieges", orthographe: "orthographe", sciences: "sciences", vocabulaire: "vocabulaire",
-  fractions: "fractions", monnaie: "monnaie", codage: "codage", savoir: "savoir" };
+  fractions: "fractions", monnaie: "monnaie", codage: "codage", savoir: "savoir",
+  "ia-comprendre": "ia-comprendre", "ia-demander": "ia-demander" };
 for (const [spe, banque] of Object.entries(DE_BANQUE)) if (BANQUES[banque]) SPECIALITES[spe] = BANQUES[banque];
 export const specialitePrete = cle => cle === "tout" || cle in SPECIALITES;
 

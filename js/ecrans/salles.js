@@ -1,8 +1,8 @@
 // La salle d'entraînement (16 salles) et une salle (ses jeux). Ici la voix reste disponible.
-import { SALLES, NIVEAU_MAX_DOMAINE } from "../config.js";
+import { SALLES, NIVEAU_MAX_DOMAINE, ASSISTANT_IA, ETOILES_PAR_NIVEAU, REGLES_NIVEAU } from "../config.js";
 import { etat, estDebloque, niveauDe, jeu } from "../jeux.js";
 import { objectif } from "../dojo.js";
-import { salleCourante, choisirSalle, niveauSalle, estOuverte } from "../salles.js";
+import { salleCourante, choisirSalle, niveauSalle, estOuverte, salle as domaine } from "../salles.js";
 import { aller } from "../session.js";
 import { dire, direSuite } from "../voix.js";
 import { PHRASES } from "../phrases.js";
@@ -31,6 +31,29 @@ export function brancherDomaines(ecran) {
   });
 }
 
+// [v42] le chemin des niveaux du domaine (3 à 10) : réussis, actuel, suivants, avec leurs étoiles
+function echelle(s) {
+  const n = niveauSalle(s);
+  if (!n) return "";
+  const cases = Array.from({ length: NIVEAU_MAX_DOMAINE - 2 }, (_, k) => k + 3).map(v =>
+    `<span class="marche ${v < n ? "fait" : v === n ? "ici" : ""}"><b>${v}</b><small>${v < n ? "✓" : v === n ? "ici" : "·"}</small></span>`).join("");
+  const pct = x => `${Math.round(x * 100)} %`, autres = [...new Set(s.jeux.map(jeu).map(j => j && j.regles && j.regles.monte).filter(x => x && x !== REGLES_NIVEAU.monte))];
+  const regle = `${pct(REGLES_NIVEAU.monte)} ou plus${autres.length ? `, ${autres.map(pct).join(", ")} pour les jeux de paires` : ""}`;
+  return `<div class="carte echelle"><div class="marches">${cases}</div>
+    <div class="petit-gris">Une série réussie (${regle}) fait monter le jeu d'un niveau et rend une vie. Chaque nouveau niveau d'un jeu rapporte ⭐ ${ETOILES_PAR_NIVEAU}. Le niveau du domaine est la moyenne de ses jeux.</div></div>`;
+}
+
+// [v38] l'assistant IA, verrouillé : ce qu'il faudra pour l'ouvrir (il arrivera plus tard)
+function carteAssistant() {
+  const lec = niveauSalle(domaine("lecture")), ecr = niveauSalle(domaine("ecriture"));
+  const ligne = (nom, n, cible) => `<div class="cond ${n >= cible ? "ok" : ""}"><span>${nom} niveau ${cible}</span><b>${Math.min(n, cible)} / ${cible}</b></div>`;
+  return `<div class="activite ferme assistant-ia">
+    <span class="emo">🔒</span><span class="nom">Mon assistant IA · bientôt</span>
+    <span class="desc">Pour poser tes questions et écrire des histoires avec une IA, sans qu'elle écrive à ta place.</span>
+    ${ligne("Lecture", lec, ASSISTANT_IA.lecture)}${ligne("Écriture", ecr, ASSISTANT_IA.ecriture)}
+    <div class="cond"><span>Accord des parents</span><b>à venir</b></div></div>`;
+}
+
 export function salle(ecran) {
   const s = salleCourante();
   if (!s) { aller("entrainement"); return; }
@@ -46,12 +69,14 @@ export function salle(ecran) {
     <div class="entete">
       <button class="hp" id="dire-titre" aria-label="Écouter">🔊</button>
       <h1>${s.emoji} ${esc(s.nom)}</h1>
-      <div class="droite"><span class="points-coin">⭐ ${e.etoiles}</span><button class="bouton clair petit" id="retour">◀ Le Dojo</button></div>
+      <div class="droite">${niveauSalle(s) ? `<span class="niveau">Niveau ${niveauSalle(s)}</span>` : ""}<span class="points-coin">⭐ ${e.etoiles}</span><button class="bouton clair petit" id="retour">◀ Le Dojo</button></div>
     </div>
+    ${echelle(s)}
     <div class="activites salle-jeux">
       ${(s.liens || []).map(l => `<button class="activite" data-route="${l.route}">
         <span class="emo">${l.emoji}</span><span class="nom">${esc(l.nom)}</span><span class="desc">${esc(l.desc)}</span></button>`).join("")}
       ${s.jeux.map(jeu).filter(Boolean).map(tuileJeu).join("")}
+      ${s.assistant ? carteAssistant() : ""}
       ${s.duel ? `<button class="activite" data-route="dojo">
         <span class="emo">⚔️</span><span class="nom">Le duel des tables</span>
         <span class="desc">Contre ${esc(objectif().adversaire[0])}</span><span class="badge">Ceintures</span></button>` : ""}

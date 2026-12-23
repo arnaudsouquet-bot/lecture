@@ -5,8 +5,10 @@ import { cagnotte as maCagnotte, cagnotteSemaine, serie, luAujourdhui, motsARevi
 import { etat, badgesGagnes, soldeEtoiles, etatEchoppe } from "../jeux.js";
 import { SALLES } from "../config.js";
 import { tuileDomaine, brancherDomaines } from "./salles.js";
+import { ouvrirMagasin } from "./echoppe.js";
 import { choisirSalle } from "../salles.js";
-import { etatParcours, maitre, fini } from "../parcours.js";
+import { etatIle } from "../ile.js";
+import { MAITRES_ILE, ECHOPPE } from "../config.js";
 import { dire } from "../voix.js";
 import { PHRASES } from "../phrases.js";
 import { objectif } from "../dojo.js";
@@ -20,7 +22,7 @@ export default function accueil(ecran) {
   const enCours = s && ETAPES_LECTURE.includes(s.etape);
   const etatLecture = enCours ? "Continue ta lecture" : luAujourdhui() ? "✅ Lu aujourd'hui" : "Ton article t'attend";
   const aRevoir = motsAReviser([], Infinity).length;
-  const p = etatParcours(), m = fini() ? null : maitre(p.etape);
+  const battus = etatIle().battus.length, vies = etatEchoppe().vies;
   const badges = badgesGagnes().slice(-3).map(b => b.emoji).join(" ");
 
   ecran.innerHTML = `
@@ -29,6 +31,7 @@ export default function accueil(ecran) {
       <div class="droite">
         <span class="puce">${esc(nommer("Bonjour"))} !</span>
         ${jours ? `<span class="puce">🔥 ${pluriel(jours, "jour")} de suite</span>` : ""}
+        <span class="puce">❤️ ${vies} / ${ECHOPPE.viesMax}</span>
         <span class="puce">${dateLongue()}</span>
       </div>
     </div>
@@ -49,13 +52,14 @@ export default function accueil(ecran) {
       <div class="salles domaines">${SALLES.map(tuileDomaine).join("")}</div>
       <div class="dojo-cote">
         <button class="porte-mini parcours" id="parcours">
-          <span class="emo">🗺️</span><span class="nom">Le parcours du combattant</span>
-          <span class="etat">${m ? `Étape ${p.etape} : ${esc(m.nom)}` : "Tous les maîtres sont battus !"}</span>
-          <span class="gain">❤️ ${etatEchoppe().vies} · 🐷 argent</span>
+          <span class="emo">🏝️</span><span class="nom">L'île des maîtres</span>
+          <span class="gain">Va où tu veux : ${MAITRES_ILE.length} maîtres, du niveau 3 au niveau 12.</span>
+          <span class="etat ${vies ? "" : "ferme"}">${vies ? `❤️ ${vies} / ${ECHOPPE.viesMax} · ${battus} battu${battus > 1 ? "s" : ""}` : "Plus de vies : île fermée"}</span>
         </button>
         <button class="porte-mini" id="r-echoppe">
-          <span class="emo">🏮</span><span class="nom">L'échoppe</span><span class="gain">Vies et pouvoirs</span>
+          <span class="emo">🏮</span><span class="nom">Le magasin</span><span class="gain">Vies, pouvoirs, accessoires</span>
         </button>
+        <div class="porte-mini ferme-ia" id="assistant-ia"><span class="emo">🔒</span><span class="nom">Mon assistant IA</span><span class="gain">Bientôt, avec l'accord des parents</span></div>
       </div>
     </div>
     <div class="raccourcis">
@@ -68,11 +72,12 @@ export default function accueil(ecran) {
     <button class="engrenage" id="engrenage" aria-label="Espace parent (3 appuis rapides)">⚙️</button>`;
 
   brancherDomaines(ecran);
-  $("#parcours", ecran).onclick = () => aller("parcours");
+  $("#parcours", ecran).onclick = () => aller("ile");
   $("#r-lecture", ecran).onclick = () => { choisirSalle("lecture"); aller("envies"); };
   if (aRevoir) $("#r-mots", ecran).onclick = () => { choisirSalle("memoire"); aller("reviser"); };
   $("#r-duel", ecran).onclick = () => aller("dojo");
-  $("#r-echoppe", ecran).onclick = () => aller("echoppe");
+  $("#r-echoppe", ecran).onclick = () => ouvrirMagasin("accessoires"); // « ◀ Retour » revient ici
+  $("#assistant-ia", ecran).onclick = () => aller("parent"); // le cadenas mène à l'espace parent (protégé)
   if ($("#r-placement", ecran)) $("#r-placement", ecran).onclick = () => aller("placement");
   compter($("#montant", ecran), 0, cagnotte, 1400, euros);
   requestAnimationFrame(() => requestAnimationFrame(() => { $("#jauge", ecran).style.width = Math.min(100, semaine / PLAFOND_EUROS * 100) + "%"; }));

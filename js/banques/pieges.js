@@ -22,8 +22,8 @@ export const PAIRES = {
     ["Il … lave les mains.", "se"], ["Elle … cache derrière l'arbre.", "se"], ["Le chat … roule dans l'herbe.", "se"], ["Ils … lèvent tôt.", "se"], ["Le ninja … prépare au combat.", "se"],
     ["… chien aboie fort.", "ce"], ["J'aime … livre.", "ce"], ["… matin, il pleut.", "ce"], ["Regarde … bateau !", "ce"], ["… gâteau est délicieux.", "ce"]] },
   "ces/ses": { regle: "« ses » veut dire « les siens ». « ces » montre quelque chose : ces fleurs-là.", phrases: [
-    ["Il range … jouets.", "ses"], ["Elle met … bottes.", "ses"], ["Le ninja aiguise … sabres.", "ses"], ["Léa appelle … amies.", "ses"], ["Il lave … mains.", "ses"],
-    ["Regarde … oiseaux, là-haut !", "ces"], ["… fleurs sentent bon.", "ces"], ["Tu vois … nuages gris ?", "ces"], ["J'aime … chaussures-là.", "ces"], ["… gâteaux sont pour la fête.", "ces"]] },
+    ["Il range … jouets (les siens).", "ses"], ["Elle met … bottes (les siennes).", "ses"], ["Le ninja aiguise … sabres (les siens).", "ses"], ["Léa appelle … amies (les siennes).", "ses"], ["Il lave … mains (les siennes).", "ses"],
+    ["Regarde … oiseaux-là !", "ces"], ["… fleurs-là sentent bon.", "ces"], ["Tu vois … nuages-là ?", "ces"], ["J'aime … chaussures-là.", "ces"], ["… gâteaux-là sont pour la fête.", "ces"]] },
   "mais/mes": { regle: "On peut dire « pourtant » ? Alors c'est « mais ». « mes » veut dire « les miens ».", phrases: [
     ["Je cherche … clés.", "mes"], ["… amis viennent jouer.", "mes"], ["J'ai rangé … crayons.", "mes"], ["… parents sont au travail.", "mes"], ["Où sont … chaussons ?", "mes"],
     ["Il pleut, … je sors quand même.", "mais"], ["Je voulais venir, … je suis malade.", "mais"], ["C'est petit … très lourd.", "mais"], ["Il court vite, … il tombe.", "mais"], ["J'aime les pommes, … pas les poires.", "mais"]] },

@@ -2,7 +2,7 @@
 // Tout est chargé en mémoire au démarrage ; chaque écriture part aussi dans IndexedDB.
 
 const BASE = "lecture", MAGASIN = "kv";
-export const CLES = ["reglages", "statuts", "importes", "journal", "progression", "versements", "bonus", "envies", "jeux", "session", "dojo", "gains", "echoppe", "parcours"];
+export const CLES = ["reglages", "statuts", "importes", "journal", "progression", "versements", "bonus", "envies", "jeux", "session", "dojo", "gains", "echoppe", "parcours", "ile", "rates"]; // toute nouvelle clé doit être ajoutée ici, sinon elle manque à la sauvegarde
 
 let db = null;
 const memoire = {};
@@ -26,6 +26,7 @@ function requete(mode, action) {
     const t = db.transaction(MAGASIN, mode), r = action(t.objectStore(MAGASIN));
     t.oncomplete = () => ok(r && r.result);
     t.onerror = () => ko(t.error);
+    t.onabort = () => ko(t.error || new Error("écriture annulée")); // [v43] sinon la promesse ne finit jamais
   });
 }
 

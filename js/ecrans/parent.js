@@ -1,7 +1,10 @@
 // Espace parent : argent de poche, validation des articles, envies de l'enfant, prompt pour Claude, réglages, sauvegarde.
 import { PLAFOND_EUROS, EUROS_PAR_POINT, POINTS_PREMIER_ESSAI, POINTS_DEUXIEME_ESSAI, BONUS_FIN_LECTURE_COURTE, THEMES, BADGES, NIVEAUX_CALCUL, JEUX, EUROS_PAR_NIVEAU } from "../config.js";
 import { etat as etatJeux, niveauDe, niveauMin, changerNiveau, estDebloque, toutDebloquer } from "../jeux.js";
-import { lire, ecrire } from "../store.js";
+import { lire, ecrire, erreurs, effacerErreurs } from "../store.js";
+import { SALLES, MAITRES_ILE, ECHOPPE, REGLES_NIVEAU } from "../config.js";
+import { niveauSalle } from "../salles.js";
+import { plusJours, jour as aujourdhui } from "../outils.js";
 import { tousLesArticles, estValide, valider, verifier, nombreDeMots, dejaLu, texteBrut } from "../articles.js";
 import { cagnotte, cagnotteSemaine, bonusSemaine, marquerPaye, motsAppris, lectureSemaine, gainsNiveauxSemaine } from "../progres.js";
 import { aller, message, ouvrirAa, reglages, changerReglage, prenom, nommer } from "../session.js";
@@ -113,6 +116,8 @@ function afficherParent(ecran) {
           || `<p class="petit-gris">Les mots appris apparaîtront ici.</p>`}
       </div>
 
+      ${carteDojo()}
+
       <div class="carte">
         <h2>⭐ Mémoire et maths</h2>
         <div class="ligne"><span>Étoiles gagnées · dépensées à l'échoppe</span><b>${jeux.etoiles} · ${jeux.depensees || 0}</b></div>
@@ -122,7 +127,7 @@ function afficherParent(ecran) {
         <div class="ligne"><span>Test de placement${jeux.placement ? ` (fait le ${esc(jeux.placement.jour)})` : " (pas encore fait)"}</span><button class="bouton clair petit" id="refaire-placement">🎯 ${jeux.placement ? "Le refaire" : "Le faire"}</button></div>
         <div class="ligne"><span>Débloquer tous les jeux (sans attendre les étoiles)</span><input type="checkbox" id="tout-debloquer" ${jeux.toutDebloque ? "checked" : ""}></div>
         <div class="ligne petit-gris"><span>Séries de calcul · paires gagnées · mots révisés</span><span>${jeux.compteurs.seriesCalcul || 0} · ${jeux.compteurs.pairesGagnees || 0} · ${jeux.compteurs.motsRevises || 0}</span></div>
-        <p class="petit-gris">Les étoiles gagnées débloquent les jeux ; celles à dépenser achètent vies et pouvoirs à l'échoppe (une dépense ne referme aucun jeu). Chaque niveau atteint pour la première fois rapporte ${euros(EUROS_PAR_NIVEAU)}, dans le plafond de la semaine. Le niveau de chaque jeu monte après une série réussie à 80 % et redescend après deux séries sous 50 % ; vous pouvez le changer ici.</p>
+        <p class="petit-gris">Les étoiles gagnées débloquent les jeux ; celles à dépenser achètent vies et pouvoirs à l'échoppe (une dépense ne referme aucun jeu). Chaque niveau atteint pour la première fois rapporte ${euros(EUROS_PAR_NIVEAU)}, dans le plafond de la semaine. Le niveau de chaque jeu monte après une série réussie à ${Math.round(REGLES_NIVEAU.monte * 100)} % (60 % pour les jeux de paires) et redescend après deux séries sous 50 % ; vous pouvez le changer ici.</p>
       </div>
 
       <div class="carte">
@@ -150,6 +155,7 @@ function afficherParent(ecran) {
     <div class="voile" id="voile-apercu"><div class="carte aa apercu" id="apercu" style="width:900px"></div></div>`;
 
   const recharger = () => afficherParent(ecran);
+  $("#effacer-erreurs", ecran).onclick = () => { effacerErreurs(); message("Journal effacé ✔"); recharger(); };
   // version installée sur cet iPad (nom du cache du service worker), pour vérifier qu'une mise à jour est arrivée
   if (self.caches) caches.keys().then(cles => { const v = cles.find(c => /^lecture-v\d+$/.test(c)); if (v) $("#version", ecran).textContent += ` · version ${v.replace("lecture-", "")}`; });
   $("#retour", ecran).onclick = () => aller("accueil");
@@ -251,4 +257,30 @@ async function copier(texte) {
     document.body.append(t); t.focus(); t.select();
     message("Sélectionnez tout et copiez");
   }
+}
+
+// [v42] le Dojo et l'île : niveau et réussite par domaine sur 7 jours, questions les plus ratées, île, journal des erreurs
+function carteDojo() {
+  const depuis = plusJours(aujourdhui(), -6), jeux = etatJeux(), hist = (jeux.historique || []).filter(h => h.jour >= depuis);
+  const lignes = SALLES.map(s => {
+    const series = hist.filter(h => s.jeux.includes(h.id)), taux = series.length ? Math.round(series.reduce((t, h) => t + h.r, 0) / series.length * 100) : null;
+    return `<div class="ligne"><span>${s.emoji} ${esc(s.nom)}</span><span>${niveauSalle(s) ? `niveau ${niveauSalle(s)}` : "—"} · ${taux === null ? `<span class="petit-gris">pas de série cette semaine</span>` : `<b>${taux} %</b> <span class="petit-gris">(${series.length} série${series.length > 1 ? "s" : ""})</span>`}</span></div>`;
+  }).join("");
+  const comptes = {};
+  for (const r of lire("rates", []).filter(r => r.jour >= depuis)) comptes[r.enonce] = (comptes[r.enonce] || 0) + 1;
+  const ratees = Object.entries(comptes).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const ile = lire("ile", {}), ech = lire("echoppe", {}), errs = erreurs().slice(-10).reverse();
+  return `<div class="carte">
+    <h2>🥷 Le Dojo et l'île</h2>
+    <p class="petit-gris" style="margin-top:0">Réussite moyenne des séries des 7 derniers jours. Le niveau de chaque jeu se règle plus bas.</p>
+    ${lignes}
+    <h3>Questions les plus ratées (7 jours)</h3>
+    ${ratees.map(([e, n]) => `<div class="ligne"><span>${esc(e)}</span><b>${n}×</b></div>`).join("") || `<p class="petit-gris">Aucune question ratée cette semaine.</p>`}
+    <h3>L'île des maîtres</h3>
+    <div class="ligne"><span>Maîtres battus</span><b>${(ile.battus || []).length} / ${MAITRES_ILE.length}</b></div>
+    <div class="ligne"><span>Accessoires</span><span>${(ech.accessoires || []).map(c => ECHOPPE.accessoires.find(a => a.cle === c)?.emoji || "").join(" ") || "aucun"}</span></div>
+    <h3>Journal des erreurs de l'app</h3>
+    ${errs.map(x => `<div class="ligne"><span class="petit-gris">${esc(x.quand.slice(0, 16).replace("T", " "))} · ${esc(x.ecran || "")}</span><span>${esc(x.texte)}</span></div>`).join("") || `<p class="petit-gris">Aucune erreur notée.</p>`}
+    <div class="actions"><button class="mini" id="effacer-erreurs">Effacer le journal</button></div>
+  </div>`;
 }

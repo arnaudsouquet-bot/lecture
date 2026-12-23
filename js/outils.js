@@ -67,6 +67,16 @@ const minuterieNative = globalThis.setTimeout.bind(globalThis); // globalThis : 
 export const plusTardDurable = (f, ms) => minuterieNative(f, ms);
 
 // [v35] les réponses dans un ordre au hasard à chaque affichage : la place de la bonne réponse ne suit aucun motif
+// [v43] tire une question pas encore vue dans la série (« vues » : un Set gardé par l'écran)
+export function questionNeuve(tirage, vues) {
+  let q;
+  for (let essai = 0; essai < 40; essai++) {
+    q = tirage();
+    const cle = [q.enonce, q.figure || "", q.montrer || "", q.choix[q.reponse]].join("|");
+    if (!vues.has(cle)) { vues.add(cle); break; }
+  }
+  return q;
+}
 export function melangerChoix(q) {
   if (!q || !Array.isArray(q.choix) || q.choix.length < 2) return q;
   const ordre = melanger(q.choix.map((_, k) => k));
