@@ -43,6 +43,7 @@ export async function utiliserPouvoir(cle) {
   const e = etatEchoppe();
   if (!(e.sac[cle] > 0)) return false;
   e.sac = { ...e.sac, [cle]: e.sac[cle] - 1 };
+  if ((e.trouves || {})[cle] > 0) e.trouves = { ...e.trouves, [cle]: e.trouves[cle] - 1 }; // [v50] un objet trouvé part en premier
   await ecrire("echoppe", e);
   return true;
 }

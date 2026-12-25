@@ -2,18 +2,22 @@
 // dans 8 régions, et en chemin des coffres, des défis éclair, des ninjas errants et des pièges du brouillard.
 // [Arnaud 2026-12-15] Les énoncés se lisent SEULS : pas de 🔊, un mot touché est découpé en syllabes.
 // À 0 vie, l'île est fermée : la place du ninja, ses étoiles et ses accessoires sont gardés.
-import { ILE, ECHOPPE, COMBAT } from "../config.js";
+import { ILE, ECHOPPE, COMBAT, MAGIES, PIEGES } from "../config.js";
 import { ILES } from "../iles.js";
+import { cielDuJour, cielVu, cielPris } from "../ciel.js";
+import { trouverObjet, compagnon } from "../equipement.js";
+import { combatRodeur } from "./rodeur.js";
 import { salle } from "../salles.js";
 import { etatEchoppe, soldeEtoiles, terminer, equipes } from "../jeux.js";
 import { etatIle, regionDe, region, maitreEn, bossActuel, totalBattus, TOTAL_BOSS, difficulte, estVu, evenementEn, avancer, evenementFait, chemin, pas, ileOuverte, niveauRegion, preparerJour,
-  lieu, estBateau, estAccessible, dejaVisitee, voyager, battusSur, bossSur, maitreIle, domaineAAider, vautDouble } from "../ile.js";
+  lieu, enregistrer, rodeurEn, attaqueSurprise, tunnel, faibleConnu, senseiEn, estBateau, estAccessible, dejaVisitee, voyager, battusSur, bossSur, maitreIle, domaineAAider, vautDouble } from "../ile.js";
 import { preparation, entrainerPour } from "../entrainement.js";
 import { questionDe } from "../parcours-questions.js";
 import { enonceHTML, brancherSyllabes } from "../ecrit.js";
 import { colonnes } from "./quiz-ecrit.js";
 import { ouvrirMagasin } from "./echoppe.js";
 import { choisirMaitre } from "./combat.js";
+import { ouvrirLecon, leconVoulue } from "./sensei.js";
 import { aller } from "../session.js";
 import { ecrire } from "../store.js";
 import { dire } from "../voix.js";
@@ -35,19 +39,21 @@ export function ile(ecran) {
 
   function rendre() {
     const e = etatIle(), ech = etatEchoppe(), [nx, ny] = e.pos, ici = lieu();
-    const nouvelle = ILES.some(i => estAccessible(i, e) && !dejaVisitee(i.cle)), aider = ici !== ILES[0] ? domaineAAider() : null;
+    const nouvelle = ILES.some(i => estAccessible(i, e) && !dejaVisitee(i.cle)), aider = ici !== ILES[0] ? domaineAAider() : null, ami = compagnon(), ciel = cielDuJour();
     const cases = [];
     for (let y = 0; y < ILE.lignes; y++) for (let x = 0; x < ILE.colonnes; x++) {
-      const r = regionDe(x, y), vu = estVu(e, x, y), place = maitreEn(x, y), m = place && bossActuel(place.id, e), evt = vu && evenementEn(e, x, y);
+      const r = regionDe(x, y), vu = estVu(e, x, y), place = maitreEn(x, y), m = place && bossActuel(place.id, e), sensei = senseiEn(x, y), evt = vu && evenementEn(e, x, y), rodeur = vu && rodeurEn(e, x, y);
       const moi = x === nx && y === ny;
       let contenu = "";
-      if (moi) contenu = `<span class="ninja-ile">🥷</span>`;
+      if (moi) contenu = `<span class="ninja-ile">🥷${ami ? `<i>${ami.emoji}</i>` : ""}</span>`;
+      else if (rodeur) contenu = `<span class="rodeur-ile">${rodeur.emoji}</span>`;
       else if (m && vu) contenu = `<span class="maitre-ile rang${m.rang} ${m.conquis ? "battu" : difficulte(m)}">${m.emoji}<b>${m.conquis ? "✓" : preparation(m, e).ouvert ? m.niveau : "🔒"}</b></span>`;
       else if (m) contenu = `<span class="maitre-ile cache">?</span>`;
+      else if (sensei) contenu = `<span class="sensei">👴<i>📖</i></span>`;
       else if (estBateau(x, y)) contenu = `<span class="evt bateau">⛵</span>`;
       else if (evt && evt.type !== "piege") contenu = `<span class="evt">${EMOJI_EVT[evt.type]}</span>`;
       const choisie = choisi && m && m.id === choisi ? " choisie" : "";
-      cases.push(`<button class="case-ile ${vu ? "" : "brume"}${choisie}" data-case="${x},${y}" style="--c:${r.couleur}" aria-label="${esc(r.nom)}">${contenu}</button>`);
+      cases.push(`<button class="case-ile ${vu ? "" : "brume"}${choisie}${sensei ? " case-sensei" : ""}" data-case="${x},${y}" style="--c:${r.couleur}" aria-label="${esc(r.nom)}">${contenu}</button>`);
     }
     // noms des régions, posés au milieu de leur zone
     const noms = ici.regions.map(r => {
@@ -71,7 +77,10 @@ export function ile(ecran) {
         <div class="carte-ile" style="grid-template-columns:repeat(${ILE.colonnes},minmax(0,1fr))">${cases.join("")}${noms}</div>
         <div class="carte panneau-ile">
           ${m ? panneauMaitre(m) : `<h2>${esc(regionDe(nx, ny).emoji)} ${esc(regionDe(nx, ny).nom)}</h2>
-            <p class="lisible petit">Touche n'importe quel endroit : ton ninja y marche. En chemin, coffres, défis éclair et ninjas errants.</p>
+            <p class="lisible petit">Touche la carte : ton ninja y marche. Attention aux rôdeurs !</p>
+            <button class="ciel-jour ${ciel.bonus ? "bonus" : ciel.casse ? "casse" : "malus"}" id="ciel">${ciel.emoji} <b>${esc(ciel.nom)}</b><span>${ciel.casse ? "Cassé ! Bravo." : esc(ciel.texte)}</span></button>
+            <p class="lisible petit aide-sensei">👴 Le sensei t'apprend une chose, puis il te donne une magie.</p>
+            ${regionDe(nx, ny).salle ? `<button class="bouton vert" id="lecon">👴 Leçon du sensei</button>` : ""}
             ${aider ? `<p class="lisible petit aide-ile">⭐×2 en ce moment : les boss du domaine « ${esc(salle(aider).nom)} ».</p>` : ""}`}
           ${m ? "" : `<div class="legende-ile">
             <div class="leg">Niveau du maître</div>
@@ -92,6 +101,18 @@ export function ile(ecran) {
     if (y) y.onclick = () => allerVers([m.x, m.y], true);
     const s = $("#s-entrainer", ecran);
     if (s) s.onclick = () => entrainerPour(m);
+    if ($("#ciel", ecran)) $("#ciel", ecran).onclick = () => { if (!marche) montrerCiel(); };
+    const l = $("#lecon", ecran);
+    if (l) l.onclick = () => lecon(m ? region(m.region) : regionDe(nx, ny), m || null);
+  }
+
+  // [v49] la leçon s'ouvre par-dessus la carte ; au retour, on voit le boss dont le sceau vient de s'ouvrir
+  function lecon(r, boss) {
+    if (marche || !r.salle) return;
+    ouvrirLecon($("#voile", ecran), $("#bulle-syl", ecran), r, boss, vers => {
+      if (vers) { choisi = vers.id; if (vers.ile !== lieu().cle) voyager(vers.ile); }
+      rendre();
+    });
   }
 
   function panneauMaitre(m) {
@@ -99,11 +120,11 @@ export function ile(ecran) {
     return `<span class="etape-puce">${esc(r.nom)} · niveau ${m.niveau}</span>
       <div class="rangs-boss">${Array.from({ length: ILE.rangs }, (_, i) => `<i class="${i < m.rang - 1 || battu ? "ok" : i === m.rang - 1 ? "ici" : ""}"></i>`).join("")} Boss ${m.rang} sur ${ILE.rangs}</div>
       <div class="tete-maitre"><span class="emo-maitre">${m.emoji}</span><h2>${esc(m.nom)}</h2></div>
-      <div class="petit-gris">${esc(regionDomaine(r))} · ${p.coups} coups pour le battre${p.force ? ` <b class="force">💪 −${p.force} grâce au Dojo</b>` : ""}</div>
+      <div class="petit-gris">${esc(regionDomaine(r))} · ${p.coups} coups pour le battre${p.force ? ` <b class="force">💪 −${p.force} grâce à toi</b>` : ""}${p.enrage ? ` <b class="enrage">😡 +${p.enrage} enragé</b>` : ""}</div>
       ${p.ouvert ? `<button class="bouton ${battu ? "clair" : "rouge"}" id="y-aller">⚔️ ${battu ? "Le redéfier" : "Combattre"}</button>`
-        : `<div class="sceau">🔒 <b>Sceau : ${p.faites} sur ${p.requis}</b><br>Réussis ${p.requis - p.faites > 1 ? `${p.requis - p.faites} séries` : "une série"} au Dojo pour l'ouvrir.</div>`}
-      <button class="bouton ${p.ouvert ? "clair" : "vert"}" id="s-entrainer">🥋 M'entraîner</button>
-      <ul class="coups-boss">${m.specials.map(s => `<li>${COMBAT.effets[s.effet].emoji} <b>${esc(s.nom)}</b> : ${COMBAT.effets[s.effet].texte}</li>`).join("")}</ul>
+        : `<div class="sceau">🔒 <b>Sceau : ${p.faites} sur ${p.requis}</b><br>Réussis ${p.requis - p.faites > 1 ? `${p.requis - p.faites} leçons ou séries` : "une leçon ou une série"} pour l'ouvrir.</div>`}
+      <div class="deux-boutons"><button class="bouton ${p.ouvert ? "clair" : "vert"}" id="lecon">👴 Leçon</button><button class="bouton clair" id="s-entrainer">🥋 Dojo</button></div>
+      <ul class="coups-boss"><li>🎯 Point faible : ${faibleConnu(m.id) ? (x => `${x.emoji} <b>${esc(x.nom)}</b>`)(MAGIES.find(x => x.cle === faibleConnu(m.id))) : "❓ essaie une magie"}</li>${m.specials.map(s => `<li>${COMBAT.effets[s.effet].emoji} <b>${esc(s.nom)}</b> : ${COMBAT.effets[s.effet].texte}</li>`).join("")}</ul>
       ${p.ouvert ? `<div class="niveau-maitre ${battu ? "battu" : d}">${battu ? "✓ Case conquise : les 3 boss sont battus" : NIVEAUX[d]}</div>` : ""}
       <p class="petit-gris">${battu ? `⭐ +${Math.round(ILE.etoilesMaitre(m.niveau, m.rang) / 4)}` : `⭐ +${ILE.etoilesMaitre(m.niveau, m.rang) * (vautDouble(m) ? 2 : 1)}${vautDouble(m) ? " (double)" : ""} · ${euros(ILE.eurosMaitre(m.niveau, m.rang))}${m.rang === 1 ? ` · ${esc(r.bandeau[0])}` : ""}`}</p>`;
   }
@@ -139,6 +160,7 @@ export function ile(ecran) {
     if (m && estVu(e, x, y)) { choisi = m.id; rendre(); return; }
     choisi = null;
     if (estBateau(x, y) && e.pos[0] === x && e.pos[1] === y) return lesIles();
+    if (senseiEn(x, y) && e.pos[0] === x && e.pos[1] === y) return lecon(senseiEn(x, y), null);
     allerVers([x, y], false);
   }
 
@@ -152,15 +174,20 @@ export function ile(ecran) {
     let i = 0;
     const suivant = async () => {
       i = Math.min(etapes.length, i + p);
+      const rodeur = rodeurEn(etatIle(), ...etapes[i - 1]); // il était sur la case où le ninja arrive
       // les cases sautées par les bottes sont quand même découvertes
       for (let k = Math.max(0, i - p); k < i; k++) await avancer(...etapes[k]);
       if (!ecran.isConnected) return; // [v43] l'enfant a quitté l'île pendant un pas
       const [x, y] = etapes[i - 1], e = etatIle();
       rendre();
+      if (rodeur) { marche = false; return rodeurAttaque(rodeur); }
       const evt = evenementEn(e, x, y) || (p > 1 && i >= 2 && evenementEn(e, ...etapes[i - 2]));
       if (evt) { marche = false; return evenement(evt); }
+      const surprise = await attaqueSurprise();
+      if (!ecran.isConnected) return;
+      if (surprise) { marche = false; return rodeurAttaque(surprise); }
       if (i < etapes.length) setTimeout(suivant, 220);
-      else { marche = false; if (combattre) lancerCombat(); else if (estBateau(x, y)) lesIles(); }
+      else { marche = false; if (combattre) lancerCombat(); else if (estBateau(x, y)) lesIles(); else if (senseiEn(x, y)) lecon(senseiEn(x, y), null); }
     };
     suivant();
   }
@@ -169,6 +196,40 @@ export function ile(ecran) {
     if (!choisi || !preparation(bossActuel(choisi)).ouvert) return;
     choisirMaitre(choisi);
     aller("combat");
+  }
+
+  /* ---------- [v51] rôdeurs et ciel du jour ---------- */
+
+  const refermer = () => { $("#voile", ecran).classList.remove("visible"); if (!ileOuverte()) { ecran.innerHTML = ""; return repos(ecran); } rendre(); };
+  function rodeurAttaque(rodeur) {
+    const [x, y] = etatIle().pos, ici = regionDe(x, y), r = ici.salle ? ici : regionDe(rodeur.x, rodeur.y);
+    combatRodeur($("#voile", ecran), $("#bulle-syl", ecran), rodeur, r, Math.min(10, niveauRegion(r)), refermer);
+  }
+  async function montrerCiel() {
+    const c = cielDuJour(), voile = $("#voile", ecran);
+    const objets = c.cle === "marchand" && !c.pris ? ECHOPPE.pouvoirs.filter(p => p.temporaire && (etatEchoppe().sac[p.cle] || 0) < ECHOPPE.stockMax) : [];
+    const magies = c.cle === "magie" && !c.pris && (etatIle().magies || []).length < ILE.magiesMax ? MAGIES : [];
+    const cartes = [...objets.map(p => [p.cle, p.emoji, p.nom, PHRASES[p.effet]]), ...magies.map(x => [x.cle, x.emoji, x.nom, x.effet])];
+    const rien = (c.cle === "marchand" || c.cle === "magie") && !cartes.length;
+    voile.innerHTML = `<div class="carte boite-evt ciel-boite"><div class="petit-gris">Le ciel du jour</div><div class="emo-evt">${c.emoji}</div><h2>${esc(c.nom)}</h2>
+      <p class="lisible">${rien ? (c.pris ? "Tu as déjà pris ton cadeau aujourd'hui." : "Ton sac est plein. Reviens plus tard !") : c.casse ? "Tu as cassé ce malus. Bravo !" : esc(c.texte)}</p>
+      ${cartes.length ? `<div class="choix-magies">${cartes.map(([cle, emo, nom, effet]) => `<button class="carte une-magie" data-cadeau="${cle}"><span class="emo-evt">${emo}</span><b>${esc(nom)}</b><span>${esc(effet)}</span></button>`).join("")}</div>` : ""}
+      ${!c.bonus && !c.casse ? `<p class="lisible petit">Une leçon réussie du sensei casse le malus. 👴</p><button class="bouton vert" id="casser">👴 Leçon du sensei</button>` : ""}
+      <button class="bouton ${!c.bonus && !c.casse ? "clair" : "vert"}" id="fermer">${cartes.length ? "Plus tard" : "Continuer ▶"}</button></div>`;
+    voile.classList.add("visible");
+    if (!c.vu) { dire(c.bonus ? PHRASES.cielBonus : PHRASES.cielMalus); await cielVu(); }
+    if (!voile.isConnected) return;
+    $("#fermer", voile).onclick = refermer;
+    if ($("#casser", voile)) $("#casser", voile).onclick = () => { const ici = regionDe(...etatIle().pos); lecon(ici.salle ? ici : lieu().regions.find(r => r.salle === domaineAAider()), null); };
+    let pris = false;
+    $$("[data-cadeau]", voile).forEach(b => b.onclick = async () => {
+      if (pris) return; pris = true;
+      await cielPris();
+      if (c.cle === "magie") await enregistrer({ magies: [...(etatIle().magies || []), b.dataset.cadeau] });
+      else { const ech = etatEchoppe(); await ecrire("echoppe", { ...ech, sac: { ...ech.sac, [b.dataset.cadeau]: (ech.sac[b.dataset.cadeau] || 0) + 1 } }); }
+      dire(PHRASES.achete);
+      if (ecran.isConnected) refermer();
+    });
   }
 
   /* ---------- événements en chemin ---------- */
@@ -181,11 +242,13 @@ export function ile(ecran) {
     voile.classList.add("visible");
     if (evt.type === "coffre") {
       // [v42] un coffre donne des étoiles, un pouvoir ou une vie (HYPOTHÈSE : 60 %, 25 %, 15 %)
-      const ech = etatEchoppe(), tirage = Math.random();
+      const tirage = Math.random(); let ech = etatEchoppe();
       const pouvoirsLibres = ECHOPPE.pouvoirs.filter(p => (ech.sac[p.cle] || 0) < ECHOPPE.stockMax);
       let gain;
+      const objet = tirage <= 0.85 && tirage > 0.45 ? await trouverObjet() : null; // [v51] objet temporaire trouvé
       await evenementFait(evt.x, evt.y);
       if (tirage > 0.85 && ech.vies < ECHOPPE.viesMax) { await ecrire("echoppe", { ...ech, vies: ech.vies + 1 }); gain = "❤️ +1 vie"; }
+      else if (objet) gain = `${objet.emoji} ${esc(objet.nom)}`;
       else if (tirage > 0.6 && pouvoirsLibres.length) {
         const p = pouvoirsLibres[Math.floor(Math.random() * pouvoirsLibres.length)];
         await ecrire("echoppe", { ...ech, sac: { ...ech.sac, [p.cle]: (ech.sac[p.cle] || 0) + 1 } }); gain = `${p.emoji} ${esc(p.nom)}`;
@@ -197,9 +260,10 @@ export function ile(ecran) {
       $("#fermer", voile).onclick = () => { voile.classList.remove("visible"); rendre(); };
       return;
     }
-    const titres = { defi: ["⚡", "Défi éclair !", PHRASES.defiEclair], errant: ["🥷", "Un ninja errant te défie !", PHRASES.ninjaErrant], piege: ["🌫️", "Le brouillard t'a piégé !", PHRASES.piege] };
+    const piege = PIEGES[evt.sorte] || PIEGES.brouillard;
+    const titres = { defi: ["⚡", "Défi éclair !", PHRASES.defiEclair], errant: ["🥷", "Un ninja errant te défie !", PHRASES.ninjaErrant], piege: [piege.emoji, piege.titre, PHRASES[piege.phrase]] };
     const [emo, titre, phrase] = titres[evt.type];
-    const total = evt.type === "defi" ? 1 : evt.type === "errant" ? 3 : (equipes().includes("cape") ? 1 : ILE.questionsPiege);
+    const total = evt.type === "defi" ? 1 : evt.type === "errant" ? 3 : (equipes().includes("cape") || evt.sorte === "tunnel" ? 1 : ILE.questionsPiege);
     let n = 0, justes = 0, etoiles = 0;
     const vues = new Set();
     dire(phrase);
@@ -244,9 +308,9 @@ export function ile(ecran) {
         if (!fini) { repondu = false; return poser(); }
         await evenementFait(evt.x, evt.y);
         if (etoiles) await terminer(etoiles, "ile");
-        if (evt.type === "piege") dire(PHRASES.sorti);
+        if (evt.type === "piege") { if (evt.sorte === "tunnel") await tunnel(); else if (!evt.sorte || evt.sorte === "brouillard") dire(PHRASES.sorti); }
         voile.innerHTML = `<div class="carte boite-evt"><div class="emo-evt">${evt.type === "piege" ? "☀️" : etoiles ? "🎉" : "💨"}</div>
-          <h2>${evt.type === "piege" ? "Tu es sorti du brouillard !" : etoiles ? "Bien joué !" : "Le défi est passé."}</h2>
+          <h2>${evt.type === "piege" ? piege.sortie : etoiles ? "Bien joué !" : "Le défi est passé."}</h2>
           ${etoiles ? `<div class="gros">⭐ +${etoiles}</div>` : ""}<button class="bouton vert" id="fermer">Continuer ▶</button></div>`;
         $("#fermer", voile).onclick = () => { voile.classList.remove("visible"); rendre(); };
       };
@@ -255,7 +319,10 @@ export function ile(ecran) {
   }
 
   rendre();
-  dire(PHRASES[lieu().phrase]);
+  const voulue = leconVoulue();
+  if (voulue) lecon(region(voulue.region), voulue);
+  else if (!cielDuJour().vu) montrerCiel(); // [v51] annoncé une fois par jour, en arrivant
+  else dire(PHRASES[lieu().phrase]);
 }
 
 // [v40, maquette Repos] plus de vies : l'île est fermée
@@ -266,14 +333,20 @@ function repos(ecran) {
     <div class="repos carte">
       <div style="font-size:72px">🌙</div>
       <h2>Plus de vies pour l'instant</h2>
-      <p class="lisible">L'île est fermée. Retourne au Dojo : chaque série réussie te rend une vie.</p>
+      <p class="lisible">L'île est fermée. Une leçon du sensei réussie te rend une vie. Une série au Dojo aussi.</p>
       <div class="carte prochaine-vie"><b>Ta prochaine vie</b><span>Réussis une série du Dojo (75 % de bonnes réponses ou plus), ou gagne un duel des tables. Demain matin, tu retrouves aussi ${ECHOPPE.viesParJour} vies.</span></div>
       <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
-        <button class="bouton vert" id="dojo">🥋 Aller au Dojo</button>
+        <button class="bouton vert" id="lecon">👴 Leçon du sensei</button>
+        <button class="bouton clair" id="dojo">🥋 Aller au Dojo</button>
         <button class="bouton rouge ${solde < ECHOPPE.prixVie ? "terne" : ""}" id="vie">Acheter une vie · ⭐ ${ECHOPPE.prixVie}</button>
       </div>
       <p class="petit-gris">Ta place sur l'île, tes étoiles et tes accessoires sont gardés.</p>
-    </div>`;
+    </div><div class="voile-ile" id="voile"></div><div class="bulle-syl" id="bulle-syl"></div>`;
+  // [v49] la leçon marche aussi sans vie : celle du boss visé, sinon de la région du ninja, sinon du domaine le moins travaillé
+  const vise = leconVoulue() || (choisi && bossActuel(choisi)), ici = regionDe(...etatIle().pos), aider = domaineAAider();
+  const r = vise ? region(vise.region) : ici.salle ? ici : lieu().regions.find(x => x.salle === aider);
+  const apprendre = () => ouvrirLecon($("#voile", ecran), $("#bulle-syl", ecran), r, vise || null, vers => { if (vers) choisi = vers.id; ecran.innerHTML = ""; ile(ecran); });
+  $("#lecon", ecran).onclick = apprendre;
   dire(PHRASES.ileFermee);
   $("#retour", ecran).onclick = () => aller("accueil");
   $("#dojo", ecran).onclick = () => aller("accueil");

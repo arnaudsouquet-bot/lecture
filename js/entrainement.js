@@ -4,10 +4,12 @@
 import { lire, ecrire } from "./store.js";
 import { ILE, MISSION, JEU_DE_SPECIALITE, ECHOPPE } from "./config.js";
 import { CASES_BOSS } from "./iles.js";
-import { etatIle, bossActuel, region, rangBattu, enregistrer, dejaVisitee } from "./ile.js";
+import { etatIle, bossActuel, region, rangBattu, enregistrer, dejaVisitee, domaineAAider } from "./ile.js";
 import { etatEchoppe, estDebloque, niveauDe, terminer } from "./jeux.js";
 import { choisirSalle, salleDuJeu } from "./salles.js";
 import { jour } from "./outils.js";
+import { cielDuJour } from "./ciel.js";
+import { gagnerMateriau } from "./equipement.js";
 import { aller } from "./session.js";
 
 /* ---------- le sceau et la force ---------- */
@@ -19,7 +21,9 @@ export function preparation(m, e = etatIle()) {
   const total = Math.max(0, seriesDe(e, region(m.region).salle) - ((e.depart || {})[m.id] || 0));
   const requis = m.conquis ? 0 : ILE.sceaux[m.rang - 1] || 0;
   const force = Math.min(ILE.forceMax, Math.max(0, total - requis), Math.max(0, m.coups - ILE.coupsMin));
-  return { requis, faites: Math.min(total, requis), ouvert: total >= requis, force, coups: m.coups - force };
+  // [v51] jour de boss enragés dans ce domaine : 2 coups de plus, jusqu'à ce qu'une leçon casse le malus
+  const c = cielDuJour(), enrage = c.cle === "enrages" && !c.casse && c.salle.cle === region(m.region).salle ? ILE.coupsEnrages : 0;
+  return { requis, faites: Math.min(total, requis), ouvert: total >= requis, force, enrage, coups: m.coups - force + enrage };
 }
 
 /* ---------- le bon jeu pour s'entraîner ---------- */
@@ -65,14 +69,16 @@ export async function serieReussie(salle) {
   const e = etatIle(), apres = { ...e, series: { ...e.series, [salle]: seriesDe(e, salle) + 1 } };
   const boss = CASES_BOSS.filter(m => dejaVisitee(m.ile) && region(m.region).salle === salle && rangBattu(e, m.id) < ILE.rangs)
     .map(m => { const b = bossActuel(m.id, e); return { b, av: preparation(b, e), ap: preparation(b, apres) }; });
+  const nMateriau = domaineAAider() === salle ? 2 : 1; // [v52] deux matériaux dans le domaine le moins travaillé
   const mission = etatMission(), nouveau = mission.domaines.length < MISSION.domaines && !mission.domaines.includes(salle);
   const domaines = nouveau ? [...mission.domaines, salle] : mission.domaines, coffre = nouveau && domaines.length === MISSION.domaines;
   await Promise.all([
     enregistrer({ series: apres.series }),
+    gagnerMateriau(salle, nMateriau),
     nouveau ? ecrire("mission", { ...mission, domaines, coffres: mission.coffres + (coffre ? 1 : 0) }) : null
   ]);
   return {
-    salle, nouveau, coffre, faits: domaines.length,
+    salle, nMateriau, nouveau, coffre, faits: domaines.length,
     ouverts: boss.filter(x => !x.av.ouvert && x.ap.ouvert).map(x => x.b),
     avances: boss.filter(x => !x.ap.ouvert).map(x => ({ boss: x.b, faites: x.ap.faites, requis: x.ap.requis })),
     force: boss.some(x => x.ap.force > x.av.force)

@@ -4,6 +4,7 @@
 // { enonce, choix: [4 textes], reponse: index, explication, cle: mot à surligner par l'œil du hibou }.
 import { hasard, melanger } from "./outils.js";
 import { BANQUES } from "./banques/index.js";
+import { EXPERTS } from "./banques/experts.js";
 
 const tirer = liste => liste[Math.floor(Math.random() * liste.length)];
 
@@ -241,5 +242,6 @@ export const specialitePrete = cle => cle === "tout" || cle in SPECIALITES;
 // une question de la spécialité (le Dragon mélange toutes les spécialités prêtes)
 export function questionDe(specialite, niveau) {
   const cle = specialite === "tout" ? tirer(Object.keys(SPECIALITES)) : specialite;
+  if (niveau > 10 && EXPERTS[cle]) return produire(EXPERTS[cle], Math.min(12, niveau)); // [v52] boss de niveaux 11 et 12
   return produire(SPECIALITES[cle], Math.max(1, Math.min(10, niveau)));
 }

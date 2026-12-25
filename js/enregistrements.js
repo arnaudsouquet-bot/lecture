@@ -5,7 +5,7 @@ const fichiers = {}; // dossier (« commun » ou id d'article) → adresses des 
 
 export async function chargerEnregistrements(dossiers) {
   // [v47] chargés ensemble mais rangés toujours dans le même ordre : un mot présent dans deux dossiers garde le même son
-  const listes = await Promise.all(["commun", "mots", ...dossiers, "licorne", "sons"].map(async d => {
+  const listes = await Promise.all(["commun", "mots", ...dossiers, "licorne", "sons", "lecons"].map(async d => {
     try {
       const r = await fetch(`fiches/audio/${d}/index.json`);
       return r.ok ? [d, await r.json()] : null;
@@ -23,7 +23,7 @@ export const estEnregistre = id => !!fichiers[id];
 // télécharge les fichiers manquants : le service worker les garde (cache « lecture-audio »)
 export async function mettreHorsLigne(dossiers) {
   if (!("caches" in window)) return;
-  const urls = ["commun", "mots", "licorne", "sons", ...dossiers].flatMap(d => fichiers[d] || []);
+  const urls = ["commun", "mots", "licorne", "sons", "lecons", ...dossiers].flatMap(d => fichiers[d] || []);
   const manquants = [];
   for (const u of urls) if (!(await caches.match(new URL(u, location.href).href))) manquants.push(u);
   let i = 0;

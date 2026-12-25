@@ -1,5 +1,5 @@
 // [v46] La mission du jour (3 séries réussies dans 3 domaines différents), son coffre, et les annonces de fin de série.
-import { MISSION, SALLES } from "../config.js";
+import { MISSION, SALLES, MATERIAUX } from "../config.js";
 import { etatMission, pouvoirsDuCoffre, ouvrirCoffre, bossVise } from "../entrainement.js";
 import { bossActuel, region } from "../ile.js";
 import { salle } from "../salles.js";
@@ -13,13 +13,15 @@ import { $, $$, esc, confettis } from "../outils.js";
 
 export const points = n => `<span class="points-mission">${Array.from({ length: MISSION.domaines }, (_, i) => `<i class="${i < n ? "ok" : ""}"></i>`).join("")}</span>`;
 
-// ce que la série réussie vient d'apporter (écrans « bravo » et victoire d'un duel) : deux cartes au plus
+// ce que la série réussie vient d'apporter (écrans « bravo » et victoire d'un duel) : trois cartes au plus
 export function annoncesSerie(s) {
   if (!s) return "";
   const nom = salle(s.salle).nom, un = s.ouverts[0], deux = s.avances[0], cartes = [];
   if (un) cartes.push(["🔓", `Le sceau est brisé : ${esc(s.ouverts.map(b => b.nom).join(", "))} !`, "Tu peux le combattre."]);
-  else if (deux) cartes.push(["🔒", `${esc(deux.boss.nom)} : sceau ${deux.faites} sur ${deux.requis}`, `Encore ${deux.requis - deux.faites} série pour le combattre.`]);
+  else if (deux) cartes.push(["🔒", `${esc(deux.boss.nom)} : sceau ${deux.faites} sur ${deux.requis}`, `Encore ${deux.requis - deux.faites} leçon ou série pour le combattre.`]);
   else if (s.force) cartes.push(["💪", "+1 force !", `Les boss de « ${esc(nom)} » ont un coup de moins.`]);
+  const mat = MATERIAUX[s.salle];
+  if (mat) cartes.push([mat.emoji, `+${s.nMateriau} ${mat.nom}`, "Pour la forge du magasin."]);
   if (s.coffre) cartes.push(["🎁", "Mission réussie !", "Un coffre t'attend."]);
   else if (s.nouveau) cartes.push(["🎁", `Mission du jour ${points(s.faits)}`, `Encore ${MISSION.domaines - s.faits} dans un autre domaine.`]);
   return cartes.map(([emo, titre, texte]) => `<div class="carte annonce"><span class="emo anim-rebond">${emo}</span><div><b>${titre}</b><br><span class="petit-gris">${texte}</span></div></div>`).join("");
@@ -50,7 +52,7 @@ export default function mission(ecran) {
   function domaines() {
     const n = m.domaines.length, finie = n >= MISSION.domaines;
     ecran.innerHTML = `${entete}
-      <div class="carte mission-tete">${points(n)}<div class="lisible">${finie ? "Mission réussie ! La prochaine arrive demain." : `Réussis une série dans ${MISSION.domaines} domaines différents. Tu gagnes un coffre.`}</div></div>
+      <div class="carte mission-tete">${points(n)}<div class="lisible">${finie ? "Mission réussie ! La prochaine arrive demain." : `Réussis une leçon ou une série dans ${MISSION.domaines} domaines différents. Tu gagnes un coffre.`}</div></div>
       <div class="salles domaines">${SALLES.map(s => tuileDomaine(s, m.domaines.includes(s.cle))).join("")}</div>`;
     brancherDomaines(ecran);
   }

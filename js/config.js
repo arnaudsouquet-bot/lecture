@@ -52,20 +52,58 @@ export const ECHOPPE = {                   // HYPOTHÈSE : nombres et prix
     { cle: "verite", nom: "Le parchemin de vérité", emoji: "📜", prix: 30, effet: "effetVerite" },
     { cle: "hibou", nom: "L'œil du hibou", emoji: "🦉", prix: 25, effet: "effetHibou" },
     { cle: "bouclier", nom: "Le bouclier de bambou", emoji: "🛡️", prix: 20, effet: "effetBouclier" },
-    { cle: "sabre", nom: "Le sabre de feu", emoji: "🔥", prix: 40, effet: "effetSabre" }
+    { cle: "sabre", nom: "Le sabre de feu", emoji: "🔥", prix: 40, effet: "effetSabre" },
+    // [v50] objets temporaires : achetés ici ou trouvés sur la carte. HYPOTHÈSE : noms, prix et effets.
+    { cle: "potion", nom: "La potion de vie", emoji: "🧪", prix: 25, effet: "effetPotion", temporaire: true },
+    { cle: "fumee", nom: "La bombe de fumée", emoji: "💨", prix: 35, effet: "effetFumee", temporaire: true },
+    { cle: "clone", nom: "Le clone de l'ombre", emoji: "👥", prix: 35, effet: "effetClone", temporaire: true },
+    { cle: "eclair", nom: "Les bottes d'éclair", emoji: "👟", prix: 30, effet: "effetEclair", temporaire: true }
   ],
   // [v39, maquette Magasin] accessoires gardés pour toujours ; on en équipe au plus equipesMax.
-  // HYPOTHÈSE : prix du sabre et de la cape (la maquette les montre déjà équipés), nombre d'accessoires équipés.
+  // [v52] « bonus » : voir equipement.js, multiplié par le niveau de forge ; « salle » : le matériau qui l'améliore ; « tenue » : 3 pièces.
+  // HYPOTHÈSE : prix, noms et effets.
   equipesMax: 3,
   accessoires: [
-    { cle: "sabre-argent", nom: "Sabre d'argent", emoji: "🗡️", prix: 100, effet: "Ton 1er coup de chaque combat compte double." },
-    { cle: "armure", nom: "Armure de bambou", emoji: "🎋", prix: 120, effet: "Ta 1re erreur de chaque combat ne coûte pas de vie." },
+    { cle: "sabre-argent", nom: "Sabre d'argent", emoji: "🗡️", prix: 100, bonus: { premier: 1 }, salle: "calcul", effetN: "Ton 1er coup de chaque combat : −{n} de plus." },
+    { cle: "armure", nom: "Armure de bambou", emoji: "🎋", prix: 120, bonus: { armure: 1 }, salle: "lecture", effetN: "Ta défense ratée ne coûte pas de vie, {n} fois par combat." },
     { cle: "longue-vue", nom: "Longue-vue", emoji: "🔭", prix: 90, effet: "Sur l'île, tu vois ce que cachent les cases voisines." },
-    { cle: "cape", nom: "Cape bleue", emoji: "🧣", prix: 60, effet: "Pour le style. Les pièges du brouillard durent moins." },
-    { cle: "casque", nom: "Casque du dragon", emoji: "⛑️", prix: 300, effet: "Tu commences chaque combat avec un bouclier." },
-    { cle: "bottes", nom: "Bottes de vent", emoji: "👢", prix: 150, effet: "Tu avances de 2 cases au lieu d'une." }
+    { cle: "cape", nom: "Cape bleue", emoji: "🧣", prix: 60, effet: "Pour le style. Les pièges durent moins." },
+    { cle: "bottes", nom: "Bottes de vent", emoji: "👢", prix: 150, effet: "Tu avances de 2 cases au lieu d'une." },
+    { cle: "lanterne", nom: "Lanterne du sensei", emoji: "🏮", prix: 80, bonus: { lecon: 3 }, salle: "savoir", effet: "Chaque leçon réussie donne 3 étoiles de plus par niveau." },
+    { cle: "masque-feu", nom: "Masque de feu", emoji: "👺", prix: 140, tenue: "feu", bonus: { magie: 1 }, salle: "demain", effetN: "Tes magies de feu et d'éclair : −{n} de plus." },
+    { cle: "gants-feu", nom: "Gants de braise", emoji: "🧤", prix: 160, tenue: "feu", bonus: { puissant: 1 }, salle: "calcul", effetN: "Ton 1er coup puissant : −{n} de plus." },
+    { cle: "cape-feu", nom: "Manteau de flammes", emoji: "🧥", prix: 180, tenue: "feu", bonus: { energie: 1 }, salle: "ecriture", effetN: "Tu commences avec {n} énergie{s}." },
+    { cle: "bottes-glace", nom: "Patins de glace", emoji: "⛸️", prix: 140, tenue: "glace", bonus: { esquive: 1 }, salle: "geometrie", effetN: "{n} esquive{s} par combat touche{s2} aussi le boss." },
+    { cle: "bouclier-glace", nom: "Bouclier de givre", emoji: "🧊", prix: 200, tenue: "glace", bonus: { parade: 1 }, salle: "logique", effetN: "Tu commences avec {n} bouclier{s}." },
+    { cle: "collier-glace", nom: "Collier de neige", emoji: "📿", prix: 160, tenue: "glace", bonus: { armure: 1 }, salle: "memoire", effetN: "Ta défense ratée ne coûte pas de vie, {n} fois par combat." },
+    { cle: "etoile-ombre", nom: "Étoile de lancer", emoji: "✴️", prix: 140, tenue: "ombre", bonus: { contre: 1 }, salle: "logique", effetN: "Ton 1er contre : −{n} de plus." },
+    { cle: "lunettes-ombre", nom: "Lunettes de nuit", emoji: "🕶️", prix: 120, tenue: "ombre", bonus: { etoiles: 5 }, salle: "savoir", effet: "5 étoiles de plus par niveau, à chaque boss battu." },
+    { cle: "ceinture-ombre", nom: "Ceinture d'ombre", emoji: "🎗️", prix: 180, tenue: "ombre", bonus: { premier: 1 }, salle: "ecriture", effetN: "Ton 1er coup de chaque combat : −{n} de plus." },
+    { cle: "casque", nom: "Casque du dragon", emoji: "⛑️", prix: 300, tenue: "dragon", bonus: { parade: 1 }, salle: "memoire", effetN: "Tu commences avec {n} bouclier{s}." },
+    { cle: "griffes", nom: "Griffes du dragon", emoji: "🐾", prix: 260, tenue: "dragon", bonus: { contre: 1 }, salle: "geometrie", effetN: "Ton 1er contre : −{n} de plus." },
+    { cle: "ecailles", nom: "Écailles du dragon", emoji: "🐲", prix: 280, tenue: "dragon", bonus: { energie: 1 }, salle: "demain", effetN: "Tu commences avec {n} énergie{s}." }
   ]
 };
+
+// [v52] une tenue = ses 3 pièces portées ensemble. HYPOTHÈSE : bonus.
+export const TENUES = [
+  { cle: "feu", nom: "Tenue de Feu", emoji: "🔥", bonus: { puissant: 1, magie: 1 }, effet: "1er coup puissant et magies : −1 de plus." },
+  { cle: "glace", nom: "Tenue de Glace", emoji: "❄️", bonus: { gel: 1 }, effet: "La 1re attaque du boss est gelée." },
+  { cle: "ombre", nom: "Tenue d'Ombre", emoji: "🌑", bonus: { etoiles: 10 }, effet: "10 étoiles de plus à chaque boss battu." },
+  { cle: "dragon", nom: "Tenue du Dragon", emoji: "🐉", bonus: { energie: 2 }, effet: "2 énergies de plus au départ." }
+];
+// [v52] matériaux : un par domaine, gagnés seulement en apprenant (leçon ou série réussie). HYPOTHÈSE : noms et coûts.
+export const MATERIAUX = {
+  lecture: { nom: "bambou", emoji: "🎋" }, ecriture: { nom: "encre", emoji: "🖋️" }, calcul: { nom: "fer", emoji: "🔩" }, geometrie: { nom: "brique", emoji: "🧱" },
+  logique: { nom: "cristal", emoji: "💎" }, memoire: { nom: "perle", emoji: "🔮" }, savoir: { nom: "graine", emoji: "🌰" }, demain: { nom: "puce", emoji: "💾" }
+};
+export const FORGE = [{ etoiles: 50, n: 3 }, { etoiles: 100, n: 6 }]; // bronze → argent, argent → or
+export const METAUX = ["bronze", "argent", "or"];
+export const COMPAGNONS = [
+  { cle: "chat", nom: "Le chat", emoji: "🐈", etoiles: 80, salle: "lecture", n: 3 }, { cle: "chien", nom: "Le chien", emoji: "🐕", etoiles: 80, salle: "savoir", n: 3 },
+  { cle: "lapin", nom: "Le lapin", emoji: "🐇", etoiles: 100, salle: "memoire", n: 4 }, { cle: "hibou", nom: "Le hibou", emoji: "🦉", etoiles: 120, salle: "logique", n: 5 },
+  { cle: "renard", nom: "Le renard", emoji: "🦊", etoiles: 150, salle: "ecriture", n: 5 }, { cle: "dragon", nom: "Le bébé dragon", emoji: "🐉", etoiles: 300, salle: "calcul", n: 8 }
+];
 
 // Le parcours du combattant [Arnaud 2026-12-15, PLAN-DOJO.md] : 8 maîtres, chacun avec sa spécialité.
 // Ordre validé avec le plan : les 4 premiers utilisent des spécialités prêtes ; les autres arrivent avec leurs salles.
@@ -103,11 +141,39 @@ export const ILE = {
   sceaux: [0, 1, 2],
   // [v48] HYPOTHÈSE : nouvelles îles, étoiles doublées contre les boss du domaine le moins travaillé depuis 14 jours
   joursAide: 14,
+  // [v49] le sensei : 5 questions, 4 justes pour réussir (Arnaud 2026-12-25 : compte comme une série du Dojo)
+  // [v51] rôdeurs : 4 par jour et par île (7 un jour de meute), 2 attaques surprises par jour au plus. HYPOTHÈSE.
+  rodeurs: 4, rodeursMeute: 7, attaquesParJour: 2, chanceAttaque: 0.4, objetRodeur: 0.6, etoilesRodeur: 6, etoilesCiel: 5, coupsEnrages: 2,
+  questionsLecon: 5, justesLecon: 4, magiesMax: 3, etoilesSansMagie: 10, // HYPOTHÈSE : 3 magies en réserve, étoiles si elle est pleine
   forceMax: 3, coupsMin: 4,  // HYPOTHÈSE : chaque série en plus enlève un coup au boss (3 au plus) ; il en garde toujours 4
   // événements du jour, posés au hasard sur des cases libres
   evenements: { coffre: 5, defi: 4, errant: 3, piege: 3 },
   etoilesCoffre: [5, 12], etoilesDefi: 5, etoilesErrant: 3, questionsPiege: 2
 };
+// [v51] ennemis qui se promènent, pièges et ciel du jour (PLAN-CARTE.md, étape C3). HYPOTHÈSE : noms, nombres et effets.
+export const RODEURS = [["Le raton voleur", "🦝"], ["Le sanglier fou", "🐗"], ["Le petit fantôme", "👻"], ["Le serpent rusé", "🐍"], ["Le masque farceur", "👺"], ["Le gobelin", "👹"]];
+export const PIEGES = {
+  brouillard: { emoji: "🌫️", titre: "Le brouillard t'a piégé !", sortie: "Tu es sorti du brouillard !", phrase: "piege" },
+  toile: { emoji: "🕸️", titre: "Une toile géante !", sortie: "Tu as coupé la toile !", phrase: "piegeToile" },
+  sable: { emoji: "⏳", titre: "Des sables mouvants !", sortie: "Tu es sorti du sable !", phrase: "piegeSable" },
+  tunnel: { emoji: "🕳️", titre: "Un tunnel secret !", sortie: "Le tunnel t'a emmené ailleurs !", phrase: "piegeTunnel" }
+};
+export const CIELS = [
+  { cle: "etoiles", bonus: true, nom: "Pluie d'étoiles", emoji: "🌠", texte: "Chaque leçon et chaque boss donnent 5 étoiles de plus." },
+  { cle: "marchand", bonus: true, nom: "Marchand généreux", emoji: "🧳", texte: "Il t'offre un objet. Choisis !" },
+  { cle: "magie", bonus: true, nom: "Vent magique", emoji: "✨", texte: "Une magie est offerte. Choisis !" },
+  { cle: "brume", bonus: false, nom: "Brouillard épais", emoji: "🌫️", texte: "Tu ne vois que ta case." },
+  { cle: "enrages", bonus: false, nom: "Boss enragés", emoji: "😡", texte: "Les boss du domaine « {domaine} » ont 2 coups de plus." },
+  { cle: "meute", bonus: false, nom: "Meute de rôdeurs", emoji: "🐾", texte: "Il y a plus de rôdeurs sur la carte." }
+];
+// [v49] magies données par le sensei : une réserve de 3, une par combat, perdue une fois lancée. HYPOTHÈSE : noms et effets.
+// Aucune ne donne la bonne réponse.
+export const MAGIES = [
+  { cle: "feu", nom: "Boule de feu", emoji: "🔥", effet: "−2 coups pour le boss" },
+  { cle: "glace", nom: "Mur de glace", emoji: "❄️", effet: "Le boss gèle : sa prochaine attaque est bloquée" },
+  { cle: "foudre", nom: "Éclair", emoji: "⚡", effet: "−1 coup, brise son bouclier, +2 énergies" },
+  { cle: "vent", nom: "Grand vent", emoji: "🌬️", effet: "Chasse le brouillard. Ton prochain coup compte double" }
+];
 // [v46] la mission du jour : séries réussies dans des domaines différents ; étoiles si le sac est plein (HYPOTHÈSE)
 export const MISSION = { domaines: 3, etoiles: 30 };
 // [v46] le jeu du Dojo qui entraîne à chaque spécialité des boss (« M'entraîner pour le battre »)
@@ -188,9 +254,18 @@ export const BOSS_SUIVANTS = {
 export const COMBAT = {
   energieMax: 5, energiePerdue: 2,       // [v45] une erreur coûte 2 énergies ; seul le vol d'énergie du boss la vide
   comboBonus: 3,                          // toutes les 3 bonnes réponses d'affilée : un coup de plus
-  specialTous: 4,                         // le maître prépare son coup spécial toutes les 4 questions
+  // [v50] le combat en deux temps. HYPOTHÈSE : tous ces nombres.
+  attaquesDeSuite: 2,                     // le boss attaque après 2 coups du ninja, ou tout de suite après un coup raté
+  defenses: [
+    { cle: "esquive", nom: "Esquiver", emoji: "🌀", niveaux: -2, texte: "question plus facile" },
+    { cle: "parer", nom: "Parer", emoji: "🛡️", niveaux: 0, energie: 2, texte: "+2 énergies" },
+    { cle: "contre", nom: "Contrer", emoji: "⚔️", niveaux: 2, energie: 1, degats: 1, texte: "question dure, tu le touches" }
+  ],
+  faiblesse: 2,                           // coups de plus quand la magie est le point faible du boss
+  clone: 3, eclair: 3,                    // coups réussis où le clone frappe avec lui ; énergies des bottes d'éclair
+  specialTous: 2,                         // le boss prépare son coup spécial une attaque sur 2
   viesSpecial: 2,                         // son coup « puissant » coûte 2 vies s'il touche
-  specialColere: 2,                       // [v45] 3e boss, à la moitié de sa vie : coup spécial toutes les 2 questions
+  specialColere: 1,                       // [v45] 3e boss, à la moitié de sa vie : coup spécial à chaque attaque
   soin: 2,                                // coups regagnés par un boss qui se soigne
   puissant: { energie: 2, degats: 2, niveaux: 2 }, // coup puissant du ninja : question 2 niveaux au-dessus
   effets: {
@@ -200,7 +275,7 @@ export const COMBAT = {
     vol: { emoji: "🧲", texte: "il vole ton énergie" },
     brouillard: { emoji: "🌫️", texte: "pas de pouvoir au tour suivant" }
   },
-  pouvoirsParCombat: 2,
+  pouvoirsParCombat: 3,
   speciaux: [
     { cle: "tornade", nom: "Tornade du sabre", emoji: "🌪️", energie: 3, degats: 2 },
     { cle: "dragon", nom: "Frappe du dragon", emoji: "🐲", energie: 5, degats: 3 }

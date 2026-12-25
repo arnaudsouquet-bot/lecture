@@ -9,6 +9,7 @@ import { ouvrirMagasin } from "./echoppe.js";
 import { choisirSalle } from "../salles.js";
 import { etatIle, totalBattus, TOTAL_BOSS } from "../ile.js";
 import { ECHOPPE } from "../config.js";
+import { souhait } from "../equipement.js";
 import { etatMission } from "../entrainement.js";
 import { points } from "./mission.js";
 import { dire } from "../voix.js";
@@ -24,7 +25,7 @@ export default function accueil(ecran) {
   const etatLecture = enCours ? "Continue ta lecture" : luAujourdhui() ? "✅ Lu aujourd'hui" : "Ton article t'attend";
   const aRevoir = motsAReviser([], Infinity).length;
   const battus = totalBattus(etatIle()), vies = etatEchoppe().vies;
-  const mission = etatMission();
+  const mission = etatMission(), voulu = souhait(); // [v52] l'objet qu'il veut acheter
   const badges = badgesGagnes().slice(-3).map(b => b.emoji).join(" ");
 
   ecran.innerHTML = `
@@ -60,7 +61,7 @@ export default function accueil(ecran) {
           <span class="etat ${vies ? "" : "ferme"}">${vies ? `❤️ ${vies} / ${ECHOPPE.viesMax} · ${battus} battu${battus > 1 ? "s" : ""}` : "Plus de vies : île fermée"}</span>
         </button>
         <button class="porte-mini" id="r-echoppe">
-          <span class="emo">🏮</span><span class="nom">Le magasin</span><span class="gain">Vies, pouvoirs, accessoires</span>
+          <span class="emo">🏮</span><span class="nom">Le magasin</span><span class="gain">${voulu ? `${voulu.emoji} ${esc(voulu.nom)} : ${voulu.manque ? `encore ⭐ ${voulu.manque}` : "tu peux l'acheter !"}` : "Vies, pouvoirs, accessoires"}</span>
         </button>
         <div class="porte-mini ferme-ia" id="assistant-ia"><span class="emo">🔒</span><span class="nom">Mon assistant IA</span><span class="gain">Bientôt, avec l'accord des parents</span></div>
       </div>

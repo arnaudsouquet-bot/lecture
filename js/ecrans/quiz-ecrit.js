@@ -2,6 +2,7 @@
 // 2 à 4 réponses. Premier essai = 1, deuxième = ½ ; après 2 erreurs, la bonne réponse et l'explication s'affichent.
 import { QUESTIONS_PAR_SERIE, ETOILES_PAR_REPONSE } from "../config.js";
 import { niveauDe, finDeSerie, noterRatee } from "../jeux.js";
+import { nomNotion } from "../lecons.js";
 import { questionBanque } from "../banques/index.js";
 import { enonceHTML, brancherSyllabes } from "../ecrit.js";
 import { dire } from "../voix.js";
@@ -43,7 +44,7 @@ export const quizEcrit = id => ecran => {
         dire(PHRASES.presque);
       } else {
         fini = true; b.classList.add("faux");
-        noterRatee(id, q.enonce);
+        noterRatee(id, q.enonce, nomNotion(id === "pieges" ? "mots" : id, q));
         $(`.choix-p [data-k="${q.reponse}"]`, ecran).classList.add("juste");
         zone.innerHTML = `<div class="message-jeu non">La bonne réponse est en vert.</div><div class="explication-p lisible">${esc(q.explication)}</div>`;
       }

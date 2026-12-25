@@ -101,9 +101,14 @@ export async function initialiserNiveauxPayes() {
 }
 
 // [v42] une question ratée (questions écrites et combats), pour « les questions les plus ratées » de l'espace parent
-export const noterRatee = (id, enonce) => ecrire("rates", [...lire("rates", []), { jour: jour(), id, enonce: String(enonce).slice(0, 160) }].slice(-300));
+// [v49] « notion » et « t » (heure) : le sensei choisit sa leçon d'après ces erreurs
+export const noterRatee = (id, enonce, notion = null) => ecrire("rates", [...lire("rates", []), { jour: jour(), t: Date.now(), id, enonce: String(enonce).slice(0, 160), ...(notion ? { notion } : {}) }].slice(-300));
+// [v49] une leçon réussie sur la carte entre dans l'historique du jeu qui entraîne la même chose, sans changer son niveau
+export const noterSerie = (id, r) => enregistrer({ historique: [...(etat().historique || []), { jour: jour(), id, r: Math.round(r * 100) / 100 }].slice(-400) });
 
 /* ---------- étoiles à dépenser et échoppe ---------- */
+
+export const depenser = n => enregistrer({ depensees: (etat().depensees || 0) + n }); // [v52] forge et compagnons
 
 export const soldeEtoiles = () => { const e = etat(); return Math.max(0, e.etoiles - (e.depensees || 0)); };
 
