@@ -4,10 +4,10 @@ import { direSuite } from "../voix.js";
 import { message } from "../session.js";
 import { $, $$, esc, jour, plusJours, dateCourte } from "../outils.js";
 import { COULEURS } from "./donnees.js";
-import { etat, lettre, situation, remettreAZero, prenomLicorne, changerPrenom } from "./etat.js";
+import { etat, lettre, situation, partCouleur, couleurEnCours, remettreAZero, prenomLicorne, changerPrenom } from "./etat.js";
 import { sonDe } from "./jeux.js";
 
-const JEUX = { syllabes: "☁️ Les syllabes", son: "👂 Le premier son", lettres: "🔎 La chasse aux lettres", trace: "✏️ Le tracé magique" };
+const JEUX = { syllabes: "☁️ Les syllabes", son: "👂 Le premier son", lettres: "🔎 La chasse aux lettres", trace: "✏️ Le tracé magique", rimes: "🎵 Les rimes", petites: "Aa Les petites lettres" };
 const DUREE_MAX = 3000; // HYPOTHÈSE : un son dure moins de 3 secondes
 const sons = () => lire("licorne-sons", {});
 
@@ -24,8 +24,8 @@ export function carteLicorne() {
     ${Object.entries(JEUX).map(ligneJeu).join("")}
     <h3>Les lettres et leurs sons</h3>
     <p class="petit-gris" style="margin-top:0">Écoutez chaque son : on doit entendre « mmm », pas « èm ». S'il est mauvais, enregistrez-le avec votre voix (3 secondes au plus). L'enregistrement reste sur l'iPad.</p>
-    ${COULEURS.flatMap(c => c.lettres).map(l => `<div class="ligne"><span><b>${l}</b> <span class="petit-gris">${situation(l)} · tracée ${lettre(l).traces} fois</span></span>
-      <span><button class="mini" data-son="${l}">🔊 Écouter</button> <button class="mini" data-enreg="${l}">🎙️ Enregistrer</button>${sons()[l] ? ` <button class="mini danger" data-oter="${l}">Ôter ma voix</button>` : ""}</span></div>`).join("")}
+    ${COULEURS.map((c, i) => `<details ${i === couleurEnCours() ? "open" : ""}><summary><b>${c.nom[0].toUpperCase() + c.nom.slice(1)}</b> : ${c.lettres.join(", ")} <span class="petit-gris">${Math.round(partCouleur(c) * 100)} %</span></summary>${c.lettres.map(l => `<div class="ligne"><span><b>${l}</b> <span class="petit-gris">${situation(l)} · tracée ${lettre(l).traces} fois</span></span>
+      <span><button class="mini" data-son="${l}">🔊 Écouter</button> <button class="mini" data-enreg="${l}">🎙️ Enregistrer</button>${sons()[l] ? ` <button class="mini danger" data-oter="${l}">Ôter ma voix</button>` : ""}</span></div>`).join("")}</details>`).join("")}
     <div class="actions"><button class="mini danger" id="lic-zero">Remettre la licorne à zéro</button></div>
     <p class="petit-gris">À utiliser après vos propres essais, avant qu'elle commence. Vos enregistrements sont gardés.</p>
   </div>`;

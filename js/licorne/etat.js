@@ -28,16 +28,29 @@ export function situation(l) {
   return x.points >= POINTS_LETTRE_CONNUE && !x.aRevoir ? "connue" : x.vue || x.traces ? "en cours" : "à découvrir";
 }
 
-// part de la couleur déjà gagnée (0 à 1) : 3 points par lettre reconnue, 1 pour l'avoir tracée
-export const partLettre = l => (Math.min(lettre(l).points, POINTS_LETTRE_CONNUE) + Math.min(lettre(l).traces, 1)) / (POINTS_LETTRE_CONNUE + 1);
+export const noterPetite = (l, juste) => majLettre(l, { petite: (lettre(l).petite || 0) + (juste ? 1 : 0) }); // [v53] reconnue en minuscule
+
+// part de la couleur déjà gagnée (0 à 1) : 3 points par lettre reconnue, 1 pour l'avoir tracée (sauf ou, on, an, ch)
+export function partLettre(l) {
+  const reconnue = Math.min(lettre(l).points, POINTS_LETTRE_CONNUE);
+  return LETTRES[l].traits ? (reconnue + Math.min(lettre(l).traces, 1)) / (POINTS_LETTRE_CONNUE + 1) : reconnue / POINTS_LETTRE_CONNUE;
+}
 export const partCouleur = c => c.lettres.length ? c.lettres.reduce((t, l) => t + partLettre(l), 0) / c.lettres.length : 0;
+
+export const TOUTES = COULEURS.flatMap(c => c.lettres).filter(l => LETTRES[l]);
+// [v53] lettres déjà rencontrées, dans l'ordre ; toujours les 6 rouges, comme avant
+export const rencontrees = () => { const n = TOUTES.reduce((m, l, i) => (lettre(l).vue || lettre(l).traces ? i + 1 : m), 0); return TOUTES.slice(0, Math.max(COULEURS[0].lettres.length, n)); };
+// la couleur en cours : la première qui n'est pas finie
+export const couleurEnCours = () => { const i = COULEURS.findIndex(c => partCouleur(c) < 1); return i < 0 ? COULEURS.length - 1 : i; };
 
 // lettres d'une partie : celles déjà vues, plus UNE nouvelle (les 3 premières au départ) ;
 // les lettres ratées ou peu sûres reviennent plus souvent, jamais deux fois de suite
 export function lettresDePartie(n, champ) {
-  const toutes = COULEURS.flatMap(c => c.lettres).filter(l => LETTRES[l]);
+  const toutes = TOUTES.filter(l => champ !== "traces" || LETTRES[l].traits);
   const vues = toutes.filter(l => lettre(l)[champ]).length;
-  const groupe = toutes.slice(0, Math.max(LETTRES_AU_DEPART, vues + 1));
+  // [v53] pas de nouvelle lettre tant que 3 autres ne sont pas encore sûres
+  const fragiles = champ === "vue" ? toutes.filter(l => lettre(l).vue && situation(l) !== "connue").length : 0;
+  const groupe = toutes.slice(0, Math.max(LETTRES_AU_DEPART, vues + (fragiles > 2 ? 0 : 1)));
   const poids = l => lettre(l).aRevoir ? 4 : lettre(l)[champ] === 0 ? 3 : situation(l) === "connue" ? 1 : 2;
   const suite = melanger(groupe).sort((a, b) => poids(b) - poids(a)).slice(0, n);
   while (suite.length < n) {
@@ -47,11 +60,14 @@ export function lettresDePartie(n, champ) {
   return suite;
 }
 
+// [v53] vrai si la partie qui vient de finir a terminé une couleur de l'arc-en-ciel
+export let nouvelleCouleur = false;
 // une partie finie = une étoile ; rend vrai si elle offre une surprise
 export async function finirPartie(jeu, reussies, total) {
-  const e = etat(), etoiles = e.etoiles + 1;
-  await garder({ etoiles, parties: [...e.parties, { jour: jour(), jeu, r: reussies, n: total }].slice(-200) });
+  const e = etat(), etoiles = e.etoiles + 1, finies = COULEURS.filter(c => partCouleur(c) >= 1).length;
+  nouvelleCouleur = finies > (e.couleurs ?? finies);
+  await garder({ couleurs: finies, etoiles, parties: [...e.parties, { jour: jour(), jeu, r: reussies, n: total }].slice(-200) });
   return etoiles % ETOILES_PAR_SURPRISE === 0 && etoiles / ETOILES_PAR_SURPRISE <= SURPRISES.length;
 }
-export const SURPRISES = ["criniere", "couronne", "fleurs", "ailes", "nuage"];
+export const SURPRISES = ["criniere", "couronne", "fleurs", "ailes", "nuage", "etoiles", "collier", "papillons"];
 export const surprises = () => SURPRISES.slice(0, Math.floor(etat().etoiles / ETOILES_PAR_SURPRISE));

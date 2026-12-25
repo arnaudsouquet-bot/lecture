@@ -2,6 +2,13 @@
  "clips": {
   "mmm": "son-m.wav",
   "lll": "son-l.wav",
-  "sss": "son-s2.wav"
+  "sss": "son-s2.wav",
+  "fff": "son-f2.wav",
+  "chhh": "son-c2.wav",
+  "vvv": "son-v.wav",
+  "zzz": "son-z.wav",
+  "jjj": "son-j.wav",
+  "nnn": "son-n.wav",
+  "ééé": "son-é.wav"
  }
 }

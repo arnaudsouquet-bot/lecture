@@ -35,7 +35,7 @@
 @keyframes l-saute { 50% { transform: translateY(-8px); } }
 @keyframes l-balance { 50% { transform: rotate(7deg); } }
 @keyframes l-cligne { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
-.l-jeux { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 16px 0 10px; }
+.l-jeux { flex: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; padding: 16px 0 10px; }
 .lic .l-jeu { height: min(20vh, 170px); border-radius: 34px; font-size: 80px; background: #fff; border: 8px solid var(--t); box-shadow: 0 8px 0 var(--t); padding: 0; }
 .lic .l-jeu:active { transform: translateY(5px); box-shadow: 0 3px 0 var(--t); }
 
@@ -101,7 +101,14 @@
 @media (orientation: portrait) {
   .l-qui { flex-direction: column; }
   .l-perso { width: min(60vw, 38vh); }
-  .l-jeux { grid-template-columns: repeat(2, 1fr); }
-  .lic .l-jeu { height: 14vh; }
+  .l-jeux { grid-template-columns: repeat(3, 1fr); }
+  .lic .l-jeu { height: 12vh; }
   .l-trace { flex: none; width: min(100%, 60vh); }
 }
+
+/* [v53] rimes et petites lettres */
+.lic .l-jeu { font-size: min(9vw, 72px); font-weight: bold; color: #4b3869; }
+.l-modele { font-size: min(24vh, 170px); line-height: 1.1; background: #ffffffb0; border-radius: 34px; padding: 6px 34px; display: grid; place-items: center; transition: transform .2s; } .l-modele.lu { transform: scale(1.12); }
+.l-petite { font-family: "Chalkboard SE", "Comic Sans MS", Verdana, sans-serif; font-weight: normal; }
+.l-chiffre { font-weight: bold; color: #5c7cfa; }
+.l-zone:has(.l-modele) .l-carte { width: min(25vw, 38vh, 260px); font-size: min(14vw, 22vh, 150px); }

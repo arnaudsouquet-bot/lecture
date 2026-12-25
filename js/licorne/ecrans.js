@@ -3,7 +3,7 @@ import { aller, prenom } from "../session.js";
 import { direSuite } from "../voix.js";
 import { $, $$, esc } from "../outils.js";
 import { COULEURS, PHRASES_LIC, ETOILES_PAR_SURPRISE } from "./donnees.js";
-import { etat, prenomLicorne, partCouleur, partLettre, surprises, SURPRISES } from "./etat.js";
+import { etat, prenomLicorne, partCouleur, partLettre, couleurEnCours, surprises, SURPRISES } from "./etat.js";
 import { licorne, arcEnCiel } from "./dessin.js";
 
 export function qui(ecran) {
@@ -21,11 +21,13 @@ const JEUX = [
   { route: "lic-syllabes", emoji: "☁️", nom: "Les syllabes", dit: PHRASES_LIC.jeuSyllabes },
   { route: "lic-son", emoji: "👂", nom: "Le premier son", dit: PHRASES_LIC.jeuSon },
   { route: "lic-lettres", emoji: "🔎", nom: "La chasse aux lettres", dit: PHRASES_LIC.jeuLettres },
-  { route: "lic-trace", emoji: "✏️", nom: "Le tracé magique", dit: PHRASES_LIC.jeuTrace }
+  { route: "lic-trace", emoji: "✏️", nom: "Le tracé magique", dit: PHRASES_LIC.jeuTrace },
+  { route: "lic-rimes", emoji: "🎵", nom: "Les rimes", dit: PHRASES_LIC.jeuRimes },
+  { route: "lic-petites", emoji: "Aa", nom: "Les petites lettres", dit: PHRASES_LIC.jeuPetites }
 ];
 
 export function pays(ecran) {
-  const e = etat(), rouge = COULEURS[0], gagnees = surprises();
+  const e = etat(), rang = couleurEnCours(), couleur = COULEURS[rang], gagnees = surprises();
   const reste = gagnees.length < SURPRISES.length;
   ecran.classList.add("lic");
   ecran.innerHTML = `
@@ -36,9 +38,9 @@ export function pays(ecran) {
         : `<span class="on">⭐</span><b>${e.etoiles}</b>`}</div>
       <button class="l-rond hp" id="l-hp" aria-label="Écouter">🔊</button>
     </div>
-    <div class="l-ciel">${arcEnCiel(COULEURS.map(partCouleur), rouge.lettres.map(l => ({ nom: l, part: partLettre(l) })))}
+    <div class="l-ciel">${arcEnCiel(COULEURS.map(partCouleur), couleur.lettres.map(l => ({ nom: l, part: partLettre(l) })), rang)}
       <div class="l-heros">${licorne(gagnees)}</div></div>
-    <div class="l-jeux">${JEUX.map((j, i) => `<button class="l-jeu" style="--t:${COULEURS[[0, 1, 3, 4][i]].teinte}" data-vers="${j.route}" aria-label="${j.nom}">${j.emoji}</button>`).join("")}</div>`;
+    <div class="l-jeux">${JEUX.map((j, i) => `<button class="l-jeu" style="--t:${COULEURS[[0, 1, 3, 4, 6, 2][i]].teinte}" data-vers="${j.route}" aria-label="${j.nom}">${j.emoji}</button>`).join("")}</div>`;
   $("#l-qui", ecran).onclick = () => aller("qui");
   const boutons = $$("[data-vers]", ecran), hp = $("#l-hp", ecran);
   boutons.forEach(b => b.onclick = () => aller(b.dataset.vers));
