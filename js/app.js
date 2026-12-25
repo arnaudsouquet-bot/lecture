@@ -33,6 +33,8 @@ import placement from "./ecrans/placement.js";
 import { BANQUES } from "./banques/index.js";
 import { qui, pays } from "./licorne/ecrans.js";
 import { syllabes, premierSon, chasse, trace, rimes, petites } from "./licorne/jeux.js";
+import { chiffres, prenom as prenomLic, mariage, jeLis, jEcris, histoires } from "./licorne/jeux2.js";
+import { feuille } from "./licorne/feuille.js";
 
 const ECRANS = {
   accueil, envies, articles: articlesDuTheme, questionnaire, lecture, mots, nombres, questions, recompense, parent,
@@ -42,6 +44,7 @@ const ECRANS = {
   mission, // [v46]
   // [v44] « Qui joue ? » et le pays de la licorne (5 ans)
   qui, licorne: pays, "lic-syllabes": syllabes, "lic-son": premierSon, "lic-lettres": chasse, "lic-trace": trace, "lic-rimes": rimes, "lic-petites": petites,
+  "lic-chiffres": chiffres, "lic-prenom": prenomLic, "lic-mariage": mariage, "lic-lis": jeLis, "lic-ecris": jEcris, "lic-histoires": histoires, feuille, // [v54]
   // v28+ : un jeu par banque de questions écrites (même identifiant)
   ...Object.fromEntries(Object.keys(BANQUES).map(cle => [cle, quizEcrit(cle)]))
 };

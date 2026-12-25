@@ -10,7 +10,7 @@ const FIN = 4;       // HYPOTHÈSE : le trait est fini à 4 points du bout (un e
 
 export function zoneDeTrace(conteneur, traits, nouveauTrait, loinDuDepart) {
   return new Promise(fini => {
-    conteneur.innerHTML = `<svg viewBox="0 0 200 240" class="l-svg">
+    conteneur.innerHTML = `<svg viewBox="0 0 200 250" class="l-svg">
       ${traits.map(d => `<path d="${d}" class="l-chemin"/>`).join("")}
       ${traits.map(d => `<path d="${d}" class="l-pointille"/>`).join("")}
       <g class="l-encre"></g>

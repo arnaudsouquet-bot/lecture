@@ -4,13 +4,14 @@ import { aller } from "../session.js";
 import { direSuite } from "../voix.js";
 import { $, $$, melanger, confettis } from "../outils.js";
 import { MOTS, LETTRES, PHRASES_LIC as P, sonsProches, rimesProches, lettresProches, QUESTIONS_PAR_PARTIE, PARTIES_MONTREES, motDe, nbSyllabes } from "./donnees.js";
-import { etat, lettre, finirPartie, noterLettre, noterTrace, noterPetite, lettresDePartie, rencontrees, nouvelleCouleur, surprises } from "./etat.js";
+import { etat, lettre, finirPartie, noterLettre, noterTrace, noterTracePetite, noterPetite, lettresDePartie, rencontrees, nouvelleCouleur, surprises } from "./etat.js";
 import { licorne, image } from "./dessin.js";
 import { zoneDeTrace } from "./trace.js";
+import { PETITES } from "./lire.js";
 
 const auHasard = l => l[Math.floor(Math.random() * l.length)];
-const bravo = () => auHasard([P.bravoA, P.bravoB, P.bravoC, P.oui]);
-const attendre = ms => new Promise(ok => setTimeout(ok, ms));
+export const bravo = () => auHasard([P.bravoA, P.bravoB, P.bravoC, P.oui]);
+export const attendre = ms => new Promise(ok => setTimeout(ok, ms));
 const morceau = m => typeof m === "string" ? { texte: m } : m;
 // le son d'une lettre : l'enregistrement d'un parent s'il existe (voir voix.js), sinon la voix de l'app
 export const sonDe = l => ({ texte: LETTRES[l].dit, son: l });
@@ -19,13 +20,13 @@ const exempleDe = l => [sonDe(l), LETTRES[l].dans ? P.dans : P.comme, LETTRES[l]
 
 // déroule une partie ; tour(i, zone, dis) rend vrai si réussi du premier coup.
 // dis(morceaux) parle ; dis.consigne(morceaux) parle et sera redit par le bouton 🔊
-function jeu(nom, titre, preparer) {
+export function jeu(nom, titre, preparer, total = QUESTIONS_PAR_PARTIE) {
   return ecran => {
     ecran.classList.add("lic");
     ecran.innerHTML = `
       <div class="l-haut">
         <button class="l-rond" id="l-maison" aria-label="Retour">🏠</button>
-        <div class="l-pas">${"<span></span>".repeat(QUESTIONS_PAR_PARTIE)}</div>
+        <div class="l-pas">${"<span></span>".repeat(total)}</div>
         <button class="l-rond hp" id="l-hp" aria-label="Réécouter">🔊</button>
       </div>
       <div class="l-zone"></div>`;
@@ -41,32 +42,33 @@ function jeu(nom, titre, preparer) {
       return direSuite([...avant, ...morceaux].map(morceau), { bouton: hp });
     };
     dis.rien = () => { entree = []; };
+    dis.ecouter = morceaux => { consigne = morceaux; }; // [v54] ce que dira le bouton 🔊, sans parler maintenant
     hp.onclick = redire;
     $("#l-maison", ecran).onclick = () => aller("licorne");
 
     (async () => {
       const tour = preparer();
       let reussies = 0;
-      for (let i = 0; i < QUESTIONS_PAR_PARTIE; i++) {
+      for (let i = 0; i < total; i++) {
         pas[i].className = "ici";
         if (await tour(i, zone, dis)) reussies++;
         if (!zone.isConnected) return;
         pas[i].className = "fait";
       }
-      const surprise = await finirPartie(nom, reussies, QUESTIONS_PAR_PARTIE);
+      const surprise = await finirPartie(nom, reussies, total);
       if (!zone.isConnected) return;
       zone.innerHTML = `<div class="l-fin"><div class="l-grande-etoile">⭐</div><div class="l-heros">${licorne(surprises())}</div>
         <div class="l-suite"><button class="l-rond l-gros" data-c="non" aria-label="Retour à l'arc-en-ciel">🌈</button><button class="l-rond l-gros" data-c="oui" aria-label="Rejouer">🔁</button></div></div>`;
       confettis(ecran, surprise ? 120 : 50);
       $("[data-c=non]", zone).onclick = () => aller("licorne");
-      $("[data-c=oui]", zone).onclick = () => jeu(nom, titre, preparer)(ecran);
+      $("[data-c=oui]", zone).onclick = () => jeu(nom, titre, preparer, total)(ecran);
       dis.consigne([nouvelleCouleur ? P.couleur : P.etoile, ...(surprise ? [P.surprise] : [])]);
     })();
   };
 }
 
 // attend la bonne réponse parmi des boutons [data-c] ; rend vrai si elle est trouvée du premier coup
-function repondre(zone, bonne, { erreur, dis }) {
+export function repondre(zone, bonne, { erreur, dis }) {
   return new Promise(fini => {
     let erreurs = 0;
     const boutons = $$("[data-c]", zone);
@@ -193,11 +195,13 @@ export const chasse = jeu("lettres", P.jeuLettres, () => {
 export const trace = jeu("trace", P.jeuTrace, () => {
   const suite = lettresDePartie(QUESTIONS_PAR_PARTIE, "traces");
   return async (i, zone, dis) => {
-    const l = suite[i], ex = motDe(LETTRES[l].exemple);
+    const l = suite[i], ex = motDe(LETTRES[l].exemple), x = lettre(l);
+    // [v54] la grande lettre d'abord ; une fois tracée, la petite, puis l'une ou l'autre
+    const petite = x.traces > 0 && (x.tracesPetites || 0) < x.traces;
     zone.innerHTML = `<div class="l-trace"></div><div class="l-aide"></div>`;
-    dis.consigne([LETTRES[l].nom ? P.estLettre : P.traceLettre, sonDe(l), P.trace]);
-    await zoneDeTrace($(".l-trace", zone), LETTRES[l].traits, () => dis([P.encoreTrait]), () => dis([P.poseDoigt]));
-    noterTrace(l);
+    dis.consigne([petite ? (LETTRES[l].nom ? P.petiteNom : P.petiteLettre) : LETTRES[l].nom ? P.estLettre : P.traceLettre, sonDe(l), P.trace]);
+    await zoneDeTrace($(".l-trace", zone), petite ? PETITES[l] : LETTRES[l].traits, () => dis([P.encoreTrait]), () => dis([P.poseDoigt]));
+    (petite ? noterTracePetite : noterTrace)(l);
     $(".l-aide", zone).innerHTML = image(ex);
     $(".l-trace", zone).classList.add("juste");
     await dis([bravo(), ...exempleDe(l)]);

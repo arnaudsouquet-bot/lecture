@@ -28,6 +28,8 @@ export function situation(l) {
   return x.points >= POINTS_LETTRE_CONNUE && !x.aRevoir ? "connue" : x.vue || x.traces ? "en cours" : "à découvrir";
 }
 
+export const noterTracePetite = l => majLettre(l, { tracesPetites: (lettre(l).tracesPetites || 0) + 1 }); // [v54] tracée en minuscule
+export const noterHistoire = n => garder({ histoires: [...new Set([...(etat().histoires || []), n])] }); // [v54] histoires lues
 export const noterPetite = (l, juste) => majLettre(l, { petite: (lettre(l).petite || 0) + (juste ? 1 : 0) }); // [v53] reconnue en minuscule
 
 // part de la couleur déjà gagnée (0 à 1) : 3 points par lettre reconnue, 1 pour l'avoir tracée (sauf ou, on, an, ch)
