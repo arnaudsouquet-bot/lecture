@@ -9,6 +9,8 @@ import { ouvrirMagasin } from "./echoppe.js";
 import { choisirSalle } from "../salles.js";
 import { etatIle, totalBattus, TOTAL_BOSS } from "../ile.js";
 import { ECHOPPE } from "../config.js";
+import { etatMission } from "../entrainement.js";
+import { points } from "./mission.js";
 import { dire } from "../voix.js";
 import { PHRASES } from "../phrases.js";
 import { session, aller, nommer } from "../session.js";
@@ -22,6 +24,7 @@ export default function accueil(ecran) {
   const etatLecture = enCours ? "Continue ta lecture" : luAujourdhui() ? "✅ Lu aujourd'hui" : "Ton article t'attend";
   const aRevoir = motsAReviser([], Infinity).length;
   const battus = totalBattus(etatIle()), vies = etatEchoppe().vies;
+  const mission = etatMission();
   const badges = badgesGagnes().slice(-3).map(b => b.emoji).join(" ");
 
   ecran.innerHTML = `
@@ -49,11 +52,11 @@ export default function accueil(ecran) {
       </div>
     </div>
     <div class="dojo-v2">
-      <div class="salles domaines">${SALLES.map(tuileDomaine).join("")}</div>
+      <div class="salles domaines">${SALLES.map(s => tuileDomaine(s, mission.domaines.includes(s.cle))).join("")}</div>
       <div class="dojo-cote">
         <button class="porte-mini parcours" id="parcours">
-          <span class="emo">🏝️</span><span class="nom">L'île des maîtres</span>
-          <span class="gain">Va où tu veux : ${TOTAL_BOSS} boss, de plus en plus forts.</span>
+          <span class="emo">🏝️</span><span class="nom">Les îles des boss</span>
+          <span class="gain">3 îles et ${TOTAL_BOSS} boss, de plus en plus forts.</span>
           <span class="etat ${vies ? "" : "ferme"}">${vies ? `❤️ ${vies} / ${ECHOPPE.viesMax} · ${battus} battu${battus > 1 ? "s" : ""}` : "Plus de vies : île fermée"}</span>
         </button>
         <button class="porte-mini" id="r-echoppe">
@@ -64,6 +67,7 @@ export default function accueil(ecran) {
     </div>
     <div class="raccourcis">
       <span class="leg">Du jour :</span>
+      <button class="raccourci mission ${mission.coffres ? "prete" : ""}" id="r-mission">🎁 ${mission.coffres ? "Ouvre ton coffre !" : `Mission ${points(mission.domaines.length)}`}</button>
       ${etat().placement ? "" : `<button class="raccourci sombre" id="r-placement">🎯 Le test de placement</button>`}
       <button class="raccourci" id="r-lecture">📚 ${etatLecture}</button>
       ${aRevoir ? `<button class="raccourci" id="r-mots">🔁 ${pluriel(aRevoir, "mot")} à revoir</button>` : ""}
@@ -76,6 +80,7 @@ export default function accueil(ecran) {
   $("#r-lecture", ecran).onclick = () => { choisirSalle("lecture"); aller("envies"); };
   if (aRevoir) $("#r-mots", ecran).onclick = () => { choisirSalle("memoire"); aller("reviser"); };
   $("#r-duel", ecran).onclick = () => aller("dojo");
+  $("#r-mission", ecran).onclick = () => aller("mission");
   $("#qui-joue", ecran).onclick = () => aller("qui");
   $("#r-echoppe", ecran).onclick = () => ouvrirMagasin("accessoires"); // « ◀ Retour » revient ici
   $("#assistant-ia", ecran).onclick = () => aller("parent"); // le cadenas mène à l'espace parent (protégé)

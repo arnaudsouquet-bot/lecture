@@ -154,6 +154,8 @@ export const PHRASES = {
   maitreBattu: "Tu as battu le maître !",
   plusDeVies: "Plus de vies. Reviens demain, ou achète une vie à l'échoppe.",
   ileTitre: "L'île des maîtres. Touche n'importe quel endroit : ton ninja y marche. En chemin, coffres, défis éclair et ninjas errants.",
+  ileTempetes: "L'île des tempêtes. Ici, les boss grandissent avec toi. Touche la carte pour explorer.",
+  ileCiel: "L'île du ciel. Ici, les boss grandissent avec toi. Touche la carte pour explorer.",
   ileFermee: "Plus de vies pour l'instant. L'île est fermée. Retourne au Dojo : chaque série réussie te rend une vie.",
   coffre: "Un coffre !",
   defiEclair: "Défi éclair !",

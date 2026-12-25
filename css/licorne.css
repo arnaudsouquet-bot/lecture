@@ -39,6 +39,9 @@
 .lic .l-jeu { height: min(20vh, 170px); border-radius: 34px; font-size: 80px; background: #fff; border: 8px solid var(--t); box-shadow: 0 8px 0 var(--t); padding: 0; }
 .lic .l-jeu:active { transform: translateY(5px); box-shadow: 0 3px 0 var(--t); }
 
+.lic .l-jeu { transition: transform .2s; }
+.lic .l-jeu.lu { transform: scale(1.08); background: #fff; box-shadow: 0 0 0 8px var(--t); }
+
 /* commun aux jeux */
 .l-pas { display: flex; gap: 14px; }
 .l-pas span { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 4px solid #dccfe9; }
@@ -69,6 +72,9 @@
 .l-gouttes i.lu { background: #ff5d6c; transform: scale(1.5); }
 .lic .l-valider { width: 110px; height: 110px; border-radius: 50%; font-size: 60px; padding: 0; color: #fff; background: #40c057; box-shadow: 0 7px 0 #2b8a3e; flex: none; }
 .lic .l-valider:disabled { opacity: .3; }
+
+.l-bas { display: flex; align-items: center; gap: 34px; flex: none; }
+.lic .l-refaire:disabled { opacity: .3; }
 
 /* tracé */
 .l-trace { flex: 1; min-height: 0; aspect-ratio: 5/6; max-width: 100%; background: #fff; border-radius: 40px; box-shadow: 0 9px 0 #ddd0ec; }

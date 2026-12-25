@@ -1,7 +1,9 @@
 // 7 · Récompense : points gagnés, conversion en argent de poche, cagnotte de la semaine.
 import { PLAFOND_EUROS, BONUS_FIN_LECTURE_COURTE, PAGES_FORMAT_COURT } from "../config.js";
-import { article } from "../articles.js";
-import { cagnotte, cagnotteSemaine, noterLecture } from "../progres.js";
+import { article, dejaLu } from "../articles.js";
+import { serieReussie } from "../entrainement.js";
+import { annoncesSerie } from "./mission.js";
+import { cagnotte, cagnotteSemaine, noterLecture, luAujourdhui } from "../progres.js";
 import { session, finirSession, aller, nommer } from "../session.js";
 import { dire } from "../voix.js";
 import { PHRASES } from "../phrases.js";
@@ -12,6 +14,8 @@ export default function recompense(ecran) {
   // lecture courte finie : bonus de points (compté dans les points de la lecture)
   const bonus = a && a.pages.length <= PAGES_FORMAT_COURT ? BONUS_FIN_LECTURE_COURTE : 0, s = { ...s0, points: s0.points + bonus };
   const avant = cagnotte();
+  // [v46] HYPOTHÈSE : un article lu compte comme une série réussie de lecture (un nouvel article, ou le premier du jour)
+  const compte = !dejaLu(s.article) || !luAujourdhui();
   const minutes = Math.max(1, Math.round((Date.now() - s.debut) / 60000));
   const entree = { date: jour(), article: s.article, titre: s.titre, points: s.points, bonnes: s.bonnes, total: s.total, minutes, paye: s.paye };
 
@@ -36,11 +40,13 @@ export default function recompense(ecran) {
         <span class="puce">✅ ${s.bonnes} sur ${s.total}</span>
         <span class="puce">⏱️ ${pluriel(minutes, "minute")} de lecture</span>
       </div>
+      <div id="serie"></div>
       <button class="bouton vert" id="fin" style="margin-top:10px">À demain ! 👋</button>
     </div>`;
 
   // la lecture est notée une seule fois, puis la session est close
-  noterLecture(entree).then(finirSession).then(() => {
+  noterLecture(entree).then(finirSession).then(async () => {
+    if (compte) $("#serie", ecran).innerHTML = annoncesSerie(await serieReussie("lecture"));
     const nouvelle = cagnotte(), gagne = Math.round((nouvelle - avant) * 100) / 100;
     const txt = $("#euros", ecran);
     if (!s.paye) txt.textContent = "Lecture pour le plaisir : l'argent de poche, c'est une fois par jour.";

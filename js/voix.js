@@ -40,11 +40,22 @@ function silenceWav() {
   for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
   return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
 }
-document.addEventListener("pointerdown", () => {
-  if (audio.src) return;
+// [v47] réessayé à chaque appui tant que ce n'est pas accepté : iOS refuse parfois le tout premier (doigt posé, pas encore levé)
+let debloque = false;
+function debloquer() {
+  if (debloque || arreter) return;
+  audio.onended = audio.onerror = audio.ontimeupdate = null;
   audio.src = silenceWav();
-  audio.play().catch(() => {});
-}, { once: true, capture: true });
+  audio.play().then(() => { debloque = true; }, e => { if (e.name !== "NotAllowedError") debloque = true; });
+}
+["pointerdown", "pointerup", "click"].forEach(t => document.addEventListener(t, debloquer, { capture: true }));
+
+// [v47] consigne refusée par iOS (app rouverte directement sur un jeu) : elle est dite au prochain appui
+let refusee = null;
+window.addEventListener("click", () => {
+  const r = refusee; refusee = null;
+  if (r && r.tour === tour) direSuite(r.morceaux, { bouton: r.bouton });
+});
 
 /* ---------- voix de l'appareil (secours) ---------- */
 
@@ -96,9 +107,9 @@ function jouerEnregistrement(url, mots, texte) {
     let suivi = 0;
     const poids = (mots || []).map(m => /\p{L}|\d/u.test(m.el.textContent) ? m.el.textContent.length + 1 : 3);
     const total = poids.reduce((a, b) => a + b, 0);
-    let local = null;
+    let local = null, garde = 0;
     const fin = () => {
-      cancelAnimationFrame(suivi); effacerSurlignage(mots);
+      cancelAnimationFrame(suivi); clearInterval(garde); effacerSurlignage(mots);
       if (arreter === fin) arreter = null;
       if (local) plusTardDurable(() => URL.revokeObjectURL(local), 1000);
       fini();
@@ -106,11 +117,22 @@ function jouerEnregistrement(url, mots, texte) {
     // [v35] enregistrement introuvable ou illisible : la voix de l'appareil le dit à la place
     const secours = () => {
       if (arreter !== fin) return;
-      cancelAnimationFrame(suivi); effacerSurlignage(mots); arreter = null;
+      cancelAnimationFrame(suivi); clearInterval(garde); effacerSurlignage(mots); arreter = null;
       if (local) plusTardDurable(() => URL.revokeObjectURL(local), 1000);
       direAvecAppareil(texte, mots).then(fini);
     };
     arreter = fin;
+    // [v47] son bloqué (appel, Siri, iPad verrouillé) : on le relance une fois, puis on passe à la suite.
+    // Sans cela le jeu attendait pour toujours la fin d'un son qui ne jouait plus.
+    let vu = -1, bloque = 0;
+    garde = setInterval(() => {
+      if (document.hidden) return;
+      const ici = local && audio.src === local ? audio.currentTime : -1;
+      if (ici !== vu) { vu = ici; bloque = 0; return; }
+      bloque++;
+      if (bloque === 2 && local) audio.play().catch(() => {});
+      if (bloque >= (local ? 4 : 10)) fin(); // 4 s sans avancer, ou 10 s sans réussir à charger
+    }, 1000);
     // fichier récupéré en entier puis joué depuis la mémoire : Safari lit mal l'audio servi par morceaux
     // depuis le cache du service worker (hors ligne)
     fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => {
@@ -120,7 +142,12 @@ function jouerEnregistrement(url, mots, texte) {
       audio.src = local;
       audio.defaultPlaybackRate = audio.playbackRate = Math.min(1.6, Math.max(0.5, vitesse() / VITESSE_NORMALE));
       audio.preservesPitch = audio.webkitPreservesPitch = true;
-      audio.play().catch(fin);
+      audio.play().catch(e => {
+        if (arreter !== fin) return;
+        if (e.name === "NotAllowedError") { fini("refuse"); return fin(); }
+        if (e.name === "AbortError") return fin();
+        secours();
+      });
     }).catch(secours);
     if (!mots || !mots.length) return;
     let courant = -1;
@@ -147,7 +174,9 @@ function direAvecAppareil(texte, mots) {
     u.lang = "fr-FR";
     u.rate = vitesse();
     const v = voixChoisie(); if (v) u.voice = v;
-    const fin = () => { effacerSurlignage(mots); if (arreter === fin) arreter = null; fini(); }; // [v35] n'efface pas l'arrêt de la voix suivante
+    let garde = 0;
+    const fin = () => { clearTimeout(garde); effacerSurlignage(mots); if (arreter === fin) arreter = null; fini(); }; // [v35] n'efface pas l'arrêt de la voix suivante
+    garde = setTimeout(fin, 4000 + propre.length * 200 / u.rate); // [v47] la voix de l'appareil oublie parfois de dire qu'elle a fini
     arreter = fin;
     u.onend = fin; u.onerror = fin;
     if (mots) u.onboundary = e => {
@@ -169,7 +198,8 @@ export async function direSuite(morceaux, { bouton } = {}) {
     if (moi !== tour) return;
     if (!m.texte || !cle(m.texte)) continue;
     const url = sonParent(m.son) || clips.get(cle(m.texte));
-    await (url ? jouerEnregistrement(url, m.mots, m.texte) : direAvecAppareil(m.texte, m.mots));
+    const suite = await (url ? jouerEnregistrement(url, m.mots, m.texte) : direAvecAppareil(m.texte, m.mots));
+    if (suite === "refuse" && moi === tour) { refusee = { morceaux, bouton, tour }; break; }
   }
   if (moi === tour && bouton) { bouton.classList.remove("parle"); boutonActif = null; }
 }

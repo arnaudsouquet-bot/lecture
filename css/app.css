@@ -836,3 +836,35 @@ button { font-family: inherit; color: inherit; -webkit-user-select: none; user-s
 @media (max-width: 900px) { .silhouette { font-size: 84px; } .corps.rang2 .silhouette { font-size: 94px; } .corps.rang3 .silhouette { font-size: 104px; } }
 @media (prefers-reduced-motion: reduce) { .silhouette, .corps, .scene-combat.secousse, .eclat, .flottant { animation: none !important; } }
 .panneau-ile .tete-maitre h2 { font-size: 23px; } .panneau-ile .petit-gris { margin: 0; } .panneau-ile .emo-maitre { font-size: 54px; }
+
+/* ---------- [v46] sceaux, force et mission du jour ---------- */
+.sceau { background: #f3ecdc; border: 2px dashed #b08a4a; border-radius: 16px; padding: 10px 14px; font-size: 18px; line-height: 1.5; }
+.force { color: #2c7a51; }
+.points-mission { display: inline-flex; gap: 5px; vertical-align: middle; }
+.points-mission i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #b08a4a; } .points-mission i.ok { background: #3f9a6b; border-color: #3f9a6b; }
+.raccourci.prete { background: var(--jaune-clair); border-color: var(--jaune); }
+.mission-tete { display: flex; align-items: center; gap: 20px; padding: 16px 24px; margin-bottom: 16px; } .mission-tete .points-mission i { width: 28px; height: 28px; }
+.salle-tuile { position: relative; } .fait-jour { position: absolute; top: 8px; right: 10px; width: 28px; height: 28px; border-radius: 50%; background: #3f9a6b; color: #fff; font-weight: bold; display: grid; place-items: center; }
+#serie { display: flex; flex-direction: column; gap: 10px; } #serie:empty { display: none; }
+.panneau-ile .bouton { font-size: 20px; padding: 12px 14px; }
+/* les annonces de fin de série se rangent côte à côte : les boutons restent visibles */
+.annonces { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; max-width: 1080px; } .annonces .annonce { font-size: 20px; padding: 10px 20px; gap: 14px; } .annonces .annonce .emo { font-size: 40px; }
+.ecran-mission .pouvoir .bouton { font-size: 20px; }
+.ecran-accueil .entete .droite { flex-wrap: wrap; justify-content: flex-end; min-width: 0; } /* iPad debout */
+
+/* ---------- [v48] plusieurs îles ---------- */
+.ile-tempetes .carte-ile { background: #3f5f80; box-shadow: inset 0 0 0 4px #2b4562; }
+.ile-tempetes .case-ile.brume { background-color: #8e99aa; background-image: radial-gradient(circle at 30% 30%, #a9b3c2 0 30%, transparent 31%), radial-gradient(circle at 70% 65%, #9ca7b7 0 25%, transparent 26%); }
+.ile-tempetes .maitre-ile.cache { color: #2f3947; }
+.ile-ciel .carte-ile { background: #a9d5f5; box-shadow: inset 0 0 0 4px #fff; } .ile-ciel .case-ile { border-radius: 14px; }
+.ile-ciel .case-ile.brume { background-color: #e6edf5; background-image: radial-gradient(circle at 30% 35%, #fff 0 32%, transparent 33%), radial-gradient(circle at 70% 62%, #fff 0 28%, transparent 29%); }
+.bateau { position: relative; z-index: 2; animation: rebond 2s ease-in-out infinite; }
+.aide-ile { background: var(--jaune-clair); border-radius: 14px; padding: 8px 12px; }
+.choix-iles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.une-ile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 10px; font: inherit; font-size: 19px; cursor: pointer; border: 4px solid var(--bord); }
+.une-ile.ici { border-color: var(--vert); } .une-ile.fermee { opacity: .55; cursor: default; }
+/* la carte se réduit pour laisser sa place au panneau ; l'en-tête tient sur une ligne */
+.ile { grid-template-columns: minmax(0, 1fr) 300px; } .case-ile { min-width: 0; }
+.ecran-ile .entete .droite { gap: 8px; flex-wrap: wrap; justify-content: flex-end; } .ecran-ile .entete .droite > * { white-space: nowrap; padding: 9px 14px; font-size: 19px; }
+@media (max-width: 900px) { .ile { grid-template-columns: minmax(0, 1fr); } }
+.nom-region { white-space: normal; width: max-content; text-align: center; line-height: 1.15; border-radius: 12px; }

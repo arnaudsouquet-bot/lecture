@@ -11,10 +11,11 @@ import { $, $$, esc } from "../outils.js";
 export function entrainement() { aller("accueil"); }
 
 // tuile d'un domaine (accueil) : emoji, nom, niveau et jauge, ou « Bientôt »
-export function tuileDomaine(s) {
+// [v46] fait : une série réussie aujourd'hui dans ce domaine (mission du jour)
+export function tuileDomaine(s, fait = false) {
   const ouverte = estOuverte(s), n = niveauSalle(s);
   return `<button class="salle-tuile domaine ${ouverte ? "" : "bientot"}" data-salle="${s.cle}">
-    <span class="emo">${s.emoji}</span>
+    ${fait ? `<span class="fait-jour">✓</span>` : ""}<span class="emo">${s.emoji}</span>
     <span class="nom">${esc(s.nom)}</span>
     <span class="desc">${esc(s.desc)}</span>
     ${!ouverte ? `<span class="etiquette">Bientôt</span>`

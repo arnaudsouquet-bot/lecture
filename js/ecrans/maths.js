@@ -4,6 +4,7 @@ import { ETOILES_PAR_REPONSE, NIVEAUX_CALCUL, CALCULS_PAR_SERIE, NOMBRES_PAR_NIV
 import { lire } from "../store.js";
 import { article } from "../articles.js";
 import { compter, niveauDe, finDeSerie, rendreVie } from "../jeux.js";
+import { serieDuJeu } from "../entrainement.js";
 import { dire, direSuite } from "../voix.js";
 import { PHRASES } from "../phrases.js";
 import { entete, brancherRetour, etoile, finir, rienAJouer, hub, serieDeQuestions, parolesNombre, direNombre } from "./jeux-commun.js";
@@ -174,7 +175,10 @@ export function problemes(ecran) {
     direChoix: k => [q.choix[k]],
     reussite: `${PHRASES.bravo} ${q.explication || ""}`,
     echec: [`La bonne réponse est : ${q.choix[q.reponse]}. ${q.explication || ""}`]
-  })), async (etoiles, reussite) => finir("problemes", etoiles, null, reussite >= REGLES_NIVEAU.monte && await rendreVie())); // [v43]
+  })), async (etoiles, reussite) => {
+    const ok = reussite >= REGLES_NIVEAU.monte;
+    finir("problemes", etoiles, null, ok && await rendreVie(), ok ? await serieDuJeu("problemes") : null); // [v43], [v46]
+  });
 }
 
 /* ---------- lire les nombres ---------- */

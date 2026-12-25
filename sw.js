@@ -1,6 +1,6 @@
 // Service worker : garde l'app et les articles sur l'iPad pour qu'elle marche sans Internet.
 // Changer VERSION à chaque mise à jour de l'app : l'iPad la télécharge au lancement suivant (avec Internet).
-const VERSION = "lecture-v45";
+const VERSION = "lecture-v48";
 // les enregistrements audio ont des noms uniques (calculés d'après leur contenu) : leur cache survit aux mises à jour
 const AUDIO = "lecture-audio";
 
@@ -8,7 +8,7 @@ const FICHIERS = [
   "./", "index.html", "manifest.webmanifest", "css/app.css", "css/licorne.css",
   "js/app.js", "js/config.js", "js/store.js", "js/outils.js", "js/voix.js", "js/sons.js", "js/dyslexie.js",
   "js/articles.js", "js/progres.js", "js/session.js", "js/export.js", "js/prompt.js",
-  "js/phrases.js", "js/enregistrements.js", "js/jeux.js", "js/echiquier.js", "js/dojo.js",
+  "js/phrases.js", "js/enregistrements.js", "js/jeux.js", "js/echiquier.js", "js/dojo.js", "js/entrainement.js", "js/iles.js", "js/ecrans/mission.js",
   "js/ecrans/accueil.js", "js/ecrans/envies.js", "js/ecrans/questionnaire.js", "js/ecrans/lecture.js",
   "js/ecrans/mots.js", "js/ecrans/quiz.js", "js/ecrans/recompense.js", "js/ecrans/parent.js",
   "js/ecrans/memoire.js", "js/ecrans/maths.js", "js/ecrans/apprendre.js", "js/ecrans/bravo.js", "js/ecrans/dojo.js", "js/ecrans/jeux-commun.js", "js/ecrans/salles.js", "js/salles.js", "js/ecrans/echoppe.js", "js/ecrans/ile.js", "js/ecrans/combat.js", "js/ile.js", "js/parcours.js", "js/parcours-questions.js", "js/ecrit.js", "js/consignes.js", "js/ecrans/consignes.js", "js/ecrans/quiz-ecrit.js", "js/ecrans/placement.js", "js/banques/index.js", "js/banques/commun.js", "js/banques/pieges.js", "js/banques/vocabulaire.js", "js/banques/orthographe.js", "js/banques/fractions.js", "js/banques/monnaie.js", "js/banques/codage.js", "js/banques/savoir.js", "js/banques/ia.js",

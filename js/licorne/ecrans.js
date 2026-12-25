@@ -1,6 +1,6 @@
 // « Qui joue ? » et l'accueil du pays de la licorne. Rien à lire : images et voix.
 import { aller, prenom } from "../session.js";
-import { dire } from "../voix.js";
+import { direSuite } from "../voix.js";
 import { $, $$, esc } from "../outils.js";
 import { COULEURS, PHRASES_LIC, ETOILES_PAR_SURPRISE } from "./donnees.js";
 import { etat, prenomLicorne, partCouleur, partLettre, surprises, SURPRISES } from "./etat.js";
@@ -18,10 +18,10 @@ export function qui(ecran) {
 }
 
 const JEUX = [
-  { route: "lic-syllabes", emoji: "☁️", nom: "Les syllabes" },
-  { route: "lic-son", emoji: "👂", nom: "Le premier son" },
-  { route: "lic-lettres", emoji: "🔎", nom: "La chasse aux lettres" },
-  { route: "lic-trace", emoji: "✏️", nom: "Le tracé magique" }
+  { route: "lic-syllabes", emoji: "☁️", nom: "Les syllabes", dit: PHRASES_LIC.jeuSyllabes },
+  { route: "lic-son", emoji: "👂", nom: "Le premier son", dit: PHRASES_LIC.jeuSon },
+  { route: "lic-lettres", emoji: "🔎", nom: "La chasse aux lettres", dit: PHRASES_LIC.jeuLettres },
+  { route: "lic-trace", emoji: "✏️", nom: "Le tracé magique", dit: PHRASES_LIC.jeuTrace }
 ];
 
 export function pays(ecran) {
@@ -40,7 +40,11 @@ export function pays(ecran) {
       <div class="l-heros">${licorne(gagnees)}</div></div>
     <div class="l-jeux">${JEUX.map((j, i) => `<button class="l-jeu" style="--t:${COULEURS[[0, 1, 3, 4][i]].teinte}" data-vers="${j.route}" aria-label="${j.nom}">${j.emoji}</button>`).join("")}</div>`;
   $("#l-qui", ecran).onclick = () => aller("qui");
-  $("#l-hp", ecran).onclick = ev => dire(PHRASES_LIC.bonjour, { bouton: ev.currentTarget });
-  $$("[data-vers]", ecran).forEach(b => b.onclick = () => aller(b.dataset.vers));
-  dire(PHRASES_LIC.bonjour, { bouton: $("#l-hp", ecran) });
+  const boutons = $$("[data-vers]", ecran), hp = $("#l-hp", ecran);
+  boutons.forEach(b => b.onclick = () => aller(b.dataset.vers));
+  // [v47] chaque jeu est nommé pendant que son bouton s'allume ; au retour d'un jeu, seulement la question
+  const presenter = debut => direSuite([{ texte: debut }, ...JEUX.map((j, i) => ({ texte: j.dit, mots: [{ el: boutons[i], debut: 0 }] }))], { bouton: hp });
+  hp.onclick = () => presenter(PHRASES_LIC.aQuoi);
+  if (ecran.dataset.avant.startsWith("lic-")) direSuite([{ texte: PHRASES_LIC.aQuoi }], { bouton: hp });
+  else presenter(PHRASES_LIC.bonjour);
 }

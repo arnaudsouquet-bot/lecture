@@ -4,6 +4,7 @@ import { lire, ecrire } from "./store.js";
 import { BADGES, JEUX, REGLES_NIVEAU, ECHOPPE, NIVEAU_MIN, PLACEMENT, ETOILES_PAR_NIVEAU } from "./config.js";
 import { serie, gagnerNiveau } from "./progres.js";
 import { jour } from "./outils.js";
+import { serieDuJeu } from "./entrainement.js";
 
 // etoiles : gagnées en tout (débloquent les jeux) ; depensees : dépensées à l'échoppe (le solde = etoiles − depensees)
 // niveauxPayes : plus haut niveau déjà payé par jeu (v25 : part des niveaux atteints, sans rappel du passé)
@@ -79,7 +80,9 @@ export async function finDeSerie(id, reussite) {
   const etoilesNiveau = apres > paye ? ETOILES_PAR_NIVEAU * (apres - paye) : 0;
   // [v37] une série réussie rend une vie, jusqu'au maximum
   const vieGagnee = reussite >= r.monte && await rendreVie();
-  return { jeu: id, avant, apres, max: j.niveaux, gain, etoilesNiveau, vieGagnee };
+  // [v46] elle compte aussi pour les sceaux des boss, la force et la mission du jour
+  const serie = reussite >= r.monte ? await serieDuJeu(id) : null;
+  return { jeu: id, avant, apres, max: j.niveaux, gain, etoilesNiveau, vieGagnee, serie };
 }
 
 // rend une vie si l'enfant n'a pas déjà le maximum ; renvoie true si elle est gagnée
@@ -187,13 +190,13 @@ let resultat = null;
 export const dernierResultat = () => resultat;
 
 // ajoute les étoiles, vérifie badges et jeux débloqués, et prépare l'écran « bravo » ; niveau : retour de finDeSerie
-// vie : une vie gagnée dans un jeu sans niveau (problèmes)
-export async function terminer(etoiles, retour, niveau = null, vie = false) {
+// vie, serie : une vie gagnée et ce que la série apporte, dans un jeu sans niveau (problèmes, duels)
+export async function terminer(etoiles, retour, niveau = null, vie = false, serie = null) {
   etoiles += (niveau && niveau.etoilesNiveau) || 0; // [v37] étoiles du nouveau niveau
   const e = etat();
   const total = e.etoiles + etoiles;
   const nouveaux = BADGES.filter(b => !e.badges.includes(b.id) && merite(b.id, { ...e, etoiles: total }));
   const debloques = e.toutDebloque ? [] : JEUX.filter(j => j.etoiles > e.etoiles && j.etoiles <= total);
   await enregistrer({ etoiles: total, badges: [...e.badges, ...nouveaux.map(b => b.id)] });
-  resultat = { etoiles, nouveaux, debloques, retour, niveau, vie: vie || !!(niveau && niveau.vieGagnee) };
+  resultat = { etoiles, nouveaux, debloques, retour, niveau, vie: vie || !!(niveau && niveau.vieGagnee), serie: serie || (niveau && niveau.serie) || null };
 }

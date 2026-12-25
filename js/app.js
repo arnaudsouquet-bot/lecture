@@ -28,6 +28,7 @@ import { ile } from "./ecrans/ile.js";
 import { combat } from "./ecrans/combat.js";
 import { consignes } from "./ecrans/consignes.js";
 import { quizEcrit } from "./ecrans/quiz-ecrit.js";
+import mission from "./ecrans/mission.js";
 import placement from "./ecrans/placement.js";
 import { BANQUES } from "./banques/index.js";
 import { qui, pays } from "./licorne/ecrans.js";
@@ -38,6 +39,7 @@ const ECRANS = {
   memoire, reviser: reviserMots, paires, definitions, retiens, ecoute, change, simon,
   maths, calcul, problemes, "lire-nombres": lireNombres, ranger, formes, logique,
   apprendre, infinitifs, partages, alphabet, tables, mesures, dojo, duel, bravo, entrainement, salle, echoppe, magasin: echoppe, ile, parcours: ile, combat, consignes, placement,
+  mission, // [v46]
   // [v44] « Qui joue ? » et le pays de la licorne (5 ans)
   qui, licorne: pays, "lic-syllabes": syllabes, "lic-son": premierSon, "lic-lettres": chasse, "lic-trace": trace,
   // v28+ : un jeu par banque de questions écrites (même identifiant)

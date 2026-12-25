@@ -4,6 +4,7 @@
 
 // HYPOTHÈSE : tous ces nombres
 export const QUESTIONS_PAR_PARTIE = 5;
+export const PARTIES_MONTREES = 2;       // au début du jeu des syllabes, la licorne montre un exemple
 export const ETOILES_PAR_SURPRISE = 5;
 export const POINTS_LETTRE_CONNUE = 3;   // bonnes réponses du premier coup pour qu'une lettre soit « connue »
 export const LETTRES_AU_DEPART = 3;      // A, I, O d'abord ; ensuite une nouvelle lettre par partie
@@ -36,12 +37,12 @@ export const LETTRES = {
 // Pas de syll pour les mots qui finissent par un « e » muet : l'école et l'oral ne les comptent pas pareil.
 export const MOTS = [
   { mot: "avion", emoji: "✈️", son: "a", syll: "a, vion" },
-  { mot: "ananas", emoji: "🍍", son: "a", syll: "a, na, nas" },
+  { mot: "ananas", emoji: "🍍", son: "a", syll: "a..., na..., nas" },
   { mot: "abeille", emoji: "🐝", son: "a" },
   { mot: "arbre", emoji: "🌳", son: "a" },
   { mot: "île", emoji: "🏝️", son: "i" },
   { mot: "iguane", emoji: "🦎", son: "i" },
-  { mot: "igloo", emoji: "igloo", son: "i", syll: "i, glou" },
+  { mot: "igloo", emoji: "igloo", son: "i", syll: "i..., glou" },
   { mot: "orange", emoji: "🍊", son: "o" },
   { mot: "oreille", emoji: "👂", son: "o" },
   { mot: "os", emoji: "🦴", son: "o" },
@@ -55,28 +56,28 @@ export const MOTS = [
   { mot: "mouton", emoji: "🐑", son: "m", syll: "mou, ton" },
   { mot: "main", emoji: "✋", son: "m", syll: "main" },
   { mot: "montre", emoji: "⌚", son: "m" },
-  { mot: "soleil", emoji: "☀️", son: "s", syll: "so, leil" },
+  { mot: "soleil", emoji: "☀️", son: "s", syll: "so, leille" },
   { mot: "souris", emoji: "🐭", son: "s", syll: "sou, ri" },
   { mot: "serpent", emoji: "🐍", son: "s", syll: "ser, pan" },
-  { mot: "sapin", emoji: "🎄", son: "s", syll: "sa, pin" },
+  { mot: "sapin", emoji: "🎄", son: "s", syll: "sa..., pin" },
   { mot: "savon", emoji: "🧼", son: "s", syll: "sa, von" },
   { mot: "chat", emoji: "🐱", son: "ch", syll: "chat" },
   { mot: "chocolat", emoji: "🍫", son: "ch", syll: "cho, co, la" },
   { mot: "champignon", emoji: "🍄", son: "ch", syll: "cham, pi, gnon" },
   { mot: "papillon", emoji: "🦋", son: "p", syll: "pa, pi, yon" },
-  { mot: "poisson", emoji: "🐟", son: "p", syll: "poi, son" },
+  { mot: "poisson", emoji: "🐟", son: "p", syll: "poi..., son" },
   { mot: "panda", emoji: "🐼", son: "p", syll: "pan, da" },
   { mot: "perroquet", emoji: "🦜", son: "p", syll: "pè, ro, quai" },
   { mot: "robot", emoji: "🤖", son: "r", syll: "ro, bo" },
-  { mot: "éléphant", emoji: "🐘", son: "é", syll: "é, lé, fan" },
+  { mot: "éléphant", emoji: "🐘", son: "é", syll: "é..., lé..., fan" },
   { mot: "escargot", emoji: "🐌", son: "è", syll: "es, car, go" },
   { mot: "dragon", emoji: "🐉", son: "d", syll: "dra, gon" },
-  { mot: "gâteau", emoji: "🎂", son: "g", syll: "ga, to" },
+  { mot: "gâteau", emoji: "🎂", son: "g", syll: "gâ, teau" },
   { mot: "kangourou", emoji: "🦘", son: "k", syll: "kan, gou, rou" },
-  { mot: "cochon", emoji: "🐷", son: "k", syll: "co, chon" },
-  { mot: "tortue", emoji: "🐢", son: "t", syll: "tor, tu" },
+  { mot: "cochon", emoji: "🐷", son: "k", syll: "co..., chon" },
+  { mot: "tortue", emoji: "🐢", son: "t", syll: "tor..., tu" },
   { mot: "bateau", emoji: "⛵", son: "b", syll: "ba, to" },
-  { mot: "ballon", emoji: "🎈", son: "b", syll: "ba, lon" },
+  { mot: "ballon", emoji: "🎈", son: "b", syll: "ba..., lon" },
   { mot: "banane", emoji: "🍌", son: "b" },
   { mot: "fraise", emoji: "🍓", son: "f" },
   { mot: "fleur", emoji: "🌸", son: "f", syll: "fleur" },
@@ -87,6 +88,15 @@ export const PROCHES_SONS = { s: ["ch"], i: ["é"], o: [], a: [], l: [], m: [] }
 
 export const PHRASES_LIC = {
   bonjour: "Bonjour ! Je suis ta licorne. À quoi veux-tu jouer ?",
+  aQuoi: "À quoi veux-tu jouer ?",
+  jeuSyllabes: "Les morceaux de mots.",
+  jeuSon: "Le premier son.",
+  jeuLettres: "La chasse aux lettres.",
+  jeuTrace: "Le tracé magique.",
+  montre: "Regarde, je te montre.",
+  pasGrave: "Ce n'est pas grave. On écoute ensemble.",
+  ecouteSon: "Écoute bien ce son.",
+  poseDoigt: "Pose ton doigt sur la licorne.",
   syllabes: "Tape sur le nuage, une fois pour chaque morceau du mot. Puis touche le bouton vert.",
   syllabesCourt: "Combien de morceaux ?",
   ecouteMorceaux: "Écoute les morceaux.",

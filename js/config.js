@@ -99,9 +99,22 @@ export const ILE = {
   eurosMaitre: (n, rang = 1) => Math.round(5 * (n + rang - 1)) / 100, // maquette : niveau 6 → 0,30 € ; +0,05 € par boss suivant
   // [v45] HYPOTHÈSE : 3 boss par case ; chacun a 2 niveaux et 3 coups de plus que le précédent
   rangs: 3, niveauxParRang: 2, niveauMax: 12, coupsParRang: 3, coupsMax: 18,
+  // [v46, Arnaud 2026-12-23 : sceau obligatoire] séries réussies à faire au Dojo, dans le domaine de la région, avant le 1er, 2e et 3e boss
+  sceaux: [0, 1, 2],
+  // [v48] HYPOTHÈSE : nouvelles îles, étoiles doublées contre les boss du domaine le moins travaillé depuis 14 jours
+  joursAide: 14,
+  forceMax: 3, coupsMin: 4,  // HYPOTHÈSE : chaque série en plus enlève un coup au boss (3 au plus) ; il en garde toujours 4
   // événements du jour, posés au hasard sur des cases libres
   evenements: { coffre: 5, defi: 4, errant: 3, piege: 3 },
   etoilesCoffre: [5, 12], etoilesDefi: 5, etoilesErrant: 3, questionsPiege: 2
+};
+// [v46] la mission du jour : séries réussies dans des domaines différents ; étoiles si le sac est plein (HYPOTHÈSE)
+export const MISSION = { domaines: 3, etoiles: 30 };
+// [v46] le jeu du Dojo qui entraîne à chaque spécialité des boss (« M'entraîner pour le battre »)
+export const JEU_DE_SPECIALITE = {
+  calcul: "calcul", fractions: "fractions", logique: "logique", codage: "codage", "ia-comprendre": "ia-comprendre", "ia-demander": "ia-demander",
+  mots: "pieges", vocabulaire: "vocabulaire", memoire: "retiens", orthographe: "orthographe", conjugaison: "infinitifs",
+  savoir: "savoir", sciences: "sciences", mesures: "mesures", monnaie: "monnaie"
 };
 export const REGIONS = [
   { cle: "village", nom: "Village du Dojo", emoji: "🏯", zone: [6, 3, 9, 6], couleur: "#e9dcc0" },

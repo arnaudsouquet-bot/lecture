@@ -35,10 +35,10 @@ export function etoile(ecran, gagnees) {
 }
 
 // étoiles et niveau enregistrés tout de suite ; l'écran « bravo » peut venir plus tard
-export const enregistrerFin = (id, etoiles, niveau = null, vie = false) => terminer(etoiles, retourJeu(id), niveau, vie);
-export async function finir(id, etoiles, niveau = null, vie = false) {
+export const enregistrerFin = (id, etoiles, niveau = null, vie = false, serie = null) => terminer(etoiles, retourJeu(id), niveau, vie, serie);
+export async function finir(id, etoiles, niveau = null, vie = false, serie = null) {
   const ici = location.hash;
-  await enregistrerFin(id, etoiles, niveau, vie);
+  await enregistrerFin(id, etoiles, niveau, vie, serie);
   if (location.hash === ici) aller("bravo"); // [v43] l'enfant est peut-être déjà parti
 }
 

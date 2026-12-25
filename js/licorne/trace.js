@@ -8,7 +8,7 @@ const PAS = 4;       // distance entre deux points du chemin
 const AVANCE = 9;    // points franchissables d'un coup : empêche de sauter à la fin d'une lettre fermée (O)
 const FIN = 4;       // HYPOTHÈSE : le trait est fini à 4 points du bout (un enfant s'arrête souvent un peu avant)
 
-export function zoneDeTrace(conteneur, traits, nouveauTrait) {
+export function zoneDeTrace(conteneur, traits, nouveauTrait, loinDuDepart) {
   return new Promise(fini => {
     conteneur.innerHTML = `<svg viewBox="0 0 200 240" class="l-svg">
       ${traits.map(d => `<path d="${d}" class="l-chemin"/>`).join("")}
@@ -21,7 +21,7 @@ export function zoneDeTrace(conteneur, traits, nouveauTrait) {
       const L = c.getTotalLength(), n = Math.max(2, Math.round(L / PAS));
       return Array.from({ length: n + 1 }, (_, k) => { const p = c.getPointAtLength(L * k / n); return [p.x, p.y]; });
     });
-    let t = 0, k = 0, doigt = null, teinte = 0;
+    let t = 0, k = 0, doigt = null, teinte = 0, loin = 0;
 
     const placer = () => {
       const p = points[t], a = p[k], b = p[Math.min(p.length - 1, k + 3)];
@@ -59,6 +59,7 @@ export function zoneDeTrace(conteneur, traits, nouveauTrait) {
       e.preventDefault();
       if (ecart(versDessin(e), points[t][k]) > TOLERANCE_TRACE * 1.5) { // trop loin : la licorne fait signe
         guide.classList.remove("appel"); void guide.getBoundingClientRect(); guide.classList.add("appel");
+        if (++loin % 3 === 0) loinDuDepart(); // [v47] au 3e essai loin du départ, la voix redit où poser le doigt
         return;
       }
       doigt = e.pointerId;

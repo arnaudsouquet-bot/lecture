@@ -4,16 +4,18 @@ import { ajouterEnregistrements } from "./voix.js";
 const fichiers = {}; // dossier (« commun » ou id d'article) → adresses des fichiers audio
 
 export async function chargerEnregistrements(dossiers) {
-  await Promise.all(["commun", "mots", "licorne", "sons", ...dossiers].map(async d => {
-    const base = `fiches/audio/${d}/`;
+  // [v47] chargés ensemble mais rangés toujours dans le même ordre : un mot présent dans deux dossiers garde le même son
+  const listes = await Promise.all(["commun", "mots", ...dossiers, "licorne", "sons"].map(async d => {
     try {
-      const r = await fetch(base + "index.json");
-      if (!r.ok) return;
-      const index = await r.json();
-      ajouterEnregistrements(base, index);
-      fichiers[d] = [...new Set(Object.values(index.clips))].map(f => base + f);
-    } catch { /* pas d'enregistrement pour ce dossier : la voix de l'appareil prendra le relais */ }
+      const r = await fetch(`fiches/audio/${d}/index.json`);
+      return r.ok ? [d, await r.json()] : null;
+    } catch { return null; /* pas d'enregistrement pour ce dossier : la voix de l'appareil prendra le relais */ }
   }));
+  for (const [d, index] of listes.filter(Boolean)) {
+    const base = `fiches/audio/${d}/`;
+    ajouterEnregistrements(base, index);
+    fichiers[d] = [...new Set(Object.values(index.clips))].map(f => base + f);
+  }
 }
 
 export const estEnregistre = id => !!fichiers[id];

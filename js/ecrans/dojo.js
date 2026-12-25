@@ -6,6 +6,8 @@ import {
   etatDojo, objectif, faitsDeTables, reussites, maitrise, noter, finDuel, prochainFait, finiPourAujourdhui,
   TABLES, TOUTES, tablesDuDuel, niveauReussi, adversaireDe, choixDuel, choisirDuel
 } from "../dojo.js";
+import { serieReussie } from "../entrainement.js";
+import { annoncesSerie, boutonsSerie, brancherSerie } from "./mission.js";
 import { compter, terminer, dernierResultat, etat, rendreVie } from "../jeux.js";
 import { aller } from "../session.js";
 import { dire, direSuite } from "../voix.js";
@@ -179,6 +181,7 @@ export function duel(ecran) {
     adv.classList.add("fumee");
     adv.insertAdjacentHTML("afterend", `<span class="nuage">💨</span>`);
     const { ceintures: nouvelles, reussi } = await finDuel(choixFait, justes / n), vie = await rendreVie(); // [v43] un duel gagné rend une vie
+    const serie = reussi ? await serieReussie("calcul") : null; // [v46] une série réussie de calcul
     await compter("duels");
     await terminer(etoiles, "dojo");
     const r = dernierResultat(), suivant = reussi && niveau < NIVEAUX_DUEL.length ? niveau + 1 : 0;
@@ -189,13 +192,15 @@ export function duel(ecran) {
           <h1>Victoire ! 🥷</h1>
           <div class="gros">⭐ +${etoiles} étoile${etoiles > 1 ? "s" : ""}</div>
           <div class="petit-gris" style="font-size:22px">${esc(majuscule(adversaire[0]))} disparaît dans un nuage de fumée. ${justes} coups de sabre en ${n} calculs.</div>
-          <div class="carte annonce"><span class="etoiles-niveau grand">${etoilesNiveau(niveauReussi(table))}</span><div><b>${reussi ? `${nomTable(table)} : niveau ${niveau} réussi !` : `Encore un duel pour réussir le niveau ${niveau}.`}</b></div></div>
+          <div class="annonces"><div class="carte annonce"><span class="etoiles-niveau grand">${etoilesNiveau(niveauReussi(table))}</span><div><b>${reussi ? `${nomTable(table)} : niveau ${niveau} réussi !` : `Encore un duel pour réussir le niveau ${niveau}.`}</b></div></div>
           ${nouvelles.map(c => `<div class="carte annonce monte">${ceintureHTML(c)}<div><b>Tu gagnes ${esc(nomCeinture(c))} !</b></div></div>`).join("")}
           ${vie ? `<div class="carte annonce"><span class="emo anim-rebond">❤️</span><div><b>+1 vie pour l'île !</b></div></div>` : ""}
-          ${r.nouveaux.map(b => `<div class="carte annonce"><span class="emo anim-rebond">${b.emoji}</span><div><b>Nouveau badge : ${esc(b.titre)}</b></div></div>`).join("")}
+          ${annoncesSerie(serie)}
+          ${r.nouveaux.map(b => `<div class="carte annonce"><span class="emo anim-rebond">${b.emoji}</span><div><b>Nouveau badge : ${esc(b.titre)}</b></div></div>`).join("")}</div>
           ${demain ? `<div class="petit-gris" style="font-size:20px">${esc(PHRASES.revenir)}</div>` : ""}
           <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center">
             <button class="bouton clair" id="accueil">🏠 Accueil</button>
+            ${boutonsSerie(serie)}
             <button class="bouton clair" id="dojo">🥷 Une autre table</button>
             <button class="bouton ${suivant ? "clair" : "vert"}" id="encore">⚔️ Recommencer</button>
             ${suivant ? `<button class="bouton vert" id="suivant">Niveau ${suivant} ▶</button>` : ""}
@@ -204,6 +209,7 @@ export function duel(ecran) {
       confettis(ecran, nouvelles.length ? 140 : 60);
       parler([PHRASES.victoire, ...nouvelles.flatMap(c => [PHRASES.tuGagnes, nomCeinture(c)]), ...(demain ? [PHRASES.revenir] : [])]);
       $("#accueil", ecran).onclick = () => aller("accueil");
+      brancherSerie(ecran, serie);
       $("#dojo", ecran).onclick = () => aller("dojo");
       $("#encore", ecran).onclick = () => duel(ecran); // on est déjà sur #duel : aller("duel") ne changerait rien
       if (suivant) $("#suivant", ecran).onclick = async ev => { const b = ev.currentTarget; await choisirDuel(table, suivant); if (b.isConnected) duel(ecran); };
