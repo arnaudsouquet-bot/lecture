@@ -1,6 +1,6 @@
 // Service worker : garde l'app et les articles sur l'iPad pour qu'elle marche sans Internet.
 // Changer VERSION à chaque mise à jour de l'app : l'iPad la télécharge au lancement suivant (avec Internet).
-const VERSION = "lecture-v54";
+const VERSION = "lecture-v55";
 // les enregistrements audio ont des noms uniques (calculés d'après leur contenu) : leur cache survit aux mises à jour
 const AUDIO = "lecture-audio";
 
@@ -11,7 +11,7 @@ const FICHIERS = [
   "js/phrases.js", "js/enregistrements.js", "js/jeux.js", "js/echiquier.js", "js/dojo.js", "js/entrainement.js", "js/iles.js", "js/lecons.js", "js/equipement.js", "js/ciel.js", "js/ecrans/rodeur.js", "js/ecrans/sensei.js", "js/ecrans/mission.js",
   "js/ecrans/accueil.js", "js/ecrans/envies.js", "js/ecrans/questionnaire.js", "js/ecrans/lecture.js",
   "js/ecrans/mots.js", "js/ecrans/quiz.js", "js/ecrans/recompense.js", "js/ecrans/parent.js",
-  "js/ecrans/memoire.js", "js/ecrans/maths.js", "js/ecrans/apprendre.js", "js/ecrans/bravo.js", "js/ecrans/dojo.js", "js/ecrans/jeux-commun.js", "js/ecrans/salles.js", "js/salles.js", "js/ecrans/echoppe.js", "js/ecrans/ile.js", "js/ecrans/combat.js", "js/ile.js", "js/parcours.js", "js/parcours-questions.js", "js/ecrit.js", "js/consignes.js", "js/ecrans/consignes.js", "js/ecrans/quiz-ecrit.js", "js/ecrans/placement.js", "js/banques/experts.js", "js/banques/index.js", "js/banques/commun.js", "js/banques/pieges.js", "js/banques/vocabulaire.js", "js/banques/orthographe.js", "js/banques/fractions.js", "js/banques/monnaie.js", "js/banques/codage.js", "js/banques/savoir.js", "js/banques/ia.js",
+  "js/ecrans/memoire.js", "js/ecrans/maths.js", "js/ecrans/apprendre.js", "js/ecrans/bravo.js", "js/ecrans/dojo.js", "js/ecrans/jeux-commun.js", "js/ecrans/salles.js", "js/salles.js", "js/ecrans/echoppe.js", "js/ecrans/ile.js", "js/ecrans/combat.js", "js/ile.js", "js/monde.js", "js/amis.js", "js/conjugue.js", "js/ecriture.js", "js/effets.js", "js/ecrans/clavier.js", "js/ecrans/village.js", "js/parcours.js", "js/parcours-questions.js", "js/ecrit.js", "js/consignes.js", "js/ecrans/consignes.js", "js/ecrans/quiz-ecrit.js", "js/ecrans/placement.js", "js/banques/experts.js", "js/banques/index.js", "js/banques/commun.js", "js/banques/pieges.js", "js/banques/vocabulaire.js", "js/banques/orthographe.js", "js/banques/fractions.js", "js/banques/monnaie.js", "js/banques/codage.js", "js/banques/savoir.js", "js/banques/ia.js",
   "js/licorne/donnees.js", "js/licorne/etat.js", "js/licorne/dessin.js", "js/licorne/ecrans.js", "js/licorne/jeux.js", "js/licorne/jeux2.js", "js/licorne/lire.js", "js/licorne/feuille.js", "js/licorne/trace.js", "js/licorne/parent.js",
   "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
   "fiches/index.json"

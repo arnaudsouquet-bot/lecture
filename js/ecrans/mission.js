@@ -75,7 +75,7 @@ export default function mission(ecran) {
       await ouvrirCoffre(b.dataset.prendre || null);
       if (!b.isConnected) return;
       ecran.innerHTML = `<div class="bravo"><h1>🎁 C'est à toi !</h1><div class="gros">${p ? `${p.emoji} ${esc(p.nom)}` : `⭐ +${MISSION.etoiles}`}</div>
-        <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center"><button class="bouton clair" id="accueil">🏠 Le Dojo</button><button class="bouton vert" id="ile">🏝️ L'île</button></div></div>`;
+        <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center"><button class="bouton clair" id="accueil">🏠 Le Dojo</button><button class="bouton vert" id="ile">🗺️ La carte</button></div></div>`;
       confettis(ecran, 80);
       $("#accueil", ecran).onclick = () => aller("accueil");
       $("#ile", ecran).onclick = () => aller("ile");

@@ -4,7 +4,8 @@
 import { lire, ecrire } from "./store.js";
 import { ILE, MISSION, JEU_DE_SPECIALITE, ECHOPPE } from "./config.js";
 import { CASES_BOSS } from "./iles.js";
-import { etatIle, bossActuel, region, rangBattu, enregistrer, dejaVisitee, domaineAAider } from "./ile.js";
+import { etatIle, bossActuel, region, rangBattu, enregistrer, domaineAAider } from "./ile.js";
+import { etatMonde } from "./monde.js";
 import { etatEchoppe, estDebloque, niveauDe, terminer } from "./jeux.js";
 import { choisirSalle, salleDuJeu } from "./salles.js";
 import { jour } from "./outils.js";
@@ -67,7 +68,8 @@ export async function ouvrirCoffre(cle) {
 // rend ce qu'elle a changé, pour l'écran de fin : sceaux ouverts ou avancés, force gagnée, mission
 export async function serieReussie(salle) {
   const e = etatIle(), apres = { ...e, series: { ...e.series, [salle]: seriesDe(e, salle) + 1 } };
-  const boss = CASES_BOSS.filter(m => dejaVisitee(m.ile) && region(m.region).salle === salle && rangBattu(e, m.id) < ILE.rangs)
+  const ouverts = etatMonde().ouverts;
+  const boss = CASES_BOSS.filter(m => ouverts.includes(m.region) && region(m.region).salle === salle && rangBattu(e, m.id) < ILE.rangs)
     .map(m => { const b = bossActuel(m.id, e); return { b, av: preparation(b, e), ap: preparation(b, apres) }; });
   const nMateriau = domaineAAider() === salle ? 2 : 1; // [v52] deux matériaux dans le domaine le moins travaillé
   const mission = etatMission(), nouveau = mission.domaines.length < MISSION.domaines && !mission.domaines.includes(salle);

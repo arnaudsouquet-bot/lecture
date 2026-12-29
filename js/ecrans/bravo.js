@@ -23,7 +23,7 @@ export default function bravo(ecran) {
   const gainHTML = !gain ? "" : gain.euros > 0
     ? `<div class="carte annonce gain-niveau"><span class="emo anim-rebond">🐷</span><div><b>+${euros(gain.euros)} dans ta cagnotte !</b><br><span class="petit-gris">Pour ce nouveau niveau</span></div></div>`
     : `<div class="carte annonce"><span class="emo">🐷</span><div><b>Ta cagnotte est pleine cette semaine</b><br><span class="petit-gris">Le niveau est gagné quand même !</span></div></div>`;
-  const vieHTML = r.vie ? `<div class="carte annonce"><span class="emo anim-rebond">❤️</span><div><b>+1 vie pour l'île !</b><br><span class="petit-gris">Pour cette série réussie</span></div></div>` : "";
+  const vieHTML = r.vie ? `<div class="carte annonce"><span class="emo anim-rebond">❤️</span><div><b>+1 vie pour la carte !</b><br><span class="petit-gris">Pour cette série réussie</span></div></div>` : "";
   const etoilesNiveauHTML = n && n.etoilesNiveau ? `<div class="petit-gris" style="font-size:20px">dont ⭐ +${n.etoilesNiveau} pour le nouveau niveau</div>` : "";
   ecran.innerHTML = `
     <div class="bravo">

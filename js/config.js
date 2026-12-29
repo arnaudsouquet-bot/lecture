@@ -66,9 +66,9 @@ export const ECHOPPE = {                   // HYPOTHÈSE : nombres et prix
   accessoires: [
     { cle: "sabre-argent", nom: "Sabre d'argent", emoji: "🗡️", prix: 100, bonus: { premier: 1 }, salle: "calcul", effetN: "Ton 1er coup de chaque combat : −{n} de plus." },
     { cle: "armure", nom: "Armure de bambou", emoji: "🎋", prix: 120, bonus: { armure: 1 }, salle: "lecture", effetN: "Ta défense ratée ne coûte pas de vie, {n} fois par combat." },
-    { cle: "longue-vue", nom: "Longue-vue", emoji: "🔭", prix: 90, effet: "Sur l'île, tu vois ce que cachent les cases voisines." },
-    { cle: "cape", nom: "Cape bleue", emoji: "🧣", prix: 60, effet: "Pour le style. Les pièges durent moins." },
-    { cle: "bottes", nom: "Bottes de vent", emoji: "👢", prix: 150, effet: "Tu avances de 2 cases au lieu d'une." },
+    { cle: "longue-vue", nom: "Longue-vue", emoji: "🔭", prix: 90, effet: "Sur la carte, tu vois plus loin dans le brouillard." },
+    { cle: "cape", nom: "Cape bleue", emoji: "🧣", prix: 60, effet: "Pour le style. Les pièges font moins de dégâts : tu gagnes 2 étoiles en sortant." },
+    { cle: "bottes", nom: "Bottes de vent", emoji: "👢", prix: 150, effet: "Sur la carte, tu marches plus vite." },
     { cle: "lanterne", nom: "Lanterne du sensei", emoji: "🏮", prix: 80, bonus: { lecon: 3 }, salle: "savoir", effet: "Chaque leçon réussie donne 3 étoiles de plus par niveau." },
     { cle: "masque-feu", nom: "Masque de feu", emoji: "👺", prix: 140, tenue: "feu", bonus: { magie: 1 }, salle: "demain", effetN: "Tes magies de feu et d'éclair : −{n} de plus." },
     { cle: "gants-feu", nom: "Gants de braise", emoji: "🧤", prix: 160, tenue: "feu", bonus: { puissant: 1 }, salle: "calcul", effetN: "Ton 1er coup puissant : −{n} de plus." },
@@ -131,24 +131,36 @@ export const PARCOURS = {                  // HYPOTHÈSE : tous ces nombres
 // HYPOTHÈSE : taille de la carte, places des régions et des maîtres, noms, emojis, coups spéciaux, couleurs des bandeaux.
 export const ILE = {
   colonnes: 16, lignes: 10, depart: [7, 4],
-  vue: 1,                    // cases découvertes autour du ninja (2 avec la longue-vue)
-  coupsEnPlus: 2,            // coups pour battre un maître = son niveau + 2 (maquette : niveau 6, 8 coups)
   etoilesMaitre: (n, rang = 1) => 5 * n + 10 * rang,           // maquette : niveau 6 → 40 étoiles ; +10 par boss suivant
   eurosMaitre: (n, rang = 1) => Math.round(5 * (n + rang - 1)) / 100, // maquette : niveau 6 → 0,30 € ; +0,05 € par boss suivant
   // [v45] HYPOTHÈSE : 3 boss par case ; chacun a 2 niveaux et 3 coups de plus que le précédent
-  rangs: 3, niveauxParRang: 2, niveauMax: 12, coupsParRang: 3, coupsMax: 18,
-  // [v46, Arnaud 2026-12-23 : sceau obligatoire] séries réussies à faire au Dojo, dans le domaine de la région, avant le 1er, 2e et 3e boss
-  sceaux: [0, 1, 2],
+  rangs: 3, niveauxParRang: 2, niveauMax: 12,
+  // [v55] combats plus courts : environ 7 réponses. HYPOTHÈSE.
+  coups: [10, 12, 14], amisMax: 2,
+  // [v55, Arnaud 2026-12-29] plus de sceau : la formation se fait chez le boss, juste avant le combat
+  sceaux: [0, 0, 0],
   // [v48] HYPOTHÈSE : nouvelles îles, étoiles doublées contre les boss du domaine le moins travaillé depuis 14 jours
   joursAide: 14,
   // [v49] le sensei : 5 questions, 4 justes pour réussir (Arnaud 2026-12-25 : compte comme une série du Dojo)
-  // [v51] rôdeurs : 4 par jour et par île (7 un jour de meute), 2 attaques surprises par jour au plus. HYPOTHÈSE.
-  rodeurs: 4, rodeursMeute: 7, attaquesParJour: 2, chanceAttaque: 0.4, objetRodeur: 0.6, etoilesRodeur: 6, etoilesCiel: 5, coupsEnrages: 2,
+  objetRodeur: 0.6, etoilesRodeur: 6, etoilesCiel: 5, coupsEnrages: 2,
   questionsLecon: 5, justesLecon: 4, magiesMax: 3, etoilesSansMagie: 10, // HYPOTHÈSE : 3 magies en réserve, étoiles si elle est pleine
-  forceMax: 3, coupsMin: 4,  // HYPOTHÈSE : chaque série en plus enlève un coup au boss (3 au plus) ; il en garde toujours 4
-  // événements du jour, posés au hasard sur des cases libres
-  evenements: { coffre: 5, defi: 4, errant: 3, piege: 3 },
-  etoilesCoffre: [5, 12], etoilesDefi: 5, etoilesErrant: 3, questionsPiege: 2
+  forceMax: 2, coupsMin: 8,  // HYPOTHÈSE : chaque série en plus enlève un coup au boss (2 au plus) ; il en garde toujours 8
+  etoilesCoffre: [5, 12], etoilesDefi: 5, etoilesErrant: 3
+};
+// [v55, PLAN-MONDE.md] le grand monde. HYPOTHÈSE : tous ces nombres (distances en pas ; une case des anciennes îles = 4 pas).
+export const MONDE = {
+  echelle: 4, bord: 3, vitesse: 4.4, vitesseRodeur: 1.7, vue: 3.4,
+  objets: { coffre: 20, defi: 12, errant: 8, piege: 18 }, rodeurs: 18, rodeursMeute: 28,
+  etoilesPorte: 5, etoilesPhrase: 10
+};
+// [v55] le suivi de l'écriture. HYPOTHÈSE : une marche monte à 5 justes sur 6, descend à 1 sur 6.
+export const ECRITURE = { journal: 500, fenetre: 6, monte: 5, descend: 1 };
+// [v55] ce que fait un ami sur la carte, selon le domaine du boss qu'il était. HYPOTHÈSE.
+export const POUVOIRS_AMIS = {
+  calcul: { cle: "vite", emoji: "👟", texte: "Tu marches plus vite" }, logique: { cle: "pieges", emoji: "🕸️", texte: "Il sent les pièges" },
+  demain: { cle: "coffres", emoji: "🎁", texte: "Il fait briller les coffres" }, lecture: { cle: "vue", emoji: "🔦", texte: "Tu vois plus loin" },
+  memoire: { cle: "rodeurs", emoji: "👁️", texte: "Il voit les rôdeurs de loin" }, ecriture: { cle: "calme", emoji: "🪶", texte: "Les rôdeurs sont plus lents" },
+  savoir: { cle: "tresor", emoji: "⭐", texte: "3 étoiles de plus par coffre" }, geometrie: { cle: "phares", emoji: "💡", texte: "Tu vois plus de lumières de boss" }
 };
 // [v51] ennemis qui se promènent, pièges et ciel du jour (PLAN-CARTE.md, étape C3). HYPOTHÈSE : noms, nombres et effets.
 export const RODEURS = [["Le raton voleur", "🦝"], ["Le sanglier fou", "🐗"], ["Le petit fantôme", "👻"], ["Le serpent rusé", "🐍"], ["Le masque farceur", "👺"], ["Le gobelin", "👹"]];
@@ -162,7 +174,7 @@ export const CIELS = [
   { cle: "etoiles", bonus: true, nom: "Pluie d'étoiles", emoji: "🌠", texte: "Chaque leçon et chaque boss donnent 5 étoiles de plus." },
   { cle: "marchand", bonus: true, nom: "Marchand généreux", emoji: "🧳", texte: "Il t'offre un objet. Choisis !" },
   { cle: "magie", bonus: true, nom: "Vent magique", emoji: "✨", texte: "Une magie est offerte. Choisis !" },
-  { cle: "brume", bonus: false, nom: "Brouillard épais", emoji: "🌫️", texte: "Tu ne vois que ta case." },
+  { cle: "brume", bonus: false, nom: "Brouillard épais", emoji: "🌫️", texte: "Tu vois moins loin." },
   { cle: "enrages", bonus: false, nom: "Boss enragés", emoji: "😡", texte: "Les boss du domaine « {domaine} » ont 2 coups de plus." },
   { cle: "meute", bonus: false, nom: "Meute de rôdeurs", emoji: "🐾", texte: "Il y a plus de rôdeurs sur la carte." }
 ];
@@ -259,7 +271,7 @@ export const COMBAT = {
   defenses: [
     { cle: "esquive", nom: "Esquiver", emoji: "🌀", niveaux: -2, texte: "question plus facile" },
     { cle: "parer", nom: "Parer", emoji: "🛡️", niveaux: 0, energie: 2, texte: "+2 énergies" },
-    { cle: "contre", nom: "Contrer", emoji: "⚔️", niveaux: 2, energie: 1, degats: 1, texte: "question dure, tu le touches" }
+    { cle: "contre", nom: "Contrer", emoji: "⚔️", niveaux: 2, energie: 1, degats: 1, texte: "écris le mot, tu le touches" }
   ],
   faiblesse: 2,                           // coups de plus quand la magie est le point faible du boss
   clone: 3, eclair: 3,                    // coups réussis où le clone frappe avec lui ; énergies des bottes d'éclair

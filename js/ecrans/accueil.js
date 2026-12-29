@@ -56,9 +56,9 @@ export default function accueil(ecran) {
       <div class="salles domaines">${SALLES.map(s => tuileDomaine(s, mission.domaines.includes(s.cle))).join("")}</div>
       <div class="dojo-cote">
         <button class="porte-mini parcours" id="parcours">
-          <span class="emo">🏝️</span><span class="nom">Les îles des boss</span>
-          <span class="gain">3 îles et ${TOTAL_BOSS} boss, de plus en plus forts.</span>
-          <span class="etat ${vies ? "" : "ferme"}">${vies ? `❤️ ${vies} / ${ECHOPPE.viesMax} · ${battus} battu${battus > 1 ? "s" : ""}` : "Plus de vies : île fermée"}</span>
+          <span class="emo">🗺️</span><span class="nom">La grande carte</span>
+          <span class="gain">${TOTAL_BOSS} boss à battre. Battus, ils deviennent tes amis !</span>
+          <span class="etat ${vies ? "" : "ferme"}">${vies ? `❤️ ${vies} / ${ECHOPPE.viesMax} · ${battus} battu${battus > 1 ? "s" : ""}` : "Plus de vies : carte fermée"}</span>
         </button>
         <button class="porte-mini" id="r-echoppe">
           <span class="emo">🏮</span><span class="nom">Le magasin</span><span class="gain">${voulu ? `${voulu.emoji} ${esc(voulu.nom)} : ${voulu.manque ? `encore ⭐ ${voulu.manque}` : "tu peux l'acheter !"}` : "Vies, pouvoirs, accessoires"}</span>
@@ -72,6 +72,7 @@ export default function accueil(ecran) {
       ${etat().placement ? "" : `<button class="raccourci sombre" id="r-placement">🎯 Le test de placement</button>`}
       <button class="raccourci" id="r-lecture">📚 ${etatLecture}</button>
       ${aRevoir ? `<button class="raccourci" id="r-mots">🔁 ${pluriel(aRevoir, "mot")} à revoir</button>` : ""}
+      ${battus ? `<button class="raccourci" id="r-amis">🐾 Mes amis</button>` : ""}
       <button class="raccourci" id="r-duel">⚔️ Duel des tables</button>
     </div>
     <button class="engrenage" id="engrenage" aria-label="Espace parent (3 appuis rapides)">⚙️</button>`;
@@ -81,6 +82,7 @@ export default function accueil(ecran) {
   $("#r-lecture", ecran).onclick = () => { choisirSalle("lecture"); aller("envies"); };
   if (aRevoir) $("#r-mots", ecran).onclick = () => { choisirSalle("memoire"); aller("reviser"); };
   $("#r-duel", ecran).onclick = () => aller("dojo");
+  if (battus) $("#r-amis", ecran).onclick = () => aller("village");
   $("#r-mission", ecran).onclick = () => aller("mission");
   $("#qui-joue", ecran).onclick = () => aller("qui");
   $("#r-echoppe", ecran).onclick = () => ouvrirMagasin("accessoires"); // « ◀ Retour » revient ici

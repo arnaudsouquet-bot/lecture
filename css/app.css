@@ -923,3 +923,78 @@ button { font-family: inherit; color: inherit; -webkit-user-select: none; user-s
 .forge { font: inherit; font-size: 17px; font-weight: bold; border: 2px solid #8a7a5c; border-radius: 14px; background: #f3e6cc; padding: 6px 10px; cursor: pointer; width: 100%; } .forge small { display: block; font-weight: normal; font-size: 15px; } .forge.terne { opacity: .5; }
 .trophees { display: flex; flex-wrap: wrap; gap: 10px; } .trophee { width: 104px; text-align: center; font-size: 42px; line-height: 1.1; background: linear-gradient(#fffbe8, #ffeeb0); border: 2px solid #e6c766; border-radius: 16px; padding: 8px 4px; } .trophee small { display: block; font-size: 13px; line-height: 1.25; }
 .figure-ninja { position: relative; } .figure-ninja small { font-size: 44px; } .tenue-portee { text-align: center; font-weight: bold; color: var(--vert); }
+
+/* ---------- [v55] écrire au clavier ---------- */
+.ecrire-mot { display: flex; flex-direction: column; gap: 6px; text-align: center; }
+.ecrire-titre { font-size: 21px; font-weight: bold; color: #a3341f; }
+.ecrire-consigne { margin: 0; font-size: 21px; }
+.ecrire-consigne .hp { vertical-align: middle; }
+.ecrire-phrase { margin: 0; font-size: 34px; font-weight: bold; line-height: 1.5; letter-spacing: .05em; word-spacing: .12em; }
+.trou-mot { display: inline-block; min-height: 1.4em; padding: 0 8px; background: #fff; border-bottom: 4px solid #24324f; border-radius: 10px 10px 0 0; vertical-align: bottom; text-align: left; white-space: pre-wrap; }
+.trou-mot i { font-style: normal; } .trou-mot .b { color: #1f7a4d; } .trou-mot .f { color: #fff; background: #d9562f; border-radius: 6px; }
+.trou-mot::after { content: ""; display: inline-block; width: 3px; height: 1em; margin-left: 2px; background: #d9562f; vertical-align: -.12em; animation: curseur 1.1s steps(2) infinite; } @keyframes curseur { 50% { opacity: 0; } }
+.trou-mot.libre { min-width: 80%; font-size: 28px; }
+.ecrire-aide { margin: 0; min-height: 30px; font-size: 20px; font-weight: bold; color: #a3341f; } .ecrire-aide.ok { color: #1f7a4d; }
+.clv { display: grid; gap: 6px; width: 100%; max-width: 860px; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+.clv div { display: flex; gap: 6px; justify-content: center; }
+.clv button { flex: 1 1 0; max-width: 78px; min-height: 50px; padding: 0; border: 0; border-radius: 12px; background: #fff; color: var(--texte); font: bold 25px var(--police); box-shadow: 0 3px 0 #cfc4aa; cursor: pointer; touch-action: none; }
+.clv button:active { transform: translateY(3px); box-shadow: none; background: #ffeeb8; }
+.clv .acc { min-height: 42px; background: #dfeeea; font-size: 22px; }
+.clv .large { flex: 2.6; max-width: 230px; font-size: 19px; } .clv .ef { background: #eaddc2; } .clv .va { background: var(--vert); color: #fff; box-shadow: 0 3px 0 #1d6440; }
+.ecrire-mot > .bouton { align-self: center; }
+.boite-evt.ecrit { max-width: 900px; padding: 16px 20px; gap: 8px; }
+@media (max-width: 700px) { .ecrire-phrase { font-size: 25px; } .clv button { font-size: 20px; min-height: 44px; } .clv, .clv div { gap: 4px; } .clv .large { font-size: 15px; } }
+
+/* ---------- [v55] le combat en grand ---------- */
+.combat-v3 .scene-combat { min-height: clamp(250px, 34vh, 400px); transition: min-height .35s; border: 0; background: #8fd0dc; }
+.combat-v3[data-mode="action"] .scene-combat { min-height: clamp(340px, 84vh, 820px); }
+.combat-v3[data-mode="ecrire"] .scene-combat { min-height: clamp(210px, 28vh, 300px); }
+.combat-v3[data-mode="ecrire"] .barre-combat, .combat-v3[data-mode="action"] .barre-combat, .combat-v3[data-mode="lecon"] .barre-combat { display: none; }
+.combat-v3 #enonce:empty, .combat-v3 #choix:empty, .combat-v3 #figure:empty { display: none; }
+.combat-v3 #enonce { margin-top: 0; }
+.ecran-combat:has([data-mode="ecrire"]) .entete, .ecran-combat:has([data-mode="action"]) .entete { display: none; } .ecran-combat { padding-top: 14px; } .ecran-combat .entete { margin-bottom: 10px; } .ecran-combat .entete h1 { font-size: 28px; }
+.ciel-arene { position: absolute; inset: 0 0 34%; background: linear-gradient(#f3a65a, #f8d79a); transition: background 1s; }
+.soleil-arene { position: absolute; left: 42%; top: 8%; height: 46%; aspect-ratio: 1; border-radius: 50%; background: #fff1c4; opacity: .8; }
+.sol-arene { position: absolute; left: -6%; right: -6%; bottom: -12%; height: 52%; border-radius: 50% 50% 0 0 / 34% 34% 0 0; background: var(--c); background: color-mix(in srgb, var(--c) 72%, #4c5a34); border-top: 10px solid color-mix(in srgb, var(--c) 80%, #fff); }
+.nuit-rouge .ciel-arene { background: linear-gradient(#5b1f3a, #d9552f); } .nuit-rouge .soleil-arene { background: #ffb27a; } .nuit-rouge .sol-arene { filter: brightness(.72) saturate(.8); }
+.combat-v3 .cote-combat { height: 100%; } .combat-v3 .scene-combat { align-items: stretch; } .combat-v3[data-mode="lecon"] .scene-combat { min-height: clamp(230px, 30vh, 320px); }
+.ninja-dessin svg { display: block; height: 1.25em; width: 1em; } .combat-v3 .corps.heros { align-self: flex-start; margin-left: 12%; } .combat-v3 .corps.heros .silhouette { font-size: clamp(90px, 15vh, 130px); }
+.combat-v3[data-mode="lecon"] .corps.adversaire .silhouette { font-size: 110px; } .combat-v3[data-mode="lecon"] .corps.heros .silhouette { font-size: 84px; }
+.combat-v3 .corps.adversaire .silhouette { font-size: clamp(120px, 21vh, 190px); }
+.combat-v3 .corps.adversaire.rang2 .silhouette { font-size: clamp(130px, 23vh, 210px); } .combat-v3 .corps.adversaire.rang3 .silhouette { font-size: clamp(140px, 25vh, 230px); }
+.combat-v3[data-mode="action"] .corps.adversaire .silhouette { font-size: clamp(150px, 34vh, 330px); } .combat-v3[data-mode="action"] .corps.heros .silhouette { font-size: clamp(100px, 20vh, 190px); }
+.combat-v3 .corps.dessine .silhouette svg { display: block; height: 1.6em; width: 2em; overflow: visible; filter: drop-shadow(0 6px 4px rgba(0,0,0,.25)); }
+.combat-v3 .corps.dessine .ombre-combat { width: 240px; }
+.combat-v3[data-mode="ecrire"] .corps.adversaire .silhouette { font-size: 96px; } .combat-v3[data-mode="ecrire"] .corps.heros .silhouette { font-size: 74px; }
+.machoire { transform-origin: 215px 150px; transition: transform .2s; } .corps.mord .machoire { transform: rotate(16deg); }
+.corps.colere .oeil-boss { fill: #ff4a2b; } .corps.adversaire.colere .silhouette { transform: scale(1.1); }
+.combat-v3 .corps.mord { z-index: 4; }
+.amis-combat { position: absolute; bottom: 14px; left: 58%; z-index: 1; display: flex; gap: 4px; font-size: 64px; line-height: 1; }
+.amis-combat span { transition: transform .4s cubic-bezier(.3,1.4,.6,1), opacity .4s; } .amis-combat .charge { transform: translate(38vw, -60px) scale(1.9); z-index: 6; } .amis-combat .dort { opacity: .35; transform: scale(.8); }
+.fx-combat { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+.cri-combat { position: absolute; left: 50%; top: 42%; width: 94%; z-index: 6; transform: translate(-50%, -50%) rotate(-3deg); text-align: center; font-size: clamp(34px, 6.4vw, 72px); font-weight: 900; line-height: 1.05; color: #fff; -webkit-text-stroke: 9px #24202c; paint-order: stroke fill; opacity: 0; pointer-events: none; }
+.cri-combat.visible { animation: cri-c 1.5s forwards; } @keyframes cri-c { 0% { opacity: 0; scale: .4; } 14%, 72% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.2; } }
+.formation { text-align: left; } .formation .lecon-regle p, .formation .lecon-exemple p { margin: 6px 0; } .formation .lecon-titre { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.combat-v3 .attaques .bouton { min-width: 180px; } .bouton.magie { background: #6a4fb3; box-shadow: 0 6px 0 #463280; color: #fff; } .bouton.amis { background: #e08a1e; box-shadow: 0 6px 0 #9c5c0c; color: #fff; }
+.ami-gagne { display: flex; align-items: center; justify-content: center; gap: 20px; font-size: 26px; font-weight: bold; } .ami-gagne span { font-size: 110px; line-height: 1; } .ami-gagne .svg-boss svg { height: 150px; width: 190px; } .ami-gagne p { margin: 0; max-width: 460px; }
+@media (max-width: 700px) { .amis-combat { font-size: 40px; } .combat-v3 .corps.adversaire .silhouette, .combat-v3 .corps.adversaire.rang2 .silhouette, .combat-v3 .corps.adversaire.rang3 .silhouette { font-size: 92px; } }
+@media (prefers-reduced-motion: reduce) { .cri-combat.visible { animation-duration: 1.2s; animation-timing-function: steps(1, end); } .amis-combat span, .machoire { transition: none; } .trou-mot::after { animation: none; } }
+
+/* ---------- [v55] la grande carte ---------- */
+.ecran-ile:has(.monde), .ecran-parcours:has(.monde) { padding: 10px; max-width: none; }
+.monde { position: relative; height: calc(100vh - 20px); height: calc(100dvh - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); min-height: 420px; border-radius: 24px; overflow: hidden; background: #5a7c7e; box-shadow: inset 0 0 0 4px #24424a; }
+#toile { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.monde-haut { position: absolute; left: 14px; right: 14px; top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; pointer-events: none; }
+.monde-haut .puce { font-size: 18px; padding: 7px 14px; } .monde-boutons { margin-left: auto; display: flex; gap: 8px; pointer-events: auto; } .monde-boutons .bouton { padding: 8px 14px; font-size: 19px; } .monde-boutons .dort { opacity: .45; }
+.monde-dit { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); width: max-content; max-width: 88%; padding: 12px 22px; border-radius: 18px; background: var(--carte); font-size: 21px; font-weight: bold; text-align: center; opacity: 0; transition: opacity .3s; pointer-events: none; } .monde-dit.visible { opacity: 1; }
+.fiche-boss { text-align: left; } .fiche-boss .emo-boss { font-size: 96px; line-height: 1; } .fiche-boss h2 { margin: 0 0 4px; } .fiche-boss p, .fiche-boss ul { margin: 0; } .fiche-boss .coups-boss { font-size: 18px; } .fiche-boss .niveau-maitre { display: inline; }
+
+/* ---------- [v55] le village et le suivi de l'écriture ---------- */
+.village-aide { font-size: 22px; margin: 0 0 14px; }
+.amis-village { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; margin-top: 18px; }
+.un-ami { position: relative; font: inherit; font-size: 18px; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 14px 10px; text-align: center; cursor: pointer; border: 4px solid var(--bord); } .un-ami.pris { border-color: var(--vert); background: var(--vert-clair); }
+.un-ami small { font-size: 15px; color: var(--doux); } .tete-ami { font-size: 66px; line-height: 1.15; } .tete-ami.svg-boss svg { height: 76px; width: 95px; overflow: visible; }
+.vide-village { text-align: center; padding: 40px; }
+.ligne-ecriture { display: grid; grid-template-columns: 1fr auto auto; gap: 6px 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--bord); font-size: 17px; }
+.barre-ecriture { order: 1; grid-column: 1 / -1; height: 14px; border-radius: 8px; background: #e9e0cf; overflow: hidden; } .barre-ecriture i { display: block; height: 100%; background: var(--vert); } .barre-ecriture .bas { background: var(--brique); }
+.marche-ecriture { order: 2; grid-column: 1 / -1; font-size: 16px; }

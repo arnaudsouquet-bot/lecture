@@ -5,11 +5,13 @@ import { ILE, ECHOPPE } from "../config.js";
 import { etatEchoppe, terminer, noterRatee } from "../jeux.js";
 import { perdreVie } from "../parcours.js";
 import { trouverObjet, perdreObjetTrouve, compagnon } from "../equipement.js";
-import { rodeurBattu } from "../ile.js";
+import { rodeurBattu } from "../monde.js";
 import { questionDe } from "../parcours-questions.js";
 import { nomNotion } from "../lecons.js";
 import { enonceHTML, brancherSyllabes } from "../ecrit.js";
 import { colonnes } from "./quiz-ecrit.js";
+import { ecrireMot } from "./clavier.js";
+import { prochain } from "../ecriture.js";
 import { dire } from "../voix.js";
 import { son } from "../sons.js";
 import { PHRASES } from "../phrases.js";
@@ -27,6 +29,20 @@ export function combatRodeur(voile, bulle, rodeur, r, niveau, fermer) {
     <div class="corps heros" id="r-heros"><div class="silhouette">🥷</div>${ami ? `<span class="ami-rodeur">${ami.emoji}</span>` : ""}</div>
     <div class="score-rodeur"><b>${esc(rodeur.nom)}</b><span class="points-mission">${points(justes, 2, "ok")}</span></div>
     <div class="corps adversaire" id="r-adv"><div class="silhouette">${rodeur.emoji}</div></div></div>`;
+
+  // [v55] le premier coup s'écrit au clavier ; recopié, il compte quand même : c'est l'essai qui apprend
+  async function ecrire() {
+    n++;
+    voile.innerHTML = `<div class="carte boite-evt rodeur"><div id="ecrire-evt"></div></div>`;
+    const { force } = await ecrireMot($("#ecrire-evt", voile), prochain(), { titre: `${rodeur.emoji} ${esc(rodeur.nom)} t'attaque ! Écris pour le frapper.` });
+    if (!voile.isConnected) return;
+    justes++;
+    voile.innerHTML = `<div class="carte boite-evt rodeur">${scene()}<div class="message-jeu ok">${force === 2 ? "Quel coup ! ⚔️" : "Touché ! ⚔️"}</div><button class="bouton" id="suite-evt">Continuer ▶</button></div>`;
+    $("#r-heros", voile).classList.add("frappe"); son("sabre");
+    setTimeout(() => { $("#r-adv", voile).classList.add("recule"); son("choc"); }, 260);
+    let suite = false;
+    $("#suite-evt", voile).onclick = () => { if (suite) return; suite = true; poser(); };
+  }
 
   function poser() {
     const spec = r.specs[n % r.specs.length], q = questionNeuve(() => melangerChoix(questionDe(spec, niveau)), vues);
@@ -79,5 +95,5 @@ export function combatRodeur(voile, bulle, rodeur, r, niveau, fermer) {
     if (justes >= 2) confettis(voile, 40);
     $("#fermer", voile).onclick = fermer;
   }
-  poser();
+  ecrire();
 }

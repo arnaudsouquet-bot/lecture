@@ -26,6 +26,7 @@ import { entrainement, salle } from "./ecrans/salles.js";
 import echoppe from "./ecrans/echoppe.js";
 import { ile } from "./ecrans/ile.js";
 import { combat } from "./ecrans/combat.js";
+import { village } from "./ecrans/village.js";
 import { consignes } from "./ecrans/consignes.js";
 import { quizEcrit } from "./ecrans/quiz-ecrit.js";
 import mission from "./ecrans/mission.js";
@@ -42,6 +43,7 @@ const ECRANS = {
   maths, calcul, problemes, "lire-nombres": lireNombres, ranger, formes, logique,
   apprendre, infinitifs, partages, alphabet, tables, mesures, dojo, duel, bravo, entrainement, salle, echoppe, magasin: echoppe, ile, parcours: ile, combat, consignes, placement,
   mission, // [v46]
+  village, // [v55] les boss devenus des amis
   // [v44] « Qui joue ? » et le pays de la licorne (5 ans)
   qui, licorne: pays, "lic-syllabes": syllabes, "lic-son": premierSon, "lic-lettres": chasse, "lic-trace": trace, "lic-rimes": rimes, "lic-petites": petites,
   "lic-chiffres": chiffres, "lic-prenom": prenomLic, "lic-mariage": mariage, "lic-lis": jeLis, "lic-ecris": jEcris, "lic-histoires": histoires, feuille, // [v54]

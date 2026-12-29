@@ -6,6 +6,8 @@ import { SALLES, ECHOPPE, REGLES_NIVEAU } from "../config.js";
 import { niveauSalle } from "../salles.js";
 import { etatIle, totalBattus, TOTAL_BOSS } from "../ile.js";
 import { plusJours, jour as aujourdhui } from "../outils.js";
+import { bilan, etatEcriture, changerMarche, relirePhrase } from "../ecriture.js";
+import { MARCHES } from "../conjugue.js";
 import { tousLesArticles, estValide, valider, verifier, nombreDeMots, dejaLu, texteBrut } from "../articles.js";
 import { cagnotte, cagnotteSemaine, bonusSemaine, marquerPaye, motsAppris, lectureSemaine, gainsNiveauxSemaine } from "../progres.js";
 import { aller, message, ouvrirAa, reglages, changerReglage, prenom, nommer } from "../session.js";
@@ -121,6 +123,7 @@ function afficherParent(ecran) {
           || `<p class="petit-gris">Les mots appris apparaîtront ici.</p>`}
       </div>
 
+      ${carteEcriture()}
       ${carteDojo()}
 
       ${carteLicorne()}
@@ -162,6 +165,8 @@ function afficherParent(ecran) {
     <div class="voile" id="voile-apercu"><div class="carte aa apercu" id="apercu" style="width:900px"></div></div>`;
 
   const recharger = () => afficherParent(ecran);
+  $$("[data-marche]", ecran).forEach(b => b.onclick = async () => { const [t, d] = b.dataset.marche.split(":"); await changerMarche(t, (etatEcriture().marches[t] || 1) + +d); recharger(); });
+  $$("[data-relue]", ecran).forEach(b => b.onclick = async () => { await relirePhrase(+b.dataset.relue); recharger(); });
   $("#effacer-erreurs", ecran).onclick = () => { effacerErreurs(); message("Journal effacé ✔"); recharger(); };
   // version installée sur cet iPad (nom du cache du service worker), pour vérifier qu'une mise à jour est arrivée
   if (self.caches) caches.keys().then(cles => { const v = cles.find(c => /^lecture-v\d+$/.test(c)); if (v) $("#version", ecran).textContent += ` · version ${v.replace("lecture-", "")}`; });
@@ -267,6 +272,24 @@ async function copier(texte) {
   }
 }
 
+// [v55] l'écriture : réussite par temps sur 30 jours, marche de chaque temps, erreurs, phrases à relire
+function carteEcriture() {
+  const b = bilan(30), { phrases } = etatEcriture(), aLire = phrases.map((p, i) => ({ ...p, i })).filter(p => !p.lu).reverse();
+  const erreurs = b.types.fin + b.types.debut + b.types.autre;
+  return `<div class="carte">
+    <h2>✍️ L'écriture</h2>
+    ${b.epreuve < b.surEpreuve ? `<p class="petit-gris" style="margin-top:0">Première épreuve : ${b.epreuve} mots sur ${b.surEpreuve}. Elle est cachée dans ses combats et donnera son point de départ.</p>` : `<p class="petit-gris" style="margin-top:0">Mots écrits au clavier ces 30 derniers jours : ${b.total}. Seul le premier essai compte.</p>`}
+    ${b.temps.map(t => { const p = t.n ? Math.round(t.justes / t.n * 100) : null; return `<div class="ligne-ecriture"><span>${esc(Maj(t.nom))}</span><div class="barre-ecriture"><i class="${p !== null && p < 50 ? "bas" : ""}" style="width:${p || 0}%"></i></div><b>${p === null ? "—" : `${p} %`}</b><span class="petit-gris">${t.n} mot${t.n > 1 ? "s" : ""}</span>
+      <span class="marche-ecriture"><button class="mini" data-marche="${t.cle}:-1" aria-label="Marche plus facile" ${t.marche <= 1 ? "disabled" : ""}>−</button> ${t.marche}. ${MARCHES[t.marche - 1]} <button class="mini" data-marche="${t.cle}:1" aria-label="Marche plus dure" ${t.marche >= 4 ? "disabled" : ""}>+</button></span></div>`; }).join("")}
+    ${erreurs ? `<h3>Où sont les erreurs ?</h3><div class="ligne"><span>La fin du verbe</span><b>${b.types.fin}</b></div><div class="ligne"><span>Le début du verbe</span><b>${b.types.debut}</b></div><div class="ligne"><span>Autre</span><b>${b.types.autre}</b></div><div class="ligne petit-gris"><span>Accents oubliés (acceptés)</span><span>${b.types.accent}</span></div>
+    <h3>À travailler</h3>${b.aRevoir.map(x => `<div class="ligne"><span>« ${x.qui} » ${esc(x.tps.au)}</span><b>${x.n}×</b></div>`).join("")}
+    <h3>Ses derniers mots ratés</h3>${b.dernieres.map(d => `<div class="ligne"><span>Il a écrit « ${esc(d.ecrit)} »</span><span>→ <b>${esc(d.mot)}</b> <span class="petit-gris">(${esc(d.inf)})</span></span></div>`).join("")}` : ""}
+    <h3>Ses propres phrases${aLire.length ? ` (${aLire.length} à relire)` : ""}</h3>
+    ${aLire.slice(0, 10).map(p => `<div class="ligne"><span>« ${esc(p.texte)} » <span class="petit-gris">${dateCourte(p.jour)}</span></span><button class="mini" data-relue="${p.i}">Relue ✓</button></div>`).join("") || `<p class="petit-gris">Rien à relire. Il peut en écrire une par jour, au village de ses amis.</p>`}
+  </div>`;
+}
+const Maj = t => t[0].toUpperCase() + t.slice(1);
+
 // [v42] le Dojo et l'île : niveau et réussite par domaine sur 7 jours, questions les plus ratées, île, journal des erreurs
 function carteDojo() {
   const depuis = plusJours(aujourdhui(), -6), jeux = etatJeux(), hist = (jeux.historique || []).filter(h => h.jour >= depuis);
@@ -279,12 +302,12 @@ function carteDojo() {
   const ratees = Object.entries(comptes).sort((a, b) => b[1] - a[1]).slice(0, 8);
   const ech = lire("echoppe", {}), errs = erreurs().slice(-10).reverse();
   return `<div class="carte">
-    <h2>🥷 Le Dojo et l'île</h2>
+    <h2>🥷 Le Dojo et la carte</h2>
     <p class="petit-gris" style="margin-top:0">Réussite moyenne des séries des 7 derniers jours. Le niveau de chaque jeu se règle plus bas.</p>
     ${lignes}
     <h3>Questions les plus ratées (7 jours)</h3>
     ${ratees.map(([e, n]) => `<div class="ligne"><span>${esc(e)}</span><b>${n}×</b></div>`).join("") || `<p class="petit-gris">Aucune question ratée cette semaine.</p>`}
-    <h3>L'île des maîtres</h3>
+    <h3>La grande carte</h3>
     <div class="ligne"><span>Boss battus</span><b>${totalBattus(etatIle())} / ${TOTAL_BOSS}</b></div>
     <div class="ligne"><span>Accessoires</span><span>${(ech.accessoires || []).map(c => ECHOPPE.accessoires.find(a => a.cle === c)?.emoji || "").join(" ") || "aucun"}</span></div>
     <h3>Journal des erreurs de l'app</h3>

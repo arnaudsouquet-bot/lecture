@@ -21,16 +21,17 @@ export const vouloirLecon = m => { voulue = m; };
 export const leconVoulue = () => { const m = voulue; voulue = null; return m; };
 
 // voile : la fenêtre de la carte ; r : la région ; boss : celui qu'on prépare (ou null) ; fermer(boss ou null) : retour à la carte
-export function ouvrirLecon(voile, bulle, r, boss, fermer) {
+// [v55] options : imposee (la leçon du boss, à réexpliquer) et retour (texte du bouton de fin)
+export function ouvrirLecon(voile, bulle, r, boss, fermer, { imposee = null, retour = "La carte ▶" } = {}) {
   // le niveau du boss préparé, sans dépasser de plus de 2 le niveau de l'enfant ; sinon le sien
   const sien = niveauRegion(r), niveau = Math.min(10, boss ? Math.max(sien, Math.min(boss.niveau, sien + 2)) : sien);
   let lecon, questions, i, justes, avant = [];
-  const entete = droite => `<div class="tete-evt"><span class="emo-evt">👴</span><div><h2>Le sensei</h2><div class="petit-gris">${r.emoji} ${esc(salle(r.salle).nom)}</div></div>
+  const entete = droite => `<div class="tete-evt"><span class="emo-evt">${imposee ? boss.emoji : "👴"}</span><div><h2>${imposee ? esc(boss.nom) : "Le sensei"}</h2><div class="petit-gris">${r.emoji} ${esc(salle(r.salle).nom)}</div></div>
     <div class="lecon-droite">${droite}</div></div>`;
   const quitter = () => { taire(); bulle.classList.remove("visible"); fermer(null); };
 
   function commencer(meme) {
-    if (!meme) lecon = choisirLecon(r.specs, niveau);
+    if (!meme) lecon = imposee || choisirLecon(r.specs, niveau);
     questions = questionsDeLecon(lecon, niveau); i = 0; justes = 0;
     voile.classList.add("visible");
     regle();
@@ -101,7 +102,7 @@ export function ouvrirLecon(voile, bulle, r, boss, fermer) {
         <h2>Leçon réussie : ${justes} sur ${total} !</h2><div class="annonces">${annonces}</div>
         ${pleine ? `<p class="lisible petit">Tu as déjà ${ILE.magiesMax} magies : tu gagnes des étoiles.</p>` : `<h3>Choisis ta magie pour un combat</h3>
         <div class="choix-magies">${MAGIES.map(m => `<button class="carte une-magie" data-magie="${m.cle}"><span class="emo-evt">${m.emoji}</span><b>${esc(m.nom)}</b><span>${esc(m.effet)}</span></button>`).join("")}</div>`}
-        <div class="suite-combat" id="apres" ${pleine ? "" : "hidden"}>${ouvert ? `<button class="bouton rouge" id="vers-boss">${ouvert.emoji} Voir le boss</button>` : ""}<button class="bouton vert" id="fermer">La carte ▶</button></div></div>`;
+        <div class="suite-combat" id="apres" ${pleine ? "" : "hidden"}>${ouvert ? `<button class="bouton rouge" id="vers-boss">${ouvert.emoji} Voir le boss</button>` : ""}<button class="bouton vert" id="fermer">${retour}</button></div></div>`;
       confettis(voile, 60);
       dire(casse ? PHRASES.malusCasse : PHRASES.leconReussie);
       let prise = false;

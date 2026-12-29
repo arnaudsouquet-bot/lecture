@@ -194,7 +194,7 @@ export function duel(ecran) {
           <div class="petit-gris" style="font-size:22px">${esc(majuscule(adversaire[0]))} disparaît dans un nuage de fumée. ${justes} coups de sabre en ${n} calculs.</div>
           <div class="annonces"><div class="carte annonce"><span class="etoiles-niveau grand">${etoilesNiveau(niveauReussi(table))}</span><div><b>${reussi ? `${nomTable(table)} : niveau ${niveau} réussi !` : `Encore un duel pour réussir le niveau ${niveau}.`}</b></div></div>
           ${nouvelles.map(c => `<div class="carte annonce monte">${ceintureHTML(c)}<div><b>Tu gagnes ${esc(nomCeinture(c))} !</b></div></div>`).join("")}
-          ${vie ? `<div class="carte annonce"><span class="emo anim-rebond">❤️</span><div><b>+1 vie pour l'île !</b></div></div>` : ""}
+          ${vie ? `<div class="carte annonce"><span class="emo anim-rebond">❤️</span><div><b>+1 vie pour la carte !</b></div></div>` : ""}
           ${annoncesSerie(serie)}
           ${r.nouveaux.map(b => `<div class="carte annonce"><span class="emo anim-rebond">${b.emoji}</span><div><b>Nouveau badge : ${esc(b.titre)}</b></div></div>`).join("")}</div>
           ${demain ? `<div class="petit-gris" style="font-size:20px">${esc(PHRASES.revenir)}</div>` : ""}
